@@ -1,15 +1,40 @@
 using System;
+using Avalonia;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ValheimCharacterApp.Models;
 
 public sealed partial class InventorySlotViewModel : ObservableObject
 {
+    private static readonly IBrush SelectedBorderBrush = Brush.Parse("#E5A93C");
+    private static readonly IBrush ItemBorderBrush = Brush.Parse("#2E3B4E");
+    private static readonly IBrush EmptyBorderBrush = Brush.Parse("#1A222F");
+
+    private static readonly IBrush SelectedBackground = Brush.Parse("#1E2A3C");
+    private static readonly IBrush NormalBackground = Brush.Parse("#161F2C");
+
+    private static readonly Thickness SelectedThickness = new(2);
+    private static readonly Thickness NormalThickness = new(1);
+
+    private static readonly IBrush DurabilityGreen = Brush.Parse("#4ade80");
+    private static readonly IBrush DurabilityYellow = Brush.Parse("#facc15");
+    private static readonly IBrush DurabilityRed = Brush.Parse("#ef4444");
+
     public int SlotIndex { get; set; }
     public int GridX { get; set; }
     public int GridY { get; set; }
     public bool IsHotbar => GridY == 0;
     public string HotbarLabel => IsHotbar ? $"{GridX + 1}" : string.Empty;
+
+    public Action<InventorySlotViewModel>? OnSelected { get; set; }
+
+    [RelayCommand]
+    private void Select()
+    {
+        OnSelected?.Invoke(this);
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItem))]
@@ -32,9 +57,9 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SlotBackground))]
     private bool _isSelected;
 
-    public string SlotBorderBrush => IsSelected ? "#E5A93C" : (HasItem ? "#2E3B4E" : "#1A222F");
-    public double SlotBorderThickness => IsSelected ? 2 : 1;
-    public string SlotBackground => IsSelected ? "#1E2A3C" : "#161F2C";
+    public IBrush SlotBorderBrush => IsSelected ? SelectedBorderBrush : (HasItem ? ItemBorderBrush : EmptyBorderBrush);
+    public Thickness SlotBorderThickness => IsSelected ? SelectedThickness : NormalThickness;
+    public IBrush SlotBackground => IsSelected ? SelectedBackground : NormalBackground;
 
     public bool HasItem => Item != null;
 
@@ -49,11 +74,11 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     public bool HasDurability => Item != null && Item.Durability > 0;
     public int DurabilityPercent => Item?.DurabilityPercent ?? 100;
 
-    public string DurabilityColor => DurabilityPercent switch
+    public IBrush DurabilityColor => DurabilityPercent switch
     {
-        > 50 => "#4ade80",
-        > 20 => "#facc15",
-        _ => "#ef4444"
+        > 50 => DurabilityGreen,
+        > 20 => DurabilityYellow,
+        _ => DurabilityRed
     };
 
     public string IconRune => Item switch

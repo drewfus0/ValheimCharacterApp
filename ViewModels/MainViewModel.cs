@@ -53,6 +53,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private CharacterProfile? _profile;
 
+    partial void OnProfileChanged(CharacterProfile? value)
+    {
+        UpdateAllViews();
+    }
+
     [ObservableProperty]
     private int _selectedTabIndex;
 
@@ -194,7 +199,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             {
                 SlotIndex = i,
                 GridX = i % 8,
-                GridY = i / 8
+                GridY = i / 8,
+                OnSelected = SelectSlot
             });
         }
 
@@ -372,7 +378,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                     Profile = profile;
                     WindowTitle = $"Valheim Vault — {profile.Name} ({profile.FileName})";
                     StatusMessage = $"Loaded {profile.Name} ({profile.FileSizeDisplay}) successfully.";
-                    UpdateAllViews();
                     IsLoading = false;
                 });
             }
@@ -388,7 +393,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         });
     }
 
-    private void UpdateAllViews()
+    public void UpdateAllViews()
     {
         if (Profile == null) return;
 

@@ -64,7 +64,9 @@ public sealed class CharacterProfile
 
     public string HealthDisplay => $"{CurrentHealth:0} / {MaxHealth:0}";
     public string StaminaDisplay => $"{CurrentStamina:0} / {MaxStamina:0}";
+    public bool HasEitr => MaxEitr > 0;
     public string EitrDisplay => MaxEitr > 0 ? $"{CurrentEitr:0} / {MaxEitr:0}" : "None";
     public string CheatsDisplay => UsedCheats ? "⚠ Yes (Cheats used)" : "✓ Clean (No cheats)";
+    public string CheatsBrush => UsedCheats ? "#f87171" : "#4ade80";
     public string FileSizeDisplay => $"{FileSizeBytes / 1024.0:0.0} KB";
 }

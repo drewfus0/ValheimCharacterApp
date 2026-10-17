@@ -82,7 +82,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <SelectableTextBlock Text="{Binding Profile.Name}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
                             <Border Background="#2B3648" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                                <SelectableTextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.UsedCheats, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <SelectableTextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.CheatsBrush}" />
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="14">
@@ -108,7 +108,7 @@
                         <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <!-- Eitr -->
-                    <Grid ColumnDefinitions="60,*,70" IsVisible="{Binding Profile.MaxEitr, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid ColumnDefinitions="60,*,70" IsVisible="{Binding Profile.HasEitr}">
                         <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
                         <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="12" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
                         <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -367,7 +367,7 @@
                                                 <Grid ColumnDefinitions="24,*,Auto">
                                                     <TextBlock Grid.Column="0" Text="{Binding HotbarSlot, StringFormat='[{0}]'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
                                                     <SelectableTextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
-                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding Stack, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding ShowStack}" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -429,8 +429,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="m:InventorySlotViewModel">
                                                     <!-- Slot Button Box (56x56) -->
-                                                    <Button Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectSlotCommand}"
-                                                            CommandParameter="{Binding}"
+                                                    <Button Command="{Binding SelectCommand}"
                                                             Width="58" Height="58" Margin="3" Padding="0"
                                                             Background="{Binding SlotBackground}"
                                                             BorderThickness="{Binding SlotBorderThickness}"
@@ -513,7 +512,7 @@
                                                 </StackPanel>
 
                                                 <!-- Stack Count -->
-                                                <Border Grid.Column="2" Background="#263346" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="10,0" IsVisible="{Binding Stack, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <Border Grid.Column="2" Background="#263346" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="10,0" IsVisible="{Binding ShowStack}">
                                                     <SelectableTextBlock Text="{Binding Stack, StringFormat='x{0}'}" FontWeight="Bold" FontSize="12" Foreground="#CBD5E1" />
                                                 </Border>
 
@@ -571,7 +570,7 @@
                                 </Border>
 
                                 <!-- Custom Properties -->
-                                <StackPanel Spacing="6" IsVisible="{Binding SelectedItem.CustomData.Count, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <StackPanel Spacing="6" IsVisible="{Binding SelectedItem.HasCustomData}">
                                     <SelectableTextBlock Text="CUSTOM DATA ATTRIBUTES" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
                                     <ItemsControl ItemsSource="{Binding SelectedItem.CustomData}">
                                         <ItemsControl.ItemTemplate>

@@ -31,6 +31,9 @@ public sealed class InventoryItem
 
     public Dictionary<string, string> CustomData { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    public bool ShowStack => Stack > 1;
+    public bool HasCustomData => CustomData.Count > 0;
+
     public bool IsHotbar => GridY == 0;
     public int HotbarSlot => GridY == 0 ? GridX + 1 : 0;
 
