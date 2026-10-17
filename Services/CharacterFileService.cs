@@ -108,6 +108,83 @@ public sealed class CharacterFileService
             .ToList();
     }
 
+    public static Dictionary<long, string> DiscoverWorlds()
+    {
+        var map = new Dictionary<long, string>();
+        var scannedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void ScanWorldsDir(string dir)
+        {
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir) || !scannedDirs.Add(dir)) return;
+
+            try
+            {
+                foreach (var file in Directory.GetFiles(dir, "*.fwl", SearchOption.AllDirectories))
+                {
+                    try
+                    {
+                        byte[] data = File.ReadAllBytes(file);
+                        if (data.Length < 8) continue;
+                        int len = BitConverter.ToInt32(data, 0);
+                        if (len <= 0 || len > data.Length - 4) continue;
+                        byte[] payload = new byte[len];
+                        Buffer.BlockCopy(data, 4, payload, 0, len);
+
+                        using var pkg = new ZPackage(payload);
+                        pkg.ReadInt(); // version
+                        string name = pkg.ReadString();
+                        pkg.ReadString(); // seedName
+                        pkg.ReadInt(); // seed
+                        long uid = pkg.ReadLong();
+
+                        if (!string.IsNullOrWhiteSpace(name))
+                        {
+                            map[uid] = name;
+                        }
+                    }
+                    catch { }
+                }
+            }
+            catch { }
+        }
+
+        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrEmpty(userProfile))
+        {
+            ScanWorldsDir(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "worlds"));
+            ScanWorldsDir(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "worlds_local"));
+            ScanWorldsDir(Path.Combine(userProfile, ".config", "unity3d", "IronGate", "Valheim", "worlds"));
+            ScanWorldsDir(Path.Combine(userProfile, ".config", "unity3d", "IronGate", "Valheim", "worlds_local"));
+        }
+
+        string[] steamBases =
+        {
+            @"C:\Program Files (x86)\Steam\userdata",
+            @"C:\Program Files\Steam\userdata",
+            @"D:\Steam\userdata",
+            @"E:\Steam\userdata",
+            Path.Combine(userProfile, ".steam", "steam", "userdata"),
+            Path.Combine(userProfile, ".local", "share", "Steam", "userdata")
+        };
+
+        foreach (var sBase in steamBases)
+        {
+            if (Directory.Exists(sBase))
+            {
+                try
+                {
+                    foreach (var userDir in Directory.GetDirectories(sBase))
+                    {
+                        ScanWorldsDir(Path.Combine(userDir, "892970", "remote", "worlds"));
+                    }
+                }
+                catch { }
+            }
+        }
+
+        return map;
+    }
+
     public static CharacterProfile LoadCharacter(string path)
     {
         return FchParser.Parse(path);

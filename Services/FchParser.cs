@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using ValheimCharacterApp.Models;
 
 namespace ValheimCharacterApp.Services;
@@ -174,7 +176,7 @@ public static class FchParser
             bool hasMap = profile.SaveVersion >= 29 && pkg.ReadBool();
             byte[]? mapBytes = hasMap ? pkg.ReadByteArray() : null;
 
-            profile.Worlds.Add(new WorldRecord
+            var wr = new WorldRecord
             {
                 WorldId = worldId,
                 WorldName = $"World {worldId}",
@@ -187,7 +189,14 @@ public static class FchParser
                 HomePoint = homePt,
                 HasMapData = hasMap,
                 MapDataBytes = mapBytes?.Length ?? 0
-            });
+            };
+
+            if (mapBytes != null && mapBytes.Length > 8)
+            {
+                wr.Pins = ParseMapPins(mapBytes);
+            }
+
+            profile.Worlds.Add(wr);
         }
 
         profile.Name = pkg.ReadString();
@@ -211,6 +220,9 @@ public static class FchParser
 
         // Process statistics into profile.Stats
         PopulateStats(profile, diffStatsList, diffKnownWorlds);
+
+        // Populate stations, runestones, and tutorials
+        PopulateCompendiumAndStations(profile);
 
         // Evaluate achievements
         AchievementEvaluator.Evaluate(profile);
@@ -439,7 +451,7 @@ public static class FchParser
                 float sLevel = pkg.ReadSingle();
                 float sAcc = sVer >= 2 ? pkg.ReadSingle() : 0f;
                 string sName = GetSkillName(skillId);
-                string sCat = skillId < 15 ? "Weapons & Combat" : "Survival & Movement";
+                string sCat = GetSkillCategory(skillId);
 
                 profile.Skills.Add(new SkillItem
                 {
@@ -493,34 +505,297 @@ public static class FchParser
                     FormattedValue = formatted
                 });
 
-                // Update profile summary counters from Normal/Default diff (d == 4 or d == 0)
-                if (d == 0 || d == 4)
+                // Update summary counters strictly from Raw (d == 0) or Normal (d == 4), avoiding zero overwriting
+                if (d == 0 || (d == 4 && profile.TotalKills == 0))
                 {
-                    if (statName == "EnemyKills") profile.TotalKills = (int)val;
-                    else if (statName == "Deaths") profile.TotalDeaths = (int)val;
-                    else if (statName == "ConsecutiveDaysSurvivedMax") profile.TotalDaysSurvived = (int)val;
-                    else if (statName == "Crafts") profile.TotalItemsCrafted = (int)val;
-                    else if (statName == "BuiltPiecesNoDebt") profile.TotalStructuresBuilt = (int)val;
+                    if (statName == "EnemyKills") profile.TotalKills = Math.Max(profile.TotalKills, (int)val);
+                    else if (statName == "Deaths") profile.TotalDeaths = Math.Max(profile.TotalDeaths, (int)val);
+                    else if (statName == "ConsecutiveDaysSurvivedMax") profile.TotalDaysSurvived = Math.Max(profile.TotalDaysSurvived, (int)val);
+                    else if (statName == "Crafts") profile.TotalItemsCrafted = Math.Max(profile.TotalItemsCrafted, (int)val);
+                    else if (statName == "BuiltPiecesNoDebt") profile.TotalStructuresBuilt = Math.Max(profile.TotalStructuresBuilt, (int)val);
                 }
             }
+        }
 
-            // Calculate play time from known worlds
-            if (d < diffKnownWorlds.Count)
+        // Resolve World Names and Play Times
+        var discoveredWorlds = CharacterFileService.DiscoverWorlds();
+        var knownWorlds = diffKnownWorlds.Count > 0 ? diffKnownWorlds[0] : new Dictionary<string, float>();
+
+        float totalSecs = 0;
+        foreach (var kvp in knownWorlds)
+        {
+            totalSecs += kvp.Value;
+        }
+        profile.TotalHoursPlayed = totalSecs / 3600f;
+
+        // 1. Try to match by WorldId from discovered local/steam .fwl files
+        foreach (var w in profile.Worlds)
+        {
+            if (discoveredWorlds.TryGetValue(w.WorldId, out string? realName) && !string.IsNullOrWhiteSpace(realName))
             {
-                float totalSecs = 0;
-                foreach (var kvp in diffKnownWorlds[d])
+                w.WorldName = realName;
+            }
+        }
+
+        // 2. Match by exact WorldName against knownWorlds
+        var matchedKnownWorlds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var w in profile.Worlds)
+        {
+            if (knownWorlds.TryGetValue(w.WorldName, out float secs))
+            {
+                w.PlayTimeHours = secs / 3600f;
+                matchedKnownWorlds.Add(w.WorldName);
+            }
+        }
+
+        // 3. For any worlds still named "World {id}" (unresolved from .fwl), correlate with remaining knownWorlds
+        var unresolvedWorlds = profile.Worlds.Where(w => w.WorldName.StartsWith("World ", StringComparison.OrdinalIgnoreCase)).ToList();
+        var unmatchedKnown = knownWorlds.Where(kvp => !matchedKnownWorlds.Contains(kvp.Key)).ToList();
+
+        for (int i = 0; i < Math.Min(unresolvedWorlds.Count, unmatchedKnown.Count); i++)
+        {
+            unresolvedWorlds[i].WorldName = unmatchedKnown[i].Key;
+            unresolvedWorlds[i].PlayTimeHours = unmatchedKnown[i].Value / 3600f;
+            matchedKnownWorlds.Add(unmatchedKnown[i].Key);
+        }
+
+        // 4. Add any remaining known worlds from diffKnownWorlds that aren't in profile.Worlds
+        foreach (var kvp in knownWorlds)
+        {
+            if (!matchedKnownWorlds.Contains(kvp.Key) && !profile.Worlds.Any(w => w.WorldName.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase)))
+            {
+                profile.Worlds.Add(new WorldRecord
                 {
-                    totalSecs += kvp.Value;
-                    if (d == 0)
-                    {
-                        var matchingWorld = profile.Worlds.Find(w => w.WorldName.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase));
-                        if (matchingWorld != null) matchingWorld.PlayTimeHours = kvp.Value / 3600f;
-                    }
-                }
-                if (d == 0 || d == 4) profile.TotalHoursPlayed = totalSecs / 3600f;
+                    WorldId = 0,
+                    WorldName = kvp.Key,
+                    PlayTimeHours = kvp.Value / 3600f
+                });
             }
         }
     }
+
+    private static void PopulateCompendiumAndStations(CharacterProfile profile)
+    {
+        // Stations
+        foreach (var kvp in profile.Compendium.KnownStations)
+        {
+            string raw = kvp.Key;
+            string locName = ItemDatabase.Instance.Localize(raw, raw);
+            if (locName.StartsWith("$")) locName = FormatStatName(raw.Replace("$piece_", "").Replace("$", ""));
+
+            string rune = raw switch
+            {
+                _ when raw.Contains("workbench") => "🪵",
+                _ when raw.Contains("forge") && !raw.Contains("black") => "🔥",
+                _ when raw.Contains("blackforge") => "⚡",
+                _ when raw.Contains("artisan") => "⚙️",
+                _ when raw.Contains("stonecutter") => "🪨",
+                _ when raw.Contains("cauldron") => "🍲",
+                _ when raw.Contains("mage") => "🔮",
+                _ when raw.Contains("spinning") => "🧵",
+                _ when raw.Contains("fermenter") => "🍺",
+                _ when raw.Contains("oven") => "🍞",
+                _ when raw.Contains("smelter") => "⛏️",
+                _ when raw.Contains("kiln") => "🪵",
+                _ when raw.Contains("incinerator") => "⚡",
+                _ => "⚒️"
+            };
+
+            profile.UnlockedStations.Add(new CraftingStationItem
+            {
+                Name = locName,
+                RawKey = raw,
+                Level = kvp.Value,
+                IconRune = rune
+            });
+        }
+
+        // Runestones and lore texts
+        foreach (var kvp in profile.Compendium.KnownTexts)
+        {
+            string rawTitle = kvp.Key;
+            string rawContent = kvp.Value;
+
+            string locTitle = ItemDatabase.Instance.Localize(rawTitle, rawTitle);
+            string locContent = ItemDatabase.Instance.Localize(rawContent, rawContent);
+
+            // Strip Unity rich text markup: <color=...>, </color>, <b>, </b>
+            locContent = System.Text.RegularExpressions.Regex.Replace(locContent, "<.*?>", string.Empty).Trim();
+            locTitle = System.Text.RegularExpressions.Regex.Replace(locTitle, "<.*?>", string.Empty).Trim();
+
+            if (locTitle.StartsWith("$"))
+            {
+                locTitle = FormatStatName(locTitle.Replace("$tutorial_", "").Replace("$lore_", "").Replace("$", ""));
+            }
+
+            string cat = "Runestones & Lore";
+            if (rawTitle.Contains("tutorial", StringComparison.OrdinalIgnoreCase)) cat = "Tutorials";
+            else if (rawTitle.Contains("vegvisir", StringComparison.OrdinalIgnoreCase)) cat = "Vegvisir";
+            else if (rawTitle.Contains("boss", StringComparison.OrdinalIgnoreCase)) cat = "Forsaken Lore";
+
+            profile.KnownRunestones.Add(new LoreTextItem
+            {
+                Title = locTitle,
+                RawKey = rawTitle,
+                Content = locContent,
+                Category = cat,
+                IconRune = cat == "Tutorials" ? "🐦" : "ᚱ"
+            });
+        }
+
+        // Shown tutorials
+        foreach (var t in profile.Compendium.ShownTutorials)
+        {
+            string loc = ItemDatabase.Instance.Localize(t, t);
+            if (loc.StartsWith("$")) loc = FormatStatName(t.Replace("$tutorial_", "").Replace("$", ""));
+            profile.KnownTutorials.Add(new LoreTextItem
+            {
+                Title = loc,
+                RawKey = t,
+                Category = "Tutorials",
+                IconRune = "🐦"
+            });
+        }
+    }
+
+    private static List<MapPinRecord> ParseMapPins(byte[] mapBytes)
+    {
+        var list = new List<MapPinRecord>();
+        if (mapBytes == null || mapBytes.Length < 8) return list;
+
+        try
+        {
+            using var mp = new ZPackage(mapBytes);
+            int mapVer = mp.ReadInt();
+
+            byte[] decompressed;
+            if (mapVer >= 7) // Compressed
+            {
+                int compLen = mp.ReadInt();
+                if (compLen <= 0 || compLen > mp.Length - mp.Position) return list;
+
+                byte[] compData = new byte[compLen];
+                for (int b = 0; b < compLen; b++) compData[b] = mp.ReadByte();
+
+                using var msIn = new MemoryStream(compData);
+                using var gz = new GZipStream(msIn, CompressionMode.Decompress);
+                using var msOut = new MemoryStream();
+                gz.CopyTo(msOut);
+                decompressed = msOut.ToArray();
+            }
+            else
+            {
+                decompressed = new byte[mp.Length - mp.Position];
+                for (int b = 0; b < decompressed.Length; b++) decompressed[b] = mp.ReadByte();
+            }
+
+            using var zp = new ZPackage(decompressed);
+            int texSize = zp.ReadInt();
+            if (texSize <= 0 || texSize > 16384) return list;
+
+            int exploredSize = texSize * texSize;
+            if (mapVer >= 5) // NewExplore
+            {
+                zp.Position += exploredSize * 2;
+            }
+            else
+            {
+                zp.Position += exploredSize;
+            }
+
+            if (mapVer >= 2 && zp.HasMoreBytes)
+            {
+                int pinCount = zp.ReadInt();
+                for (int i = 0; i < pinCount && zp.HasMoreBytes; i++)
+                {
+                    string text = zp.ReadString();
+                    var pos = zp.ReadVector3();
+                    int pinType = zp.ReadInt();
+                    bool isChecked = mapVer >= 3 && zp.ReadBool();
+                    long ownerID = mapVer >= 6 ? zp.ReadLong() : 0;
+                    string author = mapVer >= 8 ? zp.ReadString() : "";
+
+                    string typeName = GetPinTypeName(pinType);
+                    string iconRune = GetPinIconRune(pinType);
+
+                    string displayName = text;
+                    if (text.StartsWith("$hud_mapday", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string dayNum = text.Replace("$hud_mapday", "").Trim();
+                        displayName = $"Day {dayNum} Death";
+                    }
+                    else if (text.StartsWith("$"))
+                    {
+                        displayName = ItemDatabase.Instance.Localize(text, text);
+                        if (displayName.StartsWith("$")) displayName = FormatStatName(text.Replace("$enemy_", "").Replace("$piece_", "").Replace("$", ""));
+                    }
+                    else if (string.IsNullOrWhiteSpace(displayName))
+                    {
+                        displayName = typeName;
+                    }
+
+                    list.Add(new MapPinRecord
+                    {
+                        RawName = text,
+                        DisplayName = displayName,
+                        PinType = pinType,
+                        TypeName = typeName,
+                        IconRune = iconRune,
+                        Position = pos,
+                        IsChecked = isChecked,
+                        OwnerId = ownerID,
+                        Author = author
+                    });
+                }
+            }
+        }
+        catch
+        {
+            // Ignore corrupted or unreadable pin data
+        }
+
+        return list;
+    }
+
+    private static string GetPinTypeName(int type) => type switch
+    {
+        0 => "Campfire",
+        1 => "Base / House",
+        2 => "Point of Interest",
+        3 => "Portal",
+        4 => "Death / Tombstone",
+        5 => "Bed",
+        6 => "Rune Marker",
+        7 => "Shout",
+        9 => "Boss Altar",
+        10 => "Player",
+        11 => "Raid Event",
+        12 => "Ping",
+        14 => "Hildir Crypt",
+        15 => "Hildir Cave",
+        16 => "Hildir Tower",
+        17 => "Memorial",
+        _ => $"Marker ({type})"
+    };
+
+    private static string GetPinIconRune(int type) => type switch
+    {
+        0 => "🔥",
+        1 => "🏠",
+        2 => "⚓",
+        3 => "🌀",
+        4 => "💀",
+        5 => "🛏️",
+        6 => "ᚱ",
+        7 => "📢",
+        9 => "👑",
+        10 => "👤",
+        11 => "⚔️",
+        12 => "📍",
+        14 or 15 or 16 => "🗝️",
+        17 => "🪦",
+        _ => "📍"
+    };
 
     private static string CategorizeStat(string stat)
     {
@@ -534,7 +809,6 @@ public static class FchParser
 
     private static string FormatStatName(string stat)
     {
-        // Insert space before capital letters
         return System.Text.RegularExpressions.Regex.Replace(stat, "(\\B[A-Z])", " $1");
     }
 
@@ -552,6 +826,17 @@ public static class FchParser
         }
         return $"{val:N0}";
     }
+
+    public static string GetSkillCategory(int id) => id switch
+    {
+        1 or 2 or 3 or 4 or 5 or 7 or 8 or 11 or 14 => "Weapons & Combat",
+        9 or 10 => "Magic",
+        6 or 108 => "Defense & Tactics",
+        12 or 13 or 104 => "Tools & Gathering",
+        100 or 101 or 102 or 103 or 110 => "Movement & Survival",
+        105 or 106 or 107 => "Crafting & Homestead",
+        _ => "General"
+    };
 
     private static string GetSkillName(int id) => id switch
     {
@@ -583,3 +868,4 @@ public static class FchParser
         _ => $"Skill {id}"
     };
 }
+

@@ -235,8 +235,51 @@ To satisfy the strict constraints:
 
 ---
 
-## 6. Immediate Next Steps
-1. Select target stack (**C# + Avalonia** recommended for rapid 1:1 format parity and rich UI styling; **Rust + egui** for ultra-lightweight binary).
-2. Initialize project repository structure.
-3. Extract & catalog Valheim item hash dictionary and icon assets.
-4. Implement the binary parser test suite using sample saves (`drewfus.fch`).
+## 6. Implementation Status & Milestones
+
+- [x] **Stack Selected**: C# (.NET 9) + Avalonia UI 11.2 (MVVM).
+- [x] **Core Binary Engine**: `ZPackage`, `ValheimHash` (djb2 stable hash), `FchParser` (v47+ SHA-512, 10 difficulties, inventory, player stats).
+- [x] **Embedded Asset Database**: 6,049 localization keys and 2,365 prefab definitions compiled into standalone binary.
+- [x] **Single-File Self-Contained Binary**: Windows `x64` standalone executable with zero external dependencies verified.
+- [x] **6 UI Dashboard Tabs**: Overview, Equipment & Inventory, Skills & Progression, Statistics Explorer, Achievements & Lore, Visited Worlds & Map Markers.
+
+---
+
+## 7. Completed Feature Tweaks & Enhancements (From Notes.md)
+
+1. **Overview Tab**:
+   - [x] Fixed top metric summary cards (Total Play Time, Days Survived, Enemies Slain, Deaths, Items Crafted, Pieces Built) displaying 0 by avoiding empty difficulty slot overwrites.
+   - [x] Crafting Stations display clean human-readable names as primary label (e.g. "Workbench", "Forge", "Galdr Table") and raw keys as secondary subtitle.
+   - [x] Added distinct Viking rune/category icons for every station type alongside their current level badges.
+
+2. **Equipment & Bag Tab**:
+   - [x] Implemented in-game visual **8×5 inventory matrix** (Row 0 = Hotbar slots 1–8 with gold badges; Rows 1–4 = Bag slots), with interactive slot selection.
+   - [x] Fixed durability progress bar overflow by applying fixed width and adding numeric percentage readouts (e.g. `100%`, `45%`).
+   - [x] Replaced raw boolean `"True"` equipped text with stylized item category icons, runes, and glowing gold `[E]` equipped badges.
+   - [x] Expanded Item Inspector detail pane to show quality stars, durability ratio, crafter name, cheated flag, custom data, and English flavor lore.
+
+3. **Skills & Progression Tab**:
+   - [x] Categorized skills into groups: *Weapons & Combat*, *Magic*, *Defense & Tactics*, *Tools & Gathering*, *Movement & Survival*, and *Crafting & Homestead*.
+   - [x] Added instant search filter for skills.
+
+4. **Statistics Explorer Tab**:
+   - [x] Added dedicated search input at the top to filter across all 205+ player statistics in real-time.
+   - [x] Filter by difficulty slot and statistic category.
+
+5. **Achievements & Compendium Tab**:
+   - [x] Added detailed part breakdowns for achievements showing completed components vs remaining tasks (e.g. which Forsaken bosses are slain vs left to conquer).
+   - [x] Filter achievements by *Completed*, *In Progress*, *Bosses & Biomes*, *Survival & Combat*, *Building & Crafting*, and *Exploration & Travel*.
+   - [x] Localized all Compendium Runestones, tutorials, and Vegvisir tablets to English (removed raw `$tutorial_...` and `$lore_...` tags) and stripped Unity markup tags.
+   - [x] Added instant search filter for lore runestones and tutorials.
+
+6. **Visited Worlds & Map Markers Tab**:
+   - [x] Fixed world play times displaying `0.0 hrs` by parsing `knownWorlds` play times and cross-referencing with discovered local/steam `.fwl` world headers.
+   - [x] Correlated world UIDs to actual world names (e.g. `TheOneWorld`, `Vermund2`).
+   - [x] Implemented map marker / pin parser from compressed minimap byte stream, extracting 370+ player pins with coordinates, pin types, localized names, and checked status.
+   - [x] Added map pin search and pin type filter (Portals, Bases, Crypts, Boss Altars, Deaths, Campfires).
+
+7. **General & UX Polish**:
+   - [x] Added file monitoring via `FileSystemWatcher` with debounced auto-reload when Valheim saves to disk.
+   - [x] Added character saves search with diacritic/accent normalization (e.g. fuzzy matching characters with accents).
+   - [x] Converted all readouts, labels, statistics, coordinates, and lore texts to `SelectableTextBlock` for easy copy/pasting.
+

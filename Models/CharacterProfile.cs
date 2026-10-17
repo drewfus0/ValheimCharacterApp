@@ -47,6 +47,9 @@ public sealed class CharacterProfile
     public List<FoodBuff> ActiveFoods { get; set; } = new();
     public List<WorldRecord> Worlds { get; set; } = new();
     public CompendiumData Compendium { get; set; } = new();
+    public List<CraftingStationItem> UnlockedStations { get; set; } = new();
+    public List<LoreTextItem> KnownRunestones { get; set; } = new();
+    public List<LoreTextItem> KnownTutorials { get; set; } = new();
     public Dictionary<string, string> CustomPlayerData { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     // Summary Helpers

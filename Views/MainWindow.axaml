@@ -4,9 +4,9 @@
         xmlns:m="using:ValheimCharacterApp.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="820"
-        Width="1200" Height="820"
-        MinWidth="960" MinHeight="650"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="850"
+        Width="1280" Height="850"
+        MinWidth="1000" MinHeight="680"
         x:Class="ValheimCharacterApp.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -18,21 +18,31 @@
 
         <!-- ================= TOP APP BAR ================= -->
         <Border Grid.Row="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,0,0,1" Padding="16,10">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
                 
                 <!-- App Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Margin="0,0,24,0">
                     <TextBlock Text="⚔" FontSize="22" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
                     <StackPanel>
-                        <TextBlock Text="VALHEIM CHARACTER VAULT" FontSize="15" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
-                        <TextBlock Text="INSPECTOR &amp; RECORD VIEWER" FontSize="10" LetterSpacing="1.5" Foreground="#7C8BA1" />
+                        <SelectableTextBlock Text="VALHEIM CHARACTER VAULT" FontSize="15" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                        <SelectableTextBlock Text="INSPECTOR &amp; RECORD VIEWER" FontSize="10" LetterSpacing="1.5" Foreground="#7C8BA1" />
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Character Dropdown -->
+                <!-- Character Dropdown & Search -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <TextBlock Text="Save:" Foreground="#94A3B8" FontSize="13" VerticalAlignment="Center" />
-                    <ComboBox ItemsSource="{Binding CharacterFiles}"
+                    
+                    <!-- Search input to filter dropdown saves (supports diacritic fuzzy matching) -->
+                    <TextBox Text="{Binding CharacterSearchText}"
+                             Watermark="🔍 Filter saves..."
+                             Width="140"
+                             Background="#1A222F"
+                             BorderBrush="{StaticResource BorderMutedBrush}"
+                             VerticalAlignment="Center"
+                             ToolTip.Tip="Fuzzy search character saves (ignores accents/diacritics)" />
+
+                    <ComboBox ItemsSource="{Binding FilteredCharacterFiles}"
                               SelectedItem="{Binding SelectedFile}"
                               Width="260"
                               Background="#1E2532"
@@ -48,62 +58,60 @@
                     <Button Content="↻ Reload" Command="{Binding ReloadCurrentFileCommand}" Background="#263143" Foreground="#E2E8F0" ToolTip.Tip="Reload character file" />
                 </StackPanel>
 
-                <!-- Search Input -->
-                <TextBox Grid.Column="5"
-                         Text="{Binding SearchText}"
-                         Watermark="🔍 Search items, skills, stats..."
-                         Width="260"
-                         Background="#1A222F"
-                         BorderBrush="{StaticResource BorderMutedBrush}"
-                         VerticalAlignment="Center" />
+                <!-- Auto-Sync & Status Notice -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <SelectableTextBlock Text="{Binding LastAutoReloadNotice}" Foreground="{StaticResource SuccessGreenBrush}" FontSize="12" VerticalAlignment="Center" IsVisible="{Binding LastAutoReloadNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Border Background="#1A2333" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" ToolTip.Tip="Monitors the .fch file on disk and auto-reloads whenever the game saves">
+                        <CheckBox IsChecked="{Binding IsAutoReloadEnabled}" Content="Auto-Sync" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
             </Grid>
         </Border>
 
         <!-- ================= HERO STATUS HEADER ================= -->
-        <Border Grid.Row="1" Background="{StaticResource BgCardHoverBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,0,0,1" Padding="20,14"
+        <Border Grid.Row="1" Background="{StaticResource BgCardHoverBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,0,0,1" Padding="20,12"
                 IsVisible="{Binding Profile, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Grid ColumnDefinitions="Auto,*,Auto">
                 
                 <!-- Character Avatar & Basics -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                    <Border Width="56" Height="56" CornerRadius="28" Background="#141923" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="2">
-                        <TextBlock Text="ᛟ" FontSize="28" Foreground="{StaticResource VikingGoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Width="52" Height="52" CornerRadius="26" Background="#141923" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="2">
+                        <TextBlock Text="ᛟ" FontSize="26" Foreground="{StaticResource VikingGoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{Binding Profile.Name}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
+                            <SelectableTextBlock Text="{Binding Profile.Name}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
                             <Border Background="#2B3648" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.UsedCheats, Converter={x:Static ObjectConverters.IsNull}}" />
+                                <SelectableTextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.UsedCheats, Converter={x:Static ObjectConverters.IsNull}}" />
                             </Border>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="14">
-                            <TextBlock Text="{Binding Profile.PlayerId, StringFormat='ID: {0}'}" Foreground="#94A3B8" FontSize="12" />
-                            <TextBlock Text="{Binding Profile.DateCreated, StringFormat='Created: {0:yyyy-MM-dd}'}" Foreground="#94A3B8" FontSize="12" />
-                            <TextBlock Text="{Binding Profile.StartSeed, StringFormat='Seed: {0}'}" Foreground="#94A3B8" FontSize="12" />
+                            <SelectableTextBlock Text="{Binding Profile.PlayerId, StringFormat='ID: {0}'}" Foreground="#94A3B8" FontSize="12" />
+                            <SelectableTextBlock Text="{Binding Profile.DateCreated, StringFormat='Created: {0:yyyy-MM-dd}'}" Foreground="#94A3B8" FontSize="12" />
+                            <SelectableTextBlock Text="{Binding Profile.StartSeed, StringFormat='Seed: {0}'}" Foreground="#94A3B8" FontSize="12" />
                         </StackPanel>
-
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Vitals Bars -->
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="40,0,40,0" MaxWidth="360" HorizontalAlignment="Center">
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="30,0" MaxWidth="360" HorizontalAlignment="Center">
                     <!-- Health -->
                     <Grid ColumnDefinitions="60,*,70">
                         <TextBlock Grid.Column="0" Text="HEALTH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
                         <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentHealth}" Maximum="{Binding Profile.MaxHealth}" Height="12" Background="#281B1F" Foreground="{StaticResource HealthRedBrush}" CornerRadius="3" />
-                        <TextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <!-- Stamina -->
                     <Grid ColumnDefinitions="60,*,70">
                         <TextBlock Grid.Column="0" Text="STAMINA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StaminaAmberBrush}" VerticalAlignment="Center" />
                         <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentStamina}" Maximum="{Binding Profile.MaxStamina}" Height="12" Background="#2A241C" Foreground="{StaticResource StaminaAmberBrush}" CornerRadius="3" />
-                        <TextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                     <!-- Eitr -->
                     <Grid ColumnDefinitions="60,*,70" IsVisible="{Binding Profile.MaxEitr, Converter={x:Static ObjectConverters.IsNotNull}}">
                         <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
                         <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="12" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
-                        <TextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
 
@@ -113,7 +121,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="⚡" FontSize="14" Foreground="{StaticResource ValheimCyanBrush}" />
                             <TextBlock Text="Power:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Profile.GuardianPowerDisplayName}" FontWeight="SemiBold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <SelectableTextBlock Text="{Binding Profile.GuardianPowerDisplayName}" FontWeight="SemiBold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="12" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
 
@@ -129,8 +137,8 @@
                                 <Border Background="#251F2A" BorderBrush="#50375E" BorderThickness="1" CornerRadius="4" Padding="6,2">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <TextBlock Text="🍖" FontSize="10" />
-                                        <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="#E2E8F0" />
-                                        <TextBlock Text="{Binding DurationDisplay}" FontSize="10" Foreground="#A78BFA" />
+                                        <SelectableTextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="#E2E8F0" />
+                                        <SelectableTextBlock Text="{Binding DurationDisplay}" FontSize="10" Foreground="#A78BFA" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>
@@ -147,101 +155,114 @@
             <TabItem Header="🛡 Overview">
                 <ScrollViewer Margin="0,12,0,0">
                     <Grid RowDefinitions="Auto,Auto,*">
-
                         
-                        <!-- Highlight Stat Cards -->
+                        <!-- Highlight Stat Cards (Proper non-zero values) -->
                         <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*,*,*" Margin="0,0,0,16">
                             <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="PLAY TIME" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalHoursPlayed, StringFormat='{}{0:0.0} hrs'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                    <TextBlock Text="Across all worlds" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalHoursPlayed, StringFormat='{}{0:0.0} hrs'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                    <SelectableTextBlock Text="Across all worlds" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
 
                             <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="DAYS SURVIVED" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalDaysSurvived}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" />
-                                    <TextBlock Text="Consecutive max" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalDaysSurvived}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" />
+                                    <SelectableTextBlock Text="Consecutive max" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
 
                             <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="ENEMIES SLAIN" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalKills, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="#F87171" />
-                                    <TextBlock Text="Total kills recorded" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalKills, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="#F87171" />
+                                    <SelectableTextBlock Text="Total kills recorded" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
 
                             <Border Grid.Column="3" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="DEATHS" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalDeaths}" FontSize="20" FontWeight="Bold" Foreground="#FB7185" />
-                                    <TextBlock Text="Graves planted" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalDeaths}" FontSize="20" FontWeight="Bold" Foreground="#FB7185" />
+                                    <SelectableTextBlock Text="Graves planted" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
 
                             <Border Grid.Column="4" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="ITEMS CRAFTED" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalItemsCrafted, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
-                                    <TextBlock Text="Forge &amp; workbench" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalItemsCrafted, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                    <SelectableTextBlock Text="Forge &amp; workbench" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
 
                             <Border Grid.Column="5" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="PIECES BUILT" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
-                                    <TextBlock Text="{Binding Profile.TotalStructuresBuilt, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
-                                    <TextBlock Text="Settlement blocks" FontSize="11" Foreground="#64748B" />
+                                    <SelectableTextBlock Text="{Binding Profile.TotalStructuresBuilt, StringFormat='{}{0:N0}'}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="Settlement blocks" FontSize="11" Foreground="#64748B" />
                                 </StackPanel>
                             </Border>
                         </Grid>
 
-                        <!-- Secondary Split: Character Details & Compendium Highlights -->
+                        <!-- Secondary Split: Character Details & Crafting Stations -->
                         <Grid Grid.Row="1" ColumnDefinitions="*,*">
                             
                             <!-- Character Details Panel -->
                             <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,8,0">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Text="CHARACTER ATTRIBUTES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="CHARACTER ATTRIBUTES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
                                     
                                     <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="0,6,0,0">
                                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Appearance Style:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Profile.Hair, StringFormat='Hair: {0}'}" Foreground="#F1F5F9" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Profile.Hair, StringFormat='Hair: {0}'}" Foreground="#F1F5F9" Margin="0,4" />
 
                                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Beard Style:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Profile.Beard}" Foreground="#F1F5F9" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Profile.Beard}" Foreground="#F1F5F9" Margin="0,4" />
 
                                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Time Since Death:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Profile.TimeSinceDeath, StringFormat='{}{0:0} seconds'}" Foreground="#F1F5F9" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Profile.TimeSinceDeath, StringFormat='{}{0:0} seconds'}" Foreground="#F1F5F9" Margin="0,4" />
 
                                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Known Biomes:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Profile.Compendium.KnownBiomes.Count, StringFormat='{}{0} biomes explored'}" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Profile.Compendium.KnownBiomes.Count, StringFormat='{}{0} biomes explored'}" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,4" />
 
                                         <TextBlock Grid.Row="4" Grid.Column="0" Text="Known Recipes:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Profile.Compendium.KnownRecipes.Count, StringFormat='{}{0} crafting recipes'}" Foreground="{StaticResource ValheimCyanBrush}" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Profile.Compendium.KnownRecipes.Count, StringFormat='{}{0} crafting recipes'}" Foreground="{StaticResource ValheimCyanBrush}" Margin="0,4" />
 
                                         <TextBlock Grid.Row="5" Grid.Column="0" Text="Trophies Displayed:" Foreground="#94A3B8" Margin="0,4" />
-                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Profile.Compendium.Trophies.Count, StringFormat='{}{0} trophies registered'}" Foreground="{StaticResource VikingGoldLightBrush}" Margin="0,4" />
+                                        <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Profile.Compendium.Trophies.Count, StringFormat='{}{0} trophies registered'}" Foreground="{StaticResource VikingGoldLightBrush}" Margin="0,4" />
                                     </Grid>
                                 </StackPanel>
                             </Border>
 
-                            <!-- Crafting Stations & Discovered Texts -->
+                            <!-- Crafting Stations Unlocked with Icons and Clean Labels -->
                             <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="8,0,0,0">
                                 <StackPanel Spacing="12">
-                                    <TextBlock Text="CRAFTING STATIONS UNLOCKED" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="⚒" FontSize="14" Foreground="{StaticResource VikingGoldBrush}" />
+                                        <SelectableTextBlock Text="CRAFTING STATIONS UNLOCKED" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    </StackPanel>
 
-                                    <ItemsControl ItemsSource="{Binding Profile.Compendium.KnownStations}">
+                                    <ItemsControl ItemsSource="{Binding UnlockedStations}">
                                         <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Border Background="#1C2433" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,0,0,6">
-                                                    <Grid ColumnDefinitions="*,Auto">
-                                                        <TextBlock Grid.Column="0" Text="{Binding Key}" FontWeight="Medium" Foreground="#E2E8F0" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding Value, StringFormat='Level {0}'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
+                                            <DataTemplate x:DataType="m:CraftingStationItem">
+                                                <Border Background="#1C2433" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="36,*,Auto">
+                                                        <!-- Station Icon -->
+                                                        <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center" />
+
+                                                        <!-- Station Main Label and Raw Key Subtitle -->
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="6,0">
+                                                            <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                            <SelectableTextBlock Text="{Binding RawKey}" FontSize="10" Foreground="#64748B" />
+                                                        </StackPanel>
+
+                                                        <!-- Level Badge -->
+                                                        <Border Grid.Column="2" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
+                                                            <SelectableTextBlock Text="{Binding LevelDisplay}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                        </Border>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -254,71 +275,71 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 2: EQUIPMENT & BAG -->
+            <!-- TAB 2: EQUIPMENT & INVENTORY -->
             <TabItem Header="🎒 Equipment &amp; Bag">
-                <Grid ColumnDefinitions="280,*,320" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="260,*,320" Margin="0,12,0,0">
                     
-                    <!-- LEFT COLUMN: Paper Doll & Hotbar -->
-                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,10,0">
+                    <!-- LEFT COLUMN: Equipped Gear Paper-Doll & Hotbar -->
+                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,10,0">
                         <ScrollViewer>
-                            <StackPanel Spacing="16">
-                                <TextBlock Text="EQUIPPED GEAR" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                            <StackPanel Spacing="14">
+                                <SelectableTextBlock Text="EQUIPPED GEAR" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
 
-                                <!-- Helmet Slot -->
+                                <!-- Helmet -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="4">
+                                    <StackPanel Spacing="3">
                                         <TextBlock Text="HELMET" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <TextBlock Text="{Binding EquippedHelmet.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <TextBlock Text="{Binding EquippedHelmet.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedHelmet, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <SelectableTextBlock Text="{Binding EquippedHelmet.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                        <SelectableTextBlock Text="{Binding EquippedHelmet.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedHelmet, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Chest Slot -->
+                                <!-- Chest Armor -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="4">
+                                    <StackPanel Spacing="3">
                                         <TextBlock Text="CHEST ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <TextBlock Text="{Binding EquippedChest.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <TextBlock Text="{Binding EquippedChest.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedChest, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <SelectableTextBlock Text="{Binding EquippedChest.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                        <SelectableTextBlock Text="{Binding EquippedChest.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedChest, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Legs Slot -->
+                                <!-- Legs Armor -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="4">
+                                    <StackPanel Spacing="3">
                                         <TextBlock Text="LEGS ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <TextBlock Text="{Binding EquippedLegs.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <TextBlock Text="{Binding EquippedLegs.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedLegs, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <SelectableTextBlock Text="{Binding EquippedLegs.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                        <SelectableTextBlock Text="{Binding EquippedLegs.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedLegs, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Cape Slot -->
+                                <!-- Cape -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="4">
+                                    <StackPanel Spacing="3">
                                         <TextBlock Text="CAPE / SHOULDER" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <TextBlock Text="{Binding EquippedCape.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <TextBlock Text="{Binding EquippedCape.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedCape, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <SelectableTextBlock Text="{Binding EquippedCape.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                        <SelectableTextBlock Text="{Binding EquippedCape.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedCape, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Utility Slot -->
+                                <!-- Utility -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="4">
+                                    <StackPanel Spacing="3">
                                         <TextBlock Text="UTILITY (BELT / WISHBONE)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <TextBlock Text="{Binding EquippedUtility.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
-                                        <TextBlock Text="{Binding EquippedUtility.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedUtility, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        <SelectableTextBlock Text="{Binding EquippedUtility.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                        <SelectableTextBlock Text="{Binding EquippedUtility.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedUtility, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Hotbar Summary -->
-                                <TextBlock Text="HOTBAR QUICK SLOTS (1–8)" FontSize="12" FontWeight="Bold" LetterSpacing="0.5" Foreground="{StaticResource VikingGoldBrush}" Margin="0,8,0,0" />
+                                <!-- Hotbar List -->
+                                <SelectableTextBlock Text="HOTBAR QUICK SLOTS (1–8)" FontSize="12" FontWeight="Bold" LetterSpacing="0.5" Foreground="{StaticResource VikingGoldBrush}" Margin="0,6,0,0" />
                                 <ItemsControl ItemsSource="{Binding HotbarItems}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Background="#141C28" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="0,0,0,4">
                                                 <Grid ColumnDefinitions="24,*,Auto">
                                                     <TextBlock Grid.Column="0" Text="{Binding HotbarSlot, StringFormat='[{0}]'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
-                                                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Grid.Column="2" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding Stack, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                                    <SelectableTextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding Stack, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -328,64 +349,150 @@
                         </ScrollViewer>
                     </Border>
 
-                    <!-- CENTER COLUMN: Filterable Inventory Grid/List -->
+                    <!-- CENTER COLUMN: Visual 8x5 Inventory Grid & Filterable Table -->
                     <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
                         <Grid RowDefinitions="Auto,*">
                             
-                            <!-- Category Filter Chips -->
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,12">
-                                <TextBlock Text="Filter:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <ComboBox ItemsSource="{Binding ItemCategories}"
-                                          SelectedItem="{Binding SelectedItemCategory}"
-                                          Width="150"
-                                          Background="#1E2532"
-                                          BorderBrush="{StaticResource BorderMutedBrush}" />
-                                <TextBlock Text="{Binding FilteredInventory.Count, StringFormat='{}{0} items'}" Foreground="#64748B" VerticalAlignment="Center" Margin="10,0,0,0" />
-                            </StackPanel>
+                            <!-- Controls Header -->
+                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,12">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Text="Filter:" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    <ComboBox ItemsSource="{Binding ItemCategories}"
+                                              SelectedItem="{Binding SelectedItemCategory}"
+                                              Width="140"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}" />
+                                </StackPanel>
 
-                            <!-- Items List -->
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding ItemSearchText}"
+                                         Watermark="🔍 Filter items..."
+                                         Width="160"
+                                         Background="#1A222F"
+                                         BorderBrush="{StaticResource BorderMutedBrush}"
+                                         Margin="10,0,0,0" />
+
+                                <SelectableTextBlock Grid.Column="2" Text="{Binding FilteredInventory.Count, StringFormat='{}{0} items'}" Foreground="#64748B" VerticalAlignment="Center" Margin="10,0,0,0" />
+
+                                <!-- Grid vs List View Toggle -->
+                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                                    <Button Content="▦ In-Game Grid"
+                                            Command="{Binding ToggleInventoryViewCommand}"
+                                            Background="{Binding IsGridView, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            Foreground="#E2E8F0"
+                                            Padding="10,5"
+                                            FontSize="11" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- VIEW 1: Visual In-Game 8x5 Grid (Matching Game Inventory) -->
+                            <ScrollViewer Grid.Row="1" IsVisible="{Binding IsGridView}">
+                                <StackPanel Spacing="10" HorizontalAlignment="Center">
+                                    <SelectableTextBlock Text="IN-GAME 8×5 INVENTORY MATRIX (ROW 0 = HOTBAR SLOTS 1–8)" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" />
+                                    
+                                    <Border Background="#10151E" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="2" CornerRadius="8" Padding="12">
+                                        <ItemsControl ItemsSource="{Binding InventoryGridSlots}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <!-- 8 Columns Grid -->
+                                                    <UniformGrid Columns="8" Rows="5" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:InventorySlotViewModel">
+                                                    <!-- Slot Button Box (56x56) -->
+                                                    <Button Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectSlotCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            Width="58" Height="58" Margin="3" Padding="0"
+                                                            Background="#161F2C"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            BorderBrush="{Binding IsSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Grid>
+                                                            <!-- Hotbar Slot Badge [1-8] in top-left -->
+                                                            <TextBlock Text="{Binding HotbarLabel}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" Margin="4,2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
+
+                                                            <!-- Item Icon Rune in Center -->
+                                                            <TextBlock Text="{Binding IconRune}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasItem}" />
+
+                                                            <!-- Equipped Badge in Top-Right -->
+                                                            <Border Background="#451A25" CornerRadius="2" Padding="2,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,3,0" IsVisible="{Binding IsEquipped}">
+                                                                <TextBlock Text="E" FontSize="8" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            </Border>
+
+                                                            <!-- Stack Count in Bottom-Right -->
+                                                            <TextBlock Text="{Binding Stack, StringFormat='x{0}'}" FontSize="10" FontWeight="Bold" Foreground="#F1F5F9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,4" IsVisible="{Binding ShowStack}" />
+
+                                                            <!-- Durability Bar at Bottom -->
+                                                            <ProgressBar Value="{Binding DurabilityPercent}" Maximum="100" Height="3" Width="48" VerticalAlignment="Bottom" Margin="0,0,0,1" Foreground="{Binding DurabilityColor}" Background="#222B38" IsVisible="{Binding HasDurability}" />
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Border>
+
+                                    <!-- Slot Legend -->
+                                    <StackPanel Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" Margin="0,4,0,0">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Border Width="10" Height="10" Background="#161F2C" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="2" />
+                                            <TextBlock Text="Selected Slot" FontSize="11" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Border Width="10" Height="10" Background="#451A25" CornerRadius="2" />
+                                            <TextBlock Text="Equipped [E]" FontSize="11" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Border Width="10" Height="10" Background="#4ade80" CornerRadius="2" />
+                                            <TextBlock Text="Durability Bar" FontSize="11" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+
+                            <!-- VIEW 2: Searchable Items List (Table Mode) -->
                             <ListBox Grid.Row="1"
                                      ItemsSource="{Binding FilteredInventory}"
                                      SelectedItem="{Binding SelectedItem}"
-                                     Background="Transparent">
+                                     Background="Transparent"
+                                     IsVisible="{Binding !IsGridView}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:InventoryItem">
                                         <Border Background="#18212E" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                                 
-                                                <!-- Equipped or Slot Indicator -->
-                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="4" Background="#232E3F" Margin="0,0,10,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding IsEquipped, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                <!-- Category Icon (replaces the 'True' text) -->
+                                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="4" Background="#232E3F" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Category, StringFormat='{}{0}'}"
                                                                HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                               FontSize="12" Foreground="{StaticResource VikingGoldBrush}" />
+                                                               FontSize="14" Foreground="{StaticResource VikingGoldBrush}" />
                                                 </Border>
 
-                                                <!-- Name & Crafter -->
+                                                <!-- Name, Slot & Crafter -->
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <TextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                        <TextBlock Text="{Binding Quality, StringFormat='★{0}'}" Foreground="{StaticResource VikingGoldBrush}" FontSize="11" VerticalAlignment="Center" />
+                                                        <SelectableTextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                        <SelectableTextBlock Text="{Binding Quality, StringFormat='★{0}'}" Foreground="{StaticResource VikingGoldBrush}" FontSize="11" VerticalAlignment="Center" />
                                                         <Border Background="#3B2633" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsEquipped}">
                                                             <TextBlock Text="EQUIPPED" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
                                                         </Border>
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <TextBlock Text="{Binding SlotDisplay}" Foreground="#94A3B8" FontSize="11" />
-                                                        <TextBlock Text="{Binding Category}" Foreground="{StaticResource ValheimCyanBrush}" FontSize="11" />
-                                                        <TextBlock Text="{Binding CrafterName, StringFormat='Made by {0}'}" Foreground="#94A3B8" FontSize="11" IsVisible="{Binding CrafterName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                        <SelectableTextBlock Text="{Binding SlotDisplay}" Foreground="#94A3B8" FontSize="11" />
+                                                        <SelectableTextBlock Text="{Binding Category}" Foreground="{StaticResource ValheimCyanBrush}" FontSize="11" />
+                                                        <SelectableTextBlock Text="{Binding CrafterName, StringFormat='Made by {0}'}" Foreground="#94A3B8" FontSize="11" IsVisible="{Binding CrafterName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                                                     </StackPanel>
-
                                                 </StackPanel>
 
                                                 <!-- Stack Count -->
                                                 <Border Grid.Column="2" Background="#263346" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Margin="10,0" IsVisible="{Binding Stack, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <TextBlock Text="{Binding Stack, StringFormat='x{0}'}" FontWeight="Bold" FontSize="12" Foreground="#CBD5E1" />
+                                                    <SelectableTextBlock Text="{Binding Stack, StringFormat='x{0}'}" FontWeight="Bold" FontSize="12" Foreground="#CBD5E1" />
                                                 </Border>
 
-                                                <!-- Durability -->
+                                                <!-- Durability (Fixed Width & Percentage readout) -->
                                                 <StackPanel Grid.Column="3" VerticalAlignment="Center" Width="70">
-                                                    <ProgressBar Value="{Binding DurabilityPercent}" Maximum="100" Height="6" Background="#2A3444" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" />
-                                                    <TextBlock Text="{Binding DurabilityPercent, StringFormat='{}{0}%'}" FontSize="9" Foreground="#64748B" HorizontalAlignment="Right" Margin="0,2,0,0" />
+                                                    <ProgressBar Value="{Binding DurabilityPercent}" Maximum="100" Height="6" Width="70" Background="#2A3444" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" />
+                                                    <SelectableTextBlock Text="{Binding DurabilityPercent, StringFormat='{}{0}%'}" FontSize="9" Foreground="#94A3B8" HorizontalAlignment="Right" Margin="0,2,0,0" />
                                                 </StackPanel>
                                             </Grid>
                                         </Border>
@@ -399,13 +506,13 @@
                     <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="10,0,0,0">
                         <ScrollViewer>
                             <StackPanel Spacing="14" IsVisible="{Binding SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <TextBlock Text="ITEM DETAILS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                <SelectableTextBlock Text="ITEM INSPECTOR" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
 
                                 <Border Background="#1C2534" CornerRadius="6" Padding="12" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1">
                                     <StackPanel Spacing="6">
-                                        <TextBlock Text="{Binding SelectedItem.DisplayName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <TextBlock Text="{Binding SelectedItem.PrefabName, StringFormat='Prefab: {0}'}" FontSize="11" Foreground="#64748B" />
-                                        <TextBlock Text="{Binding SelectedItem.Description}" TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="12" Margin="0,6,0,0" />
+                                        <SelectableTextBlock Text="{Binding SelectedItem.DisplayName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                        <SelectableTextBlock Text="{Binding SelectedItem.PrefabName, StringFormat='Prefab: {0}'}" FontSize="11" Foreground="#64748B" />
+                                        <SelectableTextBlock Text="{Binding SelectedItem.Description}" TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="12" Margin="0,6,0,0" />
                                     </StackPanel>
                                 </Border>
 
@@ -413,38 +520,38 @@
                                 <Border Background="#1C2534" CornerRadius="6" Padding="12" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1">
                                     <Grid ColumnDefinitions="100,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Category:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedItem.Category}" Foreground="{StaticResource ValheimCyanBrush}" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedItem.Category}" Foreground="{StaticResource ValheimCyanBrush}" Margin="0,3" />
 
                                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Quality Level:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedItem.Quality, StringFormat='★ {0}'}" Foreground="{StaticResource VikingGoldBrush}" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedItem.Quality, StringFormat='★ {0}'}" Foreground="{StaticResource VikingGoldBrush}" Margin="0,3" />
 
                                         <TextBlock Grid.Row="2" Grid.Column="0" Text="Stack Size:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedItem.Stack}" Foreground="#F1F5F9" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedItem.Stack}" Foreground="#F1F5F9" Margin="0,3" />
 
                                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Durability:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedItem.Durability, StringFormat='{}{0:0.0}'}" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedItem.Durability, StringFormat='{}{0:0.0} durability'}" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,3" />
 
-                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Grid Slot:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedItem.SlotDisplay}" Foreground="#F1F5F9" Margin="0,3" />
+                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Grid Position:" Foreground="#94A3B8" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedItem.SlotDisplay}" Foreground="#F1F5F9" Margin="0,3" />
 
                                         <TextBlock Grid.Row="5" Grid.Column="0" Text="Crafter:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedItem.CrafterName, FallbackValue='None'}" Foreground="#F1F5F9" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedItem.CrafterName, FallbackValue='None'}" Foreground="#F1F5F9" Margin="0,3" />
 
                                         <TextBlock Grid.Row="6" Grid.Column="0" Text="Cheated Item:" Foreground="#94A3B8" Margin="0,3" />
-                                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedItem.IsCheated}" Foreground="#F1F5F9" Margin="0,3" />
+                                        <SelectableTextBlock Grid.Row="6" Grid.Column="1" Text="{Binding SelectedItem.IsCheated}" Foreground="#F1F5F9" Margin="0,3" />
                                     </Grid>
                                 </Border>
 
-                                <!-- Custom Properties if any -->
+                                <!-- Custom Properties -->
                                 <StackPanel Spacing="6" IsVisible="{Binding SelectedItem.CustomData.Count, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                    <TextBlock Text="CUSTOM DATA ATTRIBUTES" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
+                                    <SelectableTextBlock Text="CUSTOM DATA ATTRIBUTES" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
                                     <ItemsControl ItemsSource="{Binding SelectedItem.CustomData}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Border Background="#141B26" CornerRadius="4" Padding="8,4" Margin="0,0,0,4">
                                                     <Grid ColumnDefinitions="*,*">
-                                                        <TextBlock Grid.Column="0" Text="{Binding Key}" FontSize="11" Foreground="#94A3B8" />
-                                                        <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11" Foreground="#E2E8F0" HorizontalAlignment="Right" />
+                                                        <SelectableTextBlock Grid.Column="0" Text="{Binding Key}" FontSize="11" Foreground="#94A3B8" />
+                                                        <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11" Foreground="#E2E8F0" HorizontalAlignment="Right" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -461,16 +568,28 @@
             <TabItem Header="⚔ Skills &amp; Progression">
                 <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
                     
-                    <!-- Skill Filters -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,0,0,14">
-                        <TextBlock Text="Skill Category:" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox ItemsSource="{Binding SkillCategories}"
-                                  SelectedItem="{Binding SelectedSkillCategory}"
-                                  Width="200"
-                                  Background="#1E2532"
-                                  BorderBrush="{StaticResource BorderMutedBrush}" />
-                        <TextBlock Text="{Binding FilteredSkills.Count, StringFormat='{}{0} skills trained'}" Foreground="#64748B" VerticalAlignment="Center" Margin="10,0,0,0" />
-                    </StackPanel>
+                    <!-- Skill Filters & Search -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Skill Category:" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding SkillCategories}"
+                                      SelectedItem="{Binding SelectedSkillCategory}"
+                                      Width="210"
+                                      Background="#1E2532"
+                                      BorderBrush="{StaticResource BorderMutedBrush}" />
+                        </StackPanel>
+
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding SkillSearchQuery}"
+                                 Watermark="🔍 Search skills (e.g. Swords, Magic, Run)..."
+                                 Width="260"
+                                 HorizontalAlignment="Left"
+                                 Margin="16,0,0,0"
+                                 Background="#1A222F"
+                                 BorderBrush="{StaticResource BorderMutedBrush}" />
+
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding FilteredSkills.Count, StringFormat='{}{0} skills trained'}" Foreground="#64748B" VerticalAlignment="Center" />
+                    </Grid>
 
                     <!-- Skills Card Grid -->
                     <ScrollViewer Grid.Row="1">
@@ -482,18 +601,20 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:SkillItem">
-                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Width="265" Margin="0,0,12,12">
+                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Width="280" Margin="0,0,12,12">
                                         <Grid RowDefinitions="Auto,Auto,Auto">
                                             
                                             <!-- Skill Title & Level Badge -->
-                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-                                                <StackPanel Grid.Column="0" Spacing="2">
-                                                    <TextBlock Text="{Binding SkillName}" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" />
-                                                    <TextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+                                                <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="22" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                                
+                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding SkillName}" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" />
+                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
                                                 </StackPanel>
 
-                                                <Border Grid.Column="1" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4">
-                                                    <TextBlock Text="{Binding LevelDisplay}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                <Border Grid.Column="2" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4">
+                                                    <SelectableTextBlock Text="{Binding LevelDisplay}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
                                                 </Border>
                                             </Grid>
 
@@ -503,7 +624,7 @@
                                             <!-- Progress Percentage Readout -->
                                             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
                                                 <TextBlock Grid.Column="0" Text="Progress to next level" FontSize="10" Foreground="#64748B" />
-                                                <TextBlock Grid.Column="1" Text="{Binding ProgressDisplay}" FontSize="10" FontWeight="Bold" Foreground="#CBD5E1" />
+                                                <SelectableTextBlock Grid.Column="1" Text="{Binding ProgressDisplay}" FontSize="10" FontWeight="Bold" Foreground="#CBD5E1" />
                                             </Grid>
                                         </Grid>
                                     </Border>
@@ -518,18 +639,18 @@
             <TabItem Header="📊 Statistics Explorer">
                 <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
                     
-                    <!-- Stat Filter Controls -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16" Margin="0,0,0,14">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                    <!-- Stat Filter Controls with Search Input at the Top -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,14">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="Difficulty:" Foreground="#94A3B8" VerticalAlignment="Center" />
                             <ComboBox ItemsSource="{Binding StatDifficulties}"
                                       SelectedItem="{Binding SelectedStatDifficulty}"
-                                      Width="160"
+                                      Width="150"
                                       Background="#1E2532"
                                       BorderBrush="{StaticResource BorderMutedBrush}" />
                         </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="14,0,0,0">
                             <TextBlock Text="Category:" Foreground="#94A3B8" VerticalAlignment="Center" />
                             <ComboBox ItemsSource="{Binding StatCategories}"
                                       SelectedItem="{Binding SelectedStatCategory}"
@@ -538,8 +659,18 @@
                                       BorderBrush="{StaticResource BorderMutedBrush}" />
                         </StackPanel>
 
-                        <TextBlock Text="{Binding FilteredStats.Count, StringFormat='{}{0} stats match'}" Foreground="#64748B" VerticalAlignment="Center" />
-                    </StackPanel>
+                        <!-- Search Input to filter stats -->
+                        <TextBox Grid.Column="2"
+                                 Text="{Binding StatSearchQuery}"
+                                 Watermark="🔍 Filter stats (e.g. Boss, Arrow, Tree, Mine, Distance)..."
+                                 Width="320"
+                                 HorizontalAlignment="Left"
+                                 Margin="14,0,0,0"
+                                 Background="#1A222F"
+                                 BorderBrush="{StaticResource BorderMutedBrush}" />
+
+                        <SelectableTextBlock Grid.Column="3" Text="{Binding FilteredStats.Count, StringFormat='{}{0} stats match'}" Foreground="#64748B" VerticalAlignment="Center" />
+                    </Grid>
 
                     <!-- Statistics Cards Grid -->
                     <ScrollViewer Grid.Row="1">
@@ -551,18 +682,18 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:StatItem">
-                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Width="265" Margin="0,0,10,10">
+                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Width="280" Margin="0,0,10,10">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <StackPanel Grid.Column="0" Spacing="2">
-                                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                                                <SelectableTextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <TextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
                                                     <TextBlock Text="•" FontSize="10" Foreground="#475569" />
-                                                    <TextBlock Text="{Binding DifficultyName}" FontSize="10" Foreground="#94A3B8" />
+                                                    <SelectableTextBlock Text="{Binding DifficultyName}" FontSize="10" Foreground="#94A3B8" />
                                                 </StackPanel>
                                             </StackPanel>
 
-                                            <TextBlock Grid.Column="1" Text="{Binding FormattedValue}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <SelectableTextBlock Grid.Column="1" Text="{Binding FormattedValue}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -576,40 +707,69 @@
             <TabItem Header="🏆 Achievements &amp; Lore">
                 <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
                     
-                    <!-- LEFT COLUMN: Achievements -->
+                    <!-- LEFT COLUMN: Achievements with Part Breakdowns -->
                     <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,8,0">
-                        <Grid RowDefinitions="Auto,*">
-                            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
-                                <TextBlock Text="VALHEIM ACHIEVEMENTS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
-                                <TextBlock Text="Calculated directly from character progression &amp; statistics" FontSize="11" Foreground="#64748B" />
-                            </StackPanel>
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            
+                            <!-- Header & Summary -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <SelectableTextBlock Text="VALHEIM ACHIEVEMENTS &amp; MILESTONES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="{Binding AchievementSummary}" FontSize="11" Foreground="{StaticResource SuccessGreenBrush}" />
+                                </StackPanel>
+                            </Grid>
 
-                            <ListBox Grid.Row="1" ItemsSource="{Binding FilteredAchievements}" Background="Transparent">
+                            <!-- Filters & Search -->
+                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding AchievementFilters}"
+                                          SelectedItem="{Binding SelectedAchievementFilter}"
+                                          Width="180"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}" />
+
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding AchievementSearchQuery}"
+                                         Watermark="🔍 Search achievements..."
+                                         Width="180"
+                                         Background="#1A222F"
+                                         BorderBrush="{StaticResource BorderMutedBrush}" />
+                            </Grid>
+
+                            <!-- Achievement Cards List with Breakdowns -->
+                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredAchievements}" Background="Transparent">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:AchievementItem">
                                         <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
-                                            <Grid ColumnDefinitions="36,*,Auto">
-                                                <!-- Status Badge -->
-                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="14" Background="{Binding IsCompleted, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center">
-                                                    <TextBlock Text="★" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource VikingGoldBrush}" />
-                                                </Border>
+                                            <Grid RowDefinitions="Auto,Auto,Auto">
+                                                
+                                                <!-- Top Row: Icon, Title, Badge, Progress -->
+                                                <Grid Grid.Row="0" ColumnDefinitions="32,*,Auto">
+                                                    <TextBlock Grid.Column="0" Text="★" FontSize="18" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
 
-                                                <!-- Title & Desc -->
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="8,0">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <TextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                        <Border Background="#253245" CornerRadius="3" Padding="4,1">
-                                                            <TextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
-                                                        </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                            <Border Background="#253245" CornerRadius="3" Padding="4,1">
+                                                                <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                            </Border>
+                                                            <Border Background="{Binding IsCompleted, Converter={x:Static ObjectConverters.IsNotNull}}" CornerRadius="3" Padding="4,1">
+                                                                <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                                     </StackPanel>
-                                                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                                    
-                                                    <!-- Progress Bar -->
-                                                    <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,4,0,0" />
-                                                </StackPanel>
 
-                                                <!-- Progress text -->
-                                                <TextBlock Grid.Column="2" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                </Grid>
+
+                                                <!-- Middle: Progress Bar -->
+                                                <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
+
+                                                <!-- Bottom: Breakdown of Parts Done and Left -->
+                                                <Border Grid.Row="2" Background="#111822" CornerRadius="4" Padding="8,5" Margin="0,4,0,0" IsVisible="{Binding HasBreakdown}">
+                                                    <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                </Border>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -618,22 +778,42 @@
                         </Grid>
                     </Border>
 
-                    <!-- RIGHT COLUMN: Lore & Compendium Texts -->
+                    <!-- RIGHT COLUMN: Compendium Runestones & Texts (Properly localized, no raw keys) -->
                     <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="8,0,0,0">
-                        <Grid RowDefinitions="Auto,*">
-                            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
-                                <TextBlock Text="COMPENDIUM RUNESTONES &amp; TEXTS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
-                                <TextBlock Text="{Binding Profile.Compendium.KnownTexts.Count, StringFormat='{}{0} lore inscriptions discovered'}" FontSize="11" Foreground="#64748B" />
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            
+                            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,8">
+                                <SelectableTextBlock Text="COMPENDIUM RUNESTONES &amp; LORE TABLETS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                <SelectableTextBlock Text="Ancient inscriptions, tutorials, and runestone verses discovered in the wild" FontSize="11" Foreground="#64748B" />
                             </StackPanel>
 
-                            <ScrollViewer Grid.Row="1">
-                                <ItemsControl ItemsSource="{Binding Profile.Compendium.KnownTexts}">
+                            <!-- Compendium Search Box -->
+                            <TextBox Grid.Row="1"
+                                     Text="{Binding CompendiumSearchQuery}"
+                                     Watermark="🔍 Search runestones and lore inscriptions..."
+                                     Background="#1A222F"
+                                     BorderBrush="{StaticResource BorderMutedBrush}"
+                                     Margin="0,0,0,10" />
+
+                            <ScrollViewer Grid.Row="2">
+                                <ItemsControl ItemsSource="{Binding FilteredRunestones}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
+                                        <DataTemplate x:DataType="m:LoreTextItem">
                                             <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
                                                 <StackPanel Spacing="6">
-                                                    <TextBlock Text="{Binding Key}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="12" />
-                                                    <TextBlock Text="{Binding Value}" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="12" FontStyle="Italic" />
+                                                    <!-- Title & Category Badge -->
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <StackPanel Grid.Column="0" Spacing="2">
+                                                            <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="13" />
+                                                            <SelectableTextBlock Text="{Binding RawKey}" FontSize="9" Foreground="#64748B" />
+                                                        </StackPanel>
+                                                        <Border Grid.Column="1" Background="#263346" CornerRadius="3" Padding="6,2" VerticalAlignment="Top">
+                                                            <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource VikingGoldBrush}" />
+                                                        </Border>
+                                                    </Grid>
+
+                                                    <!-- Readable Story Paragraphs in Selectable Text -->
+                                                    <SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="12" Margin="0,2,0,0" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -645,48 +825,129 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 6: WORLDS & MAP -->
-            <TabItem Header="🌍 Visited Worlds">
-                <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,12,0,0">
-                    <Grid RowDefinitions="Auto,*">
-                        <TextBlock Grid.Row="0" Text="KNOWN WORLDS &amp; RECORDED MARKERS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" Margin="0,0,0,12" />
+            <!-- TAB 6: WORLDS & MAP MARKERS -->
+            <TabItem Header="🌍 Visited Worlds &amp; Map Pins">
+                <Grid ColumnDefinitions="420,*" Margin="0,12,0,0">
+                    
+                    <!-- LEFT COLUMN: Visited Worlds List (With Play Times) -->
+                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,10,0">
+                        <Grid RowDefinitions="Auto,*">
+                            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+                                <SelectableTextBlock Text="KNOWN REALMS &amp; PLAY DURATION" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                <SelectableTextBlock Text="Select a world below to view all its recorded map markers" FontSize="11" Foreground="#64748B" />
+                            </StackPanel>
 
-                        <ListBox Grid.Row="1" ItemsSource="{Binding Worlds}" Background="Transparent">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="m:WorldRecord">
-                                    <Border Background="#17202D" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="14" Margin="0,0,0,8">
-                                        <Grid ColumnDefinitions="*,*,*,*,Auto">
-                                            <StackPanel Grid.Column="0" Spacing="3">
-                                                <TextBlock Text="{Binding WorldName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="14" />
-                                                <TextBlock Text="{Binding WorldId, StringFormat='ID: {0}'}" FontSize="11" Foreground="#64748B" />
-                                            </StackPanel>
+                            <ListBox Grid.Row="1" ItemsSource="{Binding Worlds}" SelectedItem="{Binding SelectedWorld}" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:WorldRecord">
+                                        <Border Background="#17202D" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                            <StackPanel Spacing="6">
+                                                <!-- World Title & Play Time -->
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                        <SelectableTextBlock Text="{Binding WorldName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="15" />
+                                                        <SelectableTextBlock Text="{Binding WorldId, StringFormat='UID: {0}'}" FontSize="10" Foreground="#64748B" />
+                                                    </StackPanel>
 
-                                            <StackPanel Grid.Column="1" Spacing="2">
-                                                <TextBlock Text="BED SPAWN POINT" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                                <TextBlock Text="{Binding SpawnDisplay}" FontSize="12" Foreground="{StaticResource SuccessGreenBrush}" />
-                                            </StackPanel>
+                                                    <Border Grid.Column="1" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Top">
+                                                        <SelectableTextBlock Text="{Binding PlayTimeDisplay}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                    </Border>
+                                                </Grid>
 
-                                            <StackPanel Grid.Column="2" Spacing="2">
-                                                <TextBlock Text="LAST LOGOUT" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                                <TextBlock Text="{Binding LogoutDisplay}" FontSize="12" Foreground="{StaticResource ValheimCyanBrush}" />
-                                            </StackPanel>
+                                                <!-- Coordinates Readout -->
+                                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" Margin="0,4,0,0">
+                                                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="1" Margin="0,2">
+                                                        <TextBlock Text="BED SPAWN" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                                                        <SelectableTextBlock Text="{Binding SpawnDisplay}" FontSize="11" Foreground="{StaticResource SuccessGreenBrush}" />
+                                                    </StackPanel>
 
-                                            <StackPanel Grid.Column="3" Spacing="2">
-                                                <TextBlock Text="GRAVE (DEATH POINT)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                                <TextBlock Text="{Binding DeathDisplay}" FontSize="12" Foreground="{StaticResource HealthRedBrush}" />
-                                            </StackPanel>
+                                                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="1" Margin="0,2">
+                                                        <TextBlock Text="LAST LOGOUT" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                                                        <SelectableTextBlock Text="{Binding LogoutDisplay}" FontSize="11" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                    </StackPanel>
 
-                                            <StackPanel Grid.Column="4" Spacing="2" HorizontalAlignment="Right">
-                                                <TextBlock Text="PLAY TIME" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Right" />
-                                                <TextBlock Text="{Binding PlayTimeHours, StringFormat='{}{0:0.0} hrs'}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" HorizontalAlignment="Right" />
+                                                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="1" Margin="0,2">
+                                                        <TextBlock Text="GRAVE (DEATH)" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                                                        <SelectableTextBlock Text="{Binding DeathDisplay}" FontSize="11" Foreground="{StaticResource HealthRedBrush}" />
+                                                    </StackPanel>
+
+                                                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="1" Margin="0,2">
+                                                        <TextBlock Text="MAP MARKERS" FontSize="9" FontWeight="Bold" Foreground="#94A3B8" />
+                                                        <SelectableTextBlock Text="{Binding PinCount, StringFormat='{}{0} pins saved'}" FontSize="11" Foreground="#CBD5E1" />
+                                                    </StackPanel>
+                                                </Grid>
                                             </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
-                </Border>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- RIGHT COLUMN: Map Markers / Pins for the Selected World -->
+                    <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <Grid RowDefinitions="Auto,Auto,*">
+                            
+                            <!-- Header -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <SelectableTextBlock Text="{Binding SelectedWorld.WorldName, StringFormat='MAP MARKERS — {0}'}" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="{Binding FilteredWorldPins.Count, StringFormat='Displaying {0} recorded markers'}" FontSize="11" Foreground="#64748B" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Pin Type Filter & Pin Search -->
+                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock Text="Type:" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    <ComboBox ItemsSource="{Binding PinTypeFilters}"
+                                              SelectedItem="{Binding SelectedPinTypeFilter}"
+                                              Width="160"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}" />
+                                </StackPanel>
+
+                                <TextBox Grid.Column="1"
+                                         Text="{Binding PinSearchQuery}"
+                                         Watermark="🔍 Filter pins (e.g. dungeon, crypt, iron, portal)..."
+                                         Margin="12,0,0,0"
+                                         Background="#1A222F"
+                                         BorderBrush="{StaticResource BorderMutedBrush}" />
+                            </Grid>
+
+                            <!-- Pins List -->
+                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredWorldPins}" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:MapPinRecord">
+                                        <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                                            <Grid ColumnDefinitions="32,*,Auto,Auto">
+                                                <!-- Pin Icon -->
+                                                <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center" />
+
+                                                <!-- Pin Name & Type -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="8,0">
+                                                    <SelectableTextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <SelectableTextBlock Text="{Binding TypeName}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                        <SelectableTextBlock Text="{Binding RawName, StringFormat='Raw: {0}'}" FontSize="10" Foreground="#64748B" IsVisible="{Binding RawName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Coordinates -->
+                                                <SelectableTextBlock Grid.Column="2" Text="{Binding PositionDisplay}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="10,0" />
+
+                                                <!-- Checked Status Badge -->
+                                                <Border Grid.Column="3" Background="#1D2A3A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding StatusDisplay}" FontSize="10" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                </Grid>
             </TabItem>
 
         </TabControl>
@@ -694,10 +955,10 @@
         <!-- ================= BOTTOM STATUS BAR ================= -->
         <Border Grid.Row="3" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,1,0,0" Padding="16,6">
             <Grid ColumnDefinitions="Auto,*,Auto">
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding ErrorMessage}" FontSize="12" Foreground="{StaticResource HealthRedBrush}" Margin="16,0" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding ErrorMessage}" FontSize="12" Foreground="{StaticResource HealthRedBrush}" Margin="16,0" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Profile.FilePath}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                    <SelectableTextBlock Text="{Binding Profile.FilePath}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
                     <ProgressBar IsIndeterminate="True" Width="80" Height="4" IsVisible="{Binding IsLoading}" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
