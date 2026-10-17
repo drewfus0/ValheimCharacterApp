@@ -283,3 +283,57 @@ To satisfy the strict constraints:
    - [x] Added character saves search with diacritic/accent normalization (e.g. fuzzy matching characters with accents).
    - [x] Converted all readouts, labels, statistics, coordinates, and lore texts to `SelectableTextBlock` for easy copy/pasting.
 
+---
+
+## 8. Latest Feature Tweaks & Enhancements (From Notes.md — Round 2)
+
+1. **Crafting Stations Visual Level Indicators**:
+   - [x] Implemented Station Level Pips: renders filled icons (`[★]`) for currently unlocked levels and empty outline placeholder icons (`[☆]`) for remaining levels up to the station's max level.
+   - [x] Accurately mapped Valheim station max tiers (Workbench = 5, Forge = 7, Cauldron = 5, Black Forge = 4, Galdr Table = 3, Artisan Table / Stonecutter = 1).
+   - [x] Clear textual indicator: `Level X / Max` badge for stations with upgrades, and `Level 1` / `Unlocked` for single-tier stations.
+
+2. **Equipment & Bag Tab**:
+   - [x] Resolved runtime crash (`InvalidCastException`) when clicking the Equipment tab caused by boolean converters bound to `BorderBrush` and `Background`.
+   - [x] Replaced with safe ViewModel color properties (`SlotBorderBrush`, `SlotBorderThickness`, `SlotBackground`).
+
+3. **Skills & Progression Tab Tile Grouping & Color Coding**:
+   - [x] Color-coded each skill card by skill type / category:
+     - *Weapons & Combat*: Crimson red theme (`#201215` bg, `#8B2222` border, `#EF4444` bar, `⚔️` rune).
+     - *Magic*: Arcane purple theme (`#1B1226` bg, `#7E22CE` border, `#A855F7` bar, `🔮` rune).
+     - *Defense & Tactics*: Cobalt blue theme (`#0F1A26` bg, `#0369A1` border, `#0EA5E9` bar, `🛡️` rune).
+     - *Tools & Gathering*: Bronze timber theme (`#221A0F` bg, `#B45309` border, `#F59E0B` bar, `⛏️` rune).
+     - *Movement & Survival*: Forest emerald theme (`#10221A` bg, `#047857` border, `#10B981` bar, `🏃` rune).
+     - *Crafting & Homestead*: Forge hearth theme (`#24160F` bg, `#C2410C` border, `#F97316` bar, `⚒️` rune).
+   - [x] Skills are grouped and ordered by skill category, then by level descending.
+
+4. **Statistics Explorer Tab Tile Grouping & Color Coding**:
+   - [x] Color-coded each stat card with custom background, border, category rune, and value color:
+     - *Combat*: Crimson theme (`⚔️`, `#FCA5A5` value).
+     - *Mortality*: Amethyst death theme (`💀`, `#F0ABFC` value).
+     - *Exploration & Travel*: Deep ocean blue theme (`🧭`, `#BAE6FD` value).
+     - *Crafting & Building*: Hearth orange theme (`🔨`, `#FED7AA` value).
+     - *Gathering & Agriculture*: Forest emerald theme (`🌾`, `#A7F3D0` value).
+     - *General*: Viking slate theme (`📜`, `#F7CA6D` value).
+   - [x] Stats are grouped and ordered by category sort order, then alphabetically.
+
+5. **Achievements with Detailed Green & Red Parts Breakdown**:
+   - [x] Color-coded parts breakdown: every completed component renders in a green badge with checkmark (`[✓]`), while incomplete components render in a red badge with cross (`[✗]`).
+   - [x] *Master Angler*: Explicitly checks and displays all 12 Valheim fish species (Perch, Pike, Tuna, Tetra, Trollfish, Giant Herring, Grouper, Coral Cod, Anglerfish, Northern Salmon, Magmafish, Pufferfish) with exact catch counts.
+   - [x] *Bane of Beasts (Enemy Slayer)*: Parsed enemy kill statistics from save payload; displays specific enemy species slain (Greydwarfs, Trolls, Skeletons, Draugr, Wolves, Fulings, Seekers, Gjall, etc.) with exact kill counts and green/red status.
+   - [x] *A Thousand Ways to Die (Mortality)*: Displays breakdown across all 13 mortality causes (falling tree, fall, drowning, freezing, burning, poison, smoke, world edge, incinerator, etc.) in green/red chips.
+   - [x] *Forsaken Slayer*: Displays all 7 Forsaken bosses with individual slain vs alive status chips.
+
+6. **Map Markers Metadata, Distance & Sorting**:
+   - [x] Added Creator Metadata: displays whether each map marker was placed by the local player (`"You (Local Player)"` / `"My Marker"` green badge) or was shared by another player (`"Shared by {Author}"` purple badge).
+   - [x] Distance Calculation: dynamically calculates horizontal Euclidean distance to each marker from a selectable reference point:
+     - *Player Logout Location* (Default)
+     - *Player Bed / Spawn Point*
+     - *World Origin (0,0,0)*
+   - [x] Multi-criteria Sorting: sort map markers by:
+     - *Distance: Closest First* (Default)
+     - *Distance: Farthest First*
+     - *Name (A - Z)*
+     - *Marker Type*
+     - *Checked Status*
+     - *Creator (My Pins First)*
+

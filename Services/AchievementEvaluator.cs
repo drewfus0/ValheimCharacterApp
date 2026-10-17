@@ -13,12 +13,12 @@ public static class AchievementEvaluator
         string Description,
         string Category,
         float Target,
-        Func<CharacterProfile, (float Progress, List<string> Done, List<string> Left)> Evaluate
+        Func<CharacterProfile, (float Progress, List<AchievementPartItem> Parts)> Evaluate
     );
 
     private static readonly List<AchRule> Rules = new()
     {
-        // Meta Boss Achievement
+        // 1. Meta Boss Achievement
         new("ach_boss_all", "Forsaken Slayer", "Vanquish all seven legendary Forsaken bosses of Valheim.", "Bosses & Biomes", 7f, p =>
         {
             var bosses = new (string Name, string Key)[]
@@ -32,226 +32,434 @@ public static class AchievementEvaluator
                 ("Fader", "fader")
             };
 
-            var done = new List<string>();
-            var left = new List<string>();
-
-            foreach (var b in bosses)
+            var parts = new List<AchievementPartItem>();
+            foreach (var (name, key) in bosses)
             {
-                if (CheckBoss(p, b.Key) > 0) done.Add(b.Name);
-                else left.Add(b.Name);
+                bool ok = CheckBoss(p, key) > 0;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = name,
+                    DisplayText = ok ? $"{name} (Slain)" : $"{name} (Alive)",
+                    Current = ok ? 1 : 0,
+                    Target = 1,
+                    IsComplete = ok
+                });
             }
 
-            return (done.Count, done, left);
+            return (parts.Count(pt => pt.IsComplete), parts);
         }),
 
-        // Individual Bosses
-        new("ach_boss_eikthyr", "Slay Eikthyr", "Defeat the stag lord of the Meadows.", "Bosses & Biomes", 1f, p =>
+        // 2. Master Angler (All 12 Valheim Fish Species)
+        new("ach_angler", "Master Angler", "Reel in and catch every fish species across the oceans, rivers, and caves.", "Exploration & Travel", 12f, p =>
         {
-            bool ok = CheckBoss(p, "eikthyr") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "Eikthyr Slain" } : new(), ok ? new() : new List<string> { "Summon at Mystical Altar in Meadows" });
+            var fishSpecies = new (int Idx, string Name)[]
+            {
+                (1, "Perch"),
+                (2, "Pike"),
+                (3, "Tuna"),
+                (4, "Tetra"),
+                (5, "Trollfish"),
+                (6, "Giant Herring"),
+                (7, "Grouper"),
+                (8, "Coral Cod"),
+                (9, "Anglerfish"),
+                (10, "Northern Salmon"),
+                (11, "Magmafish"),
+                (12, "Pufferfish")
+            };
+
+            var parts = new List<AchievementPartItem>();
+            foreach (var (idx, name) in fishSpecies)
+            {
+                float caught = GetFishPickup(p, idx, name);
+                bool ok = caught > 0;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = name,
+                    DisplayText = ok ? $"{name} ({caught:0} caught)" : $"{name} (0 caught)",
+                    Current = caught,
+                    Target = 1,
+                    IsComplete = ok
+                });
+            }
+
+            return (parts.Count(pt => pt.IsComplete), parts);
         }),
 
-        new("ach_boss_elder", "Slay The Elder", "Defeat the ancient guardian of the Black Forest.", "Bosses & Biomes", 1f, p =>
+        // 3. Enemy Slayer / Bane of Beasts (Specific Creatures Slain)
+        new("ach_kills", "Bane of Beasts", "Slay 1,000 creatures across the realm and eliminate key hostile species.", "Survival & Combat", 1000f, p =>
         {
-            bool ok = CheckBoss(p, "elder") > 0 || CheckBoss(p, "theelder") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "The Elder Slain" } : new(), ok ? new() : new List<string> { "Burn Ancient Seeds in Black Forest" });
+            var enemies = new (string Key, string Name, int Target)[]
+            {
+                ("greydwarf", "Greydwarf", 50),
+                ("greydwarfbrute", "Greydwarf Brute", 10),
+                ("greydwarfshaman", "Greydwarf Shaman", 10),
+                ("troll", "Troll", 5),
+                ("skeleton", "Skeleton", 50),
+                ("draugr", "Draugr", 25),
+                ("blob", "Blob / Oozer", 10),
+                ("wolf", "Wolf", 10),
+                ("drake", "Drake", 5),
+                ("goblin", "Fuling", 25),
+                ("goblinbrute", "Fuling Berserker", 5),
+                ("seeker", "Seeker", 10),
+                ("seekerbrute", "Seeker Brute", 2),
+                ("gjall", "Gjall", 2),
+                ("dvergr", "Dvergr Rogue", 1),
+                ("charred", "Charred Warrior", 10)
+            };
+
+            var parts = new List<AchievementPartItem>();
+            foreach (var (key, name, target) in enemies)
+            {
+                float kills = GetEnemyKills(p, key);
+                bool ok = kills >= target;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = name,
+                    DisplayText = ok ? $"{name}: {kills:N0}/{target} slain" : $"{name}: {kills:N0}/{target} slain",
+                    Current = kills,
+                    Target = target,
+                    IsComplete = ok
+                });
+            }
+
+            float totalKills = GetStat(p, "EnemyKills");
+            return (totalKills, parts);
         }),
 
-        new("ach_boss_bonemass", "Slay Bonemass", "Defeat the lord of rotting stench in the Swamp.", "Bosses & Biomes", 1f, p =>
+        // 4. Mortality / Ways to Die (Death Causes Breakdown)
+        new("ach_deaths_all", "A Thousand Ways to Die", "Experience the tragic, unusual, and heroic ways a Viking can meet Odin.", "Mortality", 13f, p =>
         {
-            bool ok = CheckBoss(p, "bonemass") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "Bonemass Slain" } : new(), ok ? new() : new List<string> { "Offer Withered Bones in Swamp" });
+            var deaths = new (string Stat, string Name)[]
+            {
+                ("DeathByTree", "Falling Tree"),
+                ("DeathByFall", "Fall from Height"),
+                ("DeathByDrowning", "Drowning at Sea"),
+                ("DeathByFreezing", "Freezing Cold"),
+                ("DeathByBurning", "Engulfed in Fire"),
+                ("DeathByPoisoned", "Lethal Poison"),
+                ("DeathBySmoke", "Smoke Inhalation"),
+                ("DeathByEdgeOfWorld", "Edge of the World"),
+                ("DeathByIncinerator", "Thor's Incinerator"),
+                ("DeathByStalagtite", "Falling Stalactite"),
+                ("DeathByImpact", "Cart / Physical Impact"),
+                ("DeathByTurret", "Ballista Turret"),
+                ("DeathByAshlandsLava", "Ashlands Lava")
+            };
+
+            var parts = new List<AchievementPartItem>();
+            foreach (var (stat, name) in deaths)
+            {
+                float count = GetStat(p, stat);
+                bool ok = count > 0;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = name,
+                    DisplayText = ok ? $"{name} ({count:0} deaths)" : $"{name} (0 deaths)",
+                    Current = count,
+                    Target = 1,
+                    IsComplete = ok
+                });
+            }
+
+            return (parts.Count(pt => pt.IsComplete), parts);
         }),
 
-        new("ach_boss_moder", "Slay Moder", "Defeat the sorrowful dragon queen of the Mountains.", "Bosses & Biomes", 1f, p =>
-        {
-            bool ok = CheckBoss(p, "moder") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "Moder Slain" } : new(), ok ? new() : new List<string> { "Offer Dragon Eggs on Mountain Peak" });
-        }),
-
-        new("ach_boss_yagluth", "Slay Yagluth", "Defeat the crowned sorcerer skeleton of the Plains.", "Bosses & Biomes", 1f, p =>
-        {
-            bool ok = CheckBoss(p, "yagluth") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "Yagluth Slain" } : new(), ok ? new() : new List<string> { "Offer Fuling Totems in Plains" });
-        }),
-
-        new("ach_boss_queen", "Slay The Queen", "Defeat the seeker broodmother in the Mistlands.", "Bosses & Biomes", 1f, p =>
-        {
-            bool ok = CheckBoss(p, "queen") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "The Queen Slain" } : new(), ok ? new() : new List<string> { "Breach the Infested Citadel in Mistlands" });
-        }),
-
-        new("ach_boss_fader", "Slay Fader", "Defeat the emerald dragon lord of the Ashlands.", "Bosses & Biomes", 1f, p =>
-        {
-            bool ok = CheckBoss(p, "fader") > 0 || CheckBoss(p, "ashlands") > 0;
-            return (ok ? 1f : 0f, ok ? new List<string> { "Fader Slain" } : new(), ok ? new() : new List<string> { "Summon with Bell Fragments in Ashlands" });
-        }),
-
-        // Biome Exploration
-        new("ach_biomes_all", "Master Explorer", "Discover all primary biomes of the Tenth Realm.", "Bosses & Biomes", 8f, p =>
+        // 5. Biome Exploration
+        new("ach_biomes_all", "Master Explorer", "Discover all eight primary biomes of the Tenth Realm.", "Bosses & Biomes", 8f, p =>
         {
             var biomes = new[] { "Meadows", "BlackForest", "Swamp", "Mountain", "Plains", "Mistlands", "Ashlands", "DeepNorth" };
-            var done = new List<string>();
-            var left = new List<string>();
+            var parts = new List<AchievementPartItem>();
 
             foreach (var b in biomes)
             {
-                if (p.Compendium.KnownBiomes.Any(kb => kb.Replace(" ", "").Contains(b, StringComparison.OrdinalIgnoreCase)))
-                    done.Add(b);
-                else
-                    left.Add(b);
+                bool ok = p.Compendium.KnownBiomes.Any(kb => kb.Replace(" ", "").Contains(b, StringComparison.OrdinalIgnoreCase));
+                string displayName = b switch
+                {
+                    "BlackForest" => "Black Forest",
+                    "DeepNorth" => "Deep North",
+                    _ => b
+                };
+
+                parts.Add(new AchievementPartItem
+                {
+                    Name = displayName,
+                    DisplayText = ok ? $"{displayName} (Discovered)" : $"{displayName} (Undiscovered)",
+                    Current = ok ? 1 : 0,
+                    Target = 1,
+                    IsComplete = ok
+                });
             }
 
-            return (done.Count, done, left);
+            return (parts.Count(pt => pt.IsComplete), parts);
         }),
 
-        // Stations
-        new("ach_stations_all", "Master Craftsman", "Unlock seven essential crafting stations.", "Building & Crafting", 7f, p =>
+        // 6. Crafting Stations
+        new("ach_stations_all", "Master Craftsman", "Unlock seven essential crafting stations across technological tiers.", "Building & Crafting", 7f, p =>
         {
             var stations = new (string Name, string Key)[]
             {
                 ("Workbench", "workbench"),
                 ("Forge", "forge"),
-                ("Stonecutter", "stonecutter"),
                 ("Cauldron", "cauldron"),
+                ("Stonecutter", "stonecutter"),
                 ("Artisan Table", "artisan"),
                 ("Black Forge", "blackforge"),
                 ("Galdr Table", "magetable")
             };
 
-            var done = new List<string>();
-            var left = new List<string>();
-
-            foreach (var st in stations)
+            var parts = new List<AchievementPartItem>();
+            foreach (var (name, key) in stations)
             {
-                if (p.Compendium.KnownStations.Keys.Any(k => k.Contains(st.Key, StringComparison.OrdinalIgnoreCase)))
-                    done.Add(st.Name);
-                else
-                    left.Add(st.Name);
+                int lvl = 0;
+                var found = p.UnlockedStations.FirstOrDefault(st => st.RawKey.Contains(key, StringComparison.OrdinalIgnoreCase));
+                if (found != null) lvl = found.Level;
+                else if (p.Compendium.KnownStations.TryGetValue(key, out int l)) lvl = l;
+
+                bool ok = lvl > 0;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = name,
+                    DisplayText = ok ? $"{name} (Lvl {lvl})" : $"{name} (Locked)",
+                    Current = lvl,
+                    Target = 1,
+                    IsComplete = ok
+                });
             }
 
-            return (done.Count, done, left);
+            return (parts.Count(pt => pt.IsComplete), parts);
         }),
 
-        // Trophies
+        // 7. Individual Bosses
+        new("ach_boss_eikthyr", "Slay Eikthyr", "Defeat the stag lord of the Meadows.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "eikthyr") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Eikthyr", DisplayText = ok ? "Eikthyr Defeated" : "Summon at Mystical Altar with Deer Trophies", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_elder", "Slay The Elder", "Defeat the ancient guardian of the Black Forest.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "elder") > 0 || CheckBoss(p, "theelder") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "The Elder", DisplayText = ok ? "The Elder Defeated" : "Burn 3 Ancient Seeds in Black Forest", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_bonemass", "Slay Bonemass", "Defeat the lord of rotting stench in the Swamp.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "bonemass") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Bonemass", DisplayText = ok ? "Bonemass Defeated" : "Offer 10 Withered Bones in the Swamp", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_moder", "Slay Moder", "Defeat the sorrowful dragon queen of the Mountains.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "moder") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Moder", DisplayText = ok ? "Moder Defeated" : "Offer 3 Dragon Eggs on Mountain Peak", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_yagluth", "Slay Yagluth", "Defeat the crowned sorcerer skeleton of the Plains.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "yagluth") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Yagluth", DisplayText = ok ? "Yagluth Defeated" : "Offer 5 Fuling Totems on Plains Altar", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_queen", "Slay The Queen", "Defeat the seeker broodmother in the Mistlands.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "queen") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "The Queen", DisplayText = ok ? "The Queen Defeated" : "Forge Sealbreaker to breach Infested Citadel", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        new("ach_boss_fader", "Slay Fader", "Defeat the emerald dragon lord of the Ashlands.", "Bosses & Biomes", 1f, p =>
+        {
+            bool ok = CheckBoss(p, "fader") > 0 || CheckBoss(p, "ashlands") > 0;
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Fader", DisplayText = ok ? "Fader Defeated" : "Offer 3 Bell Fragments in Ashlands", Current = ok ? 1 : 0, Target = 1, IsComplete = ok }
+            };
+            return (ok ? 1f : 0f, parts);
+        }),
+
+        // 8. Trophies
         new("ach_trophies", "Trophy Collector", "Mount 25 unique creature trophies in your hall.", "Survival & Combat", 25f, p =>
         {
             int count = p.Compendium.Trophies.Count;
-            var done = p.Compendium.Trophies.Take(6).Select(t => ItemDatabase.Instance.Localize(t, t)).ToList();
-            var left = count < 25 ? new List<string> { $"{25 - count} more trophies needed" } : new List<string>();
-            return (count, done, left);
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in p.Compendium.Trophies.Take(8))
+            {
+                string loc = ItemDatabase.Instance.Localize(t, t);
+                parts.Add(new AchievementPartItem { Name = loc, DisplayText = loc, Current = 1, Target = 1, IsComplete = true });
+            }
+            if (count < 25)
+            {
+                parts.Add(new AchievementPartItem { Name = "Missing", DisplayText = $"{25 - count} more unique trophies needed", Current = count, Target = 25, IsComplete = false });
+            }
+            return (count, parts);
         }),
 
-        // Runestones
+        // 9. Runestones
         new("ach_runes", "Runestone Scholar", "Read and decipher 20 ancient runestones and lore tablets.", "Survival & Combat", 20f, p =>
         {
             int count = p.KnownRunestones.Count;
-            var done = p.KnownRunestones.Take(4).Select(r => r.Title).ToList();
-            var left = count < 20 ? new List<string> { $"{20 - count} more runestones needed" } : new List<string>();
-            return (count, done, left);
+            var parts = new List<AchievementPartItem>();
+            foreach (var r in p.KnownRunestones.Take(6))
+            {
+                parts.Add(new AchievementPartItem { Name = r.Title, DisplayText = r.Title, Current = 1, Target = 1, IsComplete = true });
+            }
+            if (count < 20)
+            {
+                parts.Add(new AchievementPartItem { Name = "Remaining", DisplayText = $"{20 - count} more runestones needed", Current = count, Target = 20, IsComplete = false });
+            }
+            return (count, parts);
         }),
 
-        // Building
+        // 10. Building
         new("ach_builder", "The Grand Architect", "Construct 1,000 structural pieces across your bases.", "Building & Crafting", 1000f, p =>
         {
             float val = GetStat(p, "BuiltPiecesNoDebt");
-            var done = val >= 1000 ? new List<string> { "1,000 pieces placed" } : new List<string> { $"{val:N0} pieces placed" };
-            var left = val < 1000 ? new List<string> { $"{1000 - val:N0} remaining" } : new List<string>();
-            return (val, done, left);
+            var tiers = new[] { 250, 500, 750, 1000 };
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in tiers)
+            {
+                bool ok = val >= t;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = $"{t} Pieces",
+                    DisplayText = ok ? $"Tier {t:N0} pieces built" : $"Reach {t:N0} pieces ({val:N0}/{t})",
+                    Current = Math.Min(val, t),
+                    Target = t,
+                    IsComplete = ok
+                });
+            }
+            return (val, parts);
         }),
 
         new("ach_comfort", "Comfort is King", "Reach a comfort level of 20 in your grand hall.", "Building & Crafting", 20f, p =>
         {
             float val = GetStat(p, "MaxComfort");
-            var done = new List<string> { $"Max comfort reached: {val:N0}" };
-            var left = val < 20 ? new List<string> { $"{20 - val:N0} more comfort levels needed" } : new List<string>();
-            return (val, done, left);
+            var tiers = new[] { 5, 10, 15, 20 };
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in tiers)
+            {
+                bool ok = val >= t;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = $"Comfort {t}",
+                    DisplayText = ok ? $"Comfort {t} achieved" : $"Comfort {t} ({val:N0}/{t})",
+                    Current = Math.Min(val, t),
+                    Target = t,
+                    IsComplete = ok
+                });
+            }
+            return (val, parts);
         }),
 
-        // Survival & Combat
+        // 11. Survivor
         new("ach_survivor", "The Survivor", "Survive 50 consecutive in-game days without falling in battle.", "Survival & Combat", 50f, p =>
         {
             float val = GetStat(p, "ConsecutiveDaysSurvivedMax");
-            var done = new List<string> { $"Max streak: {val:N0} days" };
-            var left = val < 50 ? new List<string> { $"{50 - val:N0} more days to reach 50" } : new List<string>();
-            return (val, done, left);
+            var tiers = new[] { 10, 25, 50 };
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in tiers)
+            {
+                bool ok = val >= t;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = $"Day {t}",
+                    DisplayText = ok ? $"Survived {t} days" : $"Survive {t} days ({val:N0}/{t})",
+                    Current = Math.Min(val, t),
+                    Target = t,
+                    IsComplete = ok
+                });
+            }
+            return (val, parts);
         }),
 
+        // 12. Boss Solo & Co-op
         new("ach_lonewolf", "Lone Wolf", "Vanquish a Forsaken boss single-handedly.", "Survival & Combat", 1f, p =>
         {
             float val = GetStat(p, "BossKillSolo");
             bool ok = val > 0;
-            return (val, ok ? new List<string> { "Solo Boss Victory" } : new(), ok ? new() : new List<string> { "Defeat any boss alone" });
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Solo Boss Kill", DisplayText = ok ? "Solo Boss Victory Achieved" : "Defeat any boss alone", Current = val, Target = 1, IsComplete = ok }
+            };
+            return (val, parts);
         }),
 
         new("ach_coop", "Stronger Together", "Vanquish a Forsaken boss alongside your clanmates.", "Survival & Combat", 1f, p =>
         {
             float val = GetStat(p, "BossKillMultiplayer");
             bool ok = val > 0;
-            return (val, ok ? new List<string> { "Co-op Boss Victory" } : new(), ok ? new() : new List<string> { "Defeat any boss in multiplayer" });
+            var parts = new List<AchievementPartItem>
+            {
+                new() { Name = "Co-op Boss Kill", DisplayText = ok ? "Multiplayer Boss Victory Achieved" : "Defeat any boss in multiplayer", Current = val, Target = 1, IsComplete = ok }
+            };
+            return (val, parts);
         }),
 
-        new("ach_kills", "Bane of Beasts", "Slay 1,000 enemies across the tenth realm.", "Survival & Combat", 1000f, p =>
-        {
-            float val = GetStat(p, "EnemyKills");
-            var done = new List<string> { $"{val:N0} enemies slain" };
-            var left = val < 1000 ? new List<string> { $"{1000 - val:N0} enemies remaining" } : new List<string>();
-            return (val, done, left);
-        }),
-
-        // Exploration & Sailing
+        // 13. Sailing
         new("ach_sailor", "The Sailor", "Sail a distance of 40 kilometers across the open sea.", "Exploration & Travel", 40000f, p =>
         {
             float val = GetStat(p, "DistanceSail");
-            var done = new List<string> { $"Sailed: {val / 1000f:N1} km" };
-            var left = val < 40000 ? new List<string> { $"{(40000 - val) / 1000f:N1} km remaining" } : new List<string>();
-            return (val, done, left);
+            var tiers = new[] { 10000f, 20000f, 30000f, 40000f };
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in tiers)
+            {
+                bool ok = val >= t;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = $"{t / 1000f:0} km",
+                    DisplayText = ok ? $"Sailed {t / 1000f:0} km" : $"Sail {t / 1000f:0} km ({val / 1000f:0.1}/{t / 1000f:0} km)",
+                    Current = Math.Min(val, t),
+                    Target = t,
+                    IsComplete = ok
+                });
+            }
+            return (val, parts);
         }),
 
-        new("ach_captain", "The Helmsman", "Steer at the helm of a ship for 20 kilometers.", "Exploration & Travel", 20000f, p =>
-        {
-            float val = GetStat(p, "DistanceSailHelm");
-            var done = new List<string> { $"Steered: {val / 1000f:N1} km" };
-            var left = val < 20000 ? new List<string> { $"{(20000 - val) / 1000f:N1} km remaining" } : new List<string>();
-            return (val, done, left);
-        }),
-
+        // 14. Treasure Hunter
         new("ach_treasure", "Treasure Hunter", "Unearth 10 buried chests and treasures.", "Exploration & Travel", 10f, p =>
         {
             float val = GetStat(p, "TreasureBuriedFound");
-            var done = new List<string> { $"{val:N0} buried chests found" };
-            var left = val < 10 ? new List<string> { $"{10 - val:N0} remaining" } : new List<string>();
-            return (val, done, left);
-        }),
-
-        new("ach_angler", "Master Angler", "Reel in 25 fish from rivers and oceans.", "Exploration & Travel", 25f, p =>
-        {
-            float val = GetStat(p, "FishCaught");
-            var done = new List<string> { $"{val:N0} fish caught" };
-            var left = val < 25 ? new List<string> { $"{25 - val:N0} remaining" } : new List<string>();
-            return (val, done, left);
-        }),
-
-        // Mortality & Easter Eggs
-        new("ach_tree_death", "Accidents Happen", "Meet your end by a falling tree.", "Mortality", 1f, p =>
-        {
-            float val = GetStat(p, "DeathByTree");
-            bool ok = val > 0;
-            return (val, ok ? new List<string> { "Crushed by a falling log" } : new(), ok ? new() : new List<string> { "Fell a tree unwisely" });
-        }),
-
-        new("ach_incinerator", "Obliterated", "Test the Thor's forge incinerator with yourself.", "Mortality", 1f, p =>
-        {
-            float val = GetStat(p, "DeathByIncinerator");
-            bool ok = val > 0;
-            return (val, ok ? new List<string> { "Incinerated by lightning" } : new(), ok ? new() : new List<string> { "Jump into an active incinerator" });
-        }),
-
-        new("ach_edge_death", "Edge of the Earth", "Sail over the edge of Yggdrasil's world.", "Mortality", 1f, p =>
-        {
-            float val = GetStat(p, "DeathByEdgeOfWorld");
-            bool ok = val > 0;
-            return (val, ok ? new List<string> { "Fell off the world edge" } : new(), ok ? new() : new List<string> { "Sail to the extreme edge of the world" });
+            var tiers = new[] { 2, 5, 10 };
+            var parts = new List<AchievementPartItem>();
+            foreach (var t in tiers)
+            {
+                bool ok = val >= t;
+                parts.Add(new AchievementPartItem
+                {
+                    Name = $"{t} Chests",
+                    DisplayText = ok ? $"{t} buried chests found" : $"Find {t} buried chests ({val:0}/{t})",
+                    Current = Math.Min(val, t),
+                    Target = t,
+                    IsComplete = ok
+                });
+            }
+            return (val, parts);
         })
     };
 
@@ -261,7 +469,10 @@ public static class AchievementEvaluator
 
         foreach (var rule in Rules)
         {
-            var (progress, done, left) = rule.Evaluate(profile);
+            var (progress, parts) = rule.Evaluate(profile);
+            var done = parts.Where(pt => pt.IsComplete).Select(pt => pt.DisplayText).ToList();
+            var left = parts.Where(pt => !pt.IsComplete).Select(pt => pt.DisplayText).ToList();
+
             profile.Achievements.Add(new AchievementItem
             {
                 Id = rule.Id,
@@ -270,6 +481,7 @@ public static class AchievementEvaluator
                 Category = rule.Category,
                 CurrentProgress = progress,
                 TargetProgress = rule.Target,
+                Parts = parts,
                 CompletedParts = done,
                 RemainingParts = left
             });
@@ -293,5 +505,64 @@ public static class AchievementEvaluator
 
         float kills = GetStat(profile, $"SetPower{bossKey}") + GetStat(profile, $"UsePower{bossKey}");
         return kills > 0 ? 1f : 0f;
+    }
+
+    private static float GetEnemyKills(CharacterProfile profile, string enemyKey)
+    {
+        float maxKills = 0f;
+        string search = enemyKey.ToLowerInvariant();
+
+        foreach (var kvp in profile.EnemyKillsByType)
+        {
+            string clean = kvp.Key.Replace("$enemy_", "").Replace("$", "").ToLowerInvariant();
+            if (clean.Equals(search, StringComparison.OrdinalIgnoreCase) ||
+                clean.Contains(search, StringComparison.OrdinalIgnoreCase))
+            {
+                if (kvp.Value > maxKills) maxKills = kvp.Value;
+            }
+        }
+
+        if (maxKills == 0f)
+        {
+            // Fallback to stats
+            float statKill = GetStat(profile, enemyKey);
+            if (statKill > 0) maxKills = statKill;
+        }
+
+        return maxKills;
+    }
+
+    private static float GetFishPickup(CharacterProfile profile, int fishIndex, string fishName)
+    {
+        float max = 0f;
+        string key1 = $"animal_fish{fishIndex}";
+        string key2 = $"$animal_fish{fishIndex}";
+        string key3 = $"fish{fishIndex}";
+        string nameSearch = fishName.ToLowerInvariant();
+
+        foreach (var kvp in profile.ItemPickups)
+        {
+            string k = kvp.Key.ToLowerInvariant();
+            if (k == key1 || k == key2 || k == key3 || k.Contains(nameSearch))
+            {
+                if (kvp.Value > max) max = kvp.Value;
+            }
+        }
+
+        // Also check if in inventory or discovered unique items
+        if (max == 0f)
+        {
+            if (profile.Inventory.Any(i => i.PrefabName.Contains($"Fish{fishIndex}", StringComparison.OrdinalIgnoreCase) ||
+                                           i.DisplayName.Contains(fishName, StringComparison.OrdinalIgnoreCase)))
+            {
+                max = 1f;
+            }
+            else if (profile.Compendium.Uniques.Any(u => u.Contains($"Fish{fishIndex}", StringComparison.OrdinalIgnoreCase)))
+            {
+                max = 1f;
+            }
+        }
+
+        return max;
     }
 }

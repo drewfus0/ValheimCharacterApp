@@ -130,11 +130,28 @@ public static class FchParser
                 int enemyGroups = pkg.ReadInt();
                 for (int g = 0; g < enemyGroups; g++)
                 {
-                    ReadFloatDict(pkg);
+                    var ed = ReadFloatDict(pkg);
+                    if (g == 0) // Total enemy kills
+                    {
+                        foreach (var kvp in ed)
+                        {
+                            if (!profile.EnemyKillsByType.ContainsKey(kvp.Key) || kvp.Value > profile.EnemyKillsByType[kvp.Key])
+                            {
+                                profile.EnemyKillsByType[kvp.Key] = kvp.Value;
+                            }
+                        }
+                    }
                 }
 
                 // Pickup stats
-                ReadFloatDict(pkg);
+                var pickups = ReadFloatDict(pkg);
+                foreach (var kvp in pickups)
+                {
+                    if (!profile.ItemPickups.ContainsKey(kvp.Key) || kvp.Value > profile.ItemPickups[kvp.Key])
+                    {
+                        profile.ItemPickups[kvp.Key] = kvp.Value;
+                    }
+                }
 
                 // Craft stats
                 ReadFloatDict(pkg);
@@ -202,6 +219,15 @@ public static class FchParser
         profile.Name = pkg.ReadString();
         profile.PlayerId = pkg.ReadLong();
         profile.StartSeed = pkg.ReadString();
+
+        // Mark map pins created by this character
+        foreach (var w in profile.Worlds)
+        {
+            foreach (var pin in w.Pins)
+            {
+                pin.IsCreatedByMe = pin.OwnerId == 0 || pin.OwnerId == profile.PlayerId;
+            }
+        }
 
         if (profile.SaveVersion >= 38)
         {
@@ -601,12 +627,38 @@ public static class FchParser
                 _ => "⚒️"
             };
 
+            int currentLevel = kvp.Value;
+            int maxLevel = raw switch
+            {
+                _ when raw.Contains("workbench") => 5,
+                _ when raw.Contains("forge") && !raw.Contains("black") => 7,
+                _ when raw.Contains("blackforge") => 4,
+                _ when raw.Contains("magetable") || raw.Contains("mage") => 3,
+                _ when raw.Contains("cauldron") => 5,
+                _ when raw.Contains("artisan") => 1,
+                _ when raw.Contains("stonecutter") => 1,
+                _ => Math.Max(1, currentLevel)
+            };
+
+            var pips = new List<StationLevelPip>();
+            int totalPips = Math.Max(maxLevel, currentLevel);
+            for (int i = 1; i <= totalPips; i++)
+            {
+                pips.Add(new StationLevelPip
+                {
+                    LevelNumber = i,
+                    IsUnlocked = i <= currentLevel
+                });
+            }
+
             profile.UnlockedStations.Add(new CraftingStationItem
             {
                 Name = locName,
                 RawKey = raw,
-                Level = kvp.Value,
-                IconRune = rune
+                Level = currentLevel,
+                MaxLevel = maxLevel,
+                IconRune = rune,
+                LevelPips = pips
             });
         }
 

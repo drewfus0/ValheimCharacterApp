@@ -133,6 +133,22 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _selectedPinTypeFilter = "All";
 
+    [ObservableProperty]
+    private string _selectedPinReferencePoint = "Player Logout Location";
+
+    public List<string> PinReferencePoints { get; } = new()
+    {
+        "Player Logout Location", "Player Bed / Spawn Point", "World Origin (0,0,0)"
+    };
+
+    [ObservableProperty]
+    private string _selectedPinSort = "Distance: Closest First";
+
+    public List<string> PinSortOptions { get; } = new()
+    {
+        "Distance: Closest First", "Distance: Farthest First", "Name (A - Z)", "Type", "Checked Status", "Creator (My Pins First)"
+    };
+
     public ObservableCollection<MapPinRecord> FilteredWorldPins { get; } = new();
 
     // Food Buffs
@@ -458,6 +474,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     partial void OnSelectedWorldChanged(WorldRecord? value) => FilterWorldPins();
     partial void OnPinSearchQueryChanged(string value) => FilterWorldPins();
     partial void OnSelectedPinTypeFilterChanged(string value) => FilterWorldPins();
+    partial void OnSelectedPinReferencePointChanged(string value) => FilterWorldPins();
+    partial void OnSelectedPinSortChanged(string value) => FilterWorldPins();
 
     private void FilterInventory()
     {
@@ -492,6 +510,27 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private static int GetSkillCategorySortOrder(string cat) => cat switch
+    {
+        "Weapons & Combat" => 1,
+        "Magic" => 2,
+        "Defense & Tactics" => 3,
+        "Tools & Gathering" => 4,
+        "Movement & Survival" => 5,
+        "Crafting & Homestead" => 6,
+        _ => 7
+    };
+
+    private static int GetStatCategorySortOrder(string cat) => cat switch
+    {
+        "Combat" => 1,
+        "Mortality" => 2,
+        "Exploration & Travel" => 3,
+        "Crafting & Building" => 4,
+        "Gathering & Agriculture" => 5,
+        _ => 6
+    };
+
     private void FilterSkills()
     {
         if (Profile == null) return;
@@ -510,7 +549,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             skills = skills.Where(s => s.SkillName.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
-        foreach (var s in skills.OrderBy(s => s.Category).ThenByDescending(s => s.Level))
+        // Group by category sort order, then by level descending
+        foreach (var s in skills.OrderBy(s => GetSkillCategorySortOrder(s.Category)).ThenByDescending(s => s.Level))
         {
             FilteredSkills.Add(s);
         }
@@ -542,7 +582,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
-        foreach (var st in stats.OrderBy(s => s.Category).ThenBy(s => s.Name))
+        // Group by category sort order, then by name
+        foreach (var st in stats.OrderBy(s => GetStatCategorySortOrder(s.Category)).ThenBy(s => s.Name))
         {
             FilteredStats.Add(st);
         }
@@ -620,6 +661,29 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FilteredWorldPins.Clear();
         if (SelectedWorld == null || SelectedWorld.Pins.Count == 0) return;
 
+        // Determine reference point coordinates
+        (float X, float Y, float Z) refPoint = (0f, 0f, 0f);
+        if (SelectedPinReferencePoint == "Player Logout Location")
+        {
+            refPoint = SelectedWorld.HasLogoutPoint ? SelectedWorld.LogoutPoint : SelectedWorld.SpawnPoint;
+        }
+        else if (SelectedPinReferencePoint == "Player Bed / Spawn Point")
+        {
+            refPoint = SelectedWorld.HasCustomSpawn ? SelectedWorld.SpawnPoint : SelectedWorld.LogoutPoint;
+        }
+        else // "World Origin (0,0,0)"
+        {
+            refPoint = (0f, 0f, 0f);
+        }
+
+        // Calculate distance from reference point
+        foreach (var pin in SelectedWorld.Pins)
+        {
+            float dx = pin.Position.X - refPoint.X;
+            float dz = pin.Position.Z - refPoint.Z;
+            pin.DistanceFromReference = (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+
         string query = PinSearchQuery.Trim();
         var pins = SelectedWorld.Pins.AsEnumerable();
 
@@ -633,8 +697,20 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             pins = pins.Where(p =>
                 p.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 p.TypeName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                p.RawName.Contains(query, StringComparison.OrdinalIgnoreCase));
+                p.RawName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                p.Author.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
+
+        // Apply sorting criteria
+        pins = SelectedPinSort switch
+        {
+            "Distance: Farthest First" => pins.OrderByDescending(p => p.DistanceFromReference),
+            "Name (A - Z)" => pins.OrderBy(p => p.DisplayName),
+            "Type" => pins.OrderBy(p => p.TypeName).ThenBy(p => p.DistanceFromReference),
+            "Checked Status" => pins.OrderBy(p => p.IsChecked).ThenBy(p => p.DistanceFromReference),
+            "Creator (My Pins First)" => pins.OrderByDescending(p => p.IsCreatedByMe).ThenBy(p => p.DistanceFromReference),
+            _ => pins.OrderBy(p => p.DistanceFromReference) // Default: Closest First
+        };
 
         foreach (var pin in pins)
         {

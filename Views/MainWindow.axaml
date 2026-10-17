@@ -251,7 +251,7 @@
                                                 <Border Background="#1C2433" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
                                                     <Grid ColumnDefinitions="36,*,Auto">
                                                         <!-- Station Icon -->
-                                                        <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                                                        <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="20" VerticalAlignment="Center" HorizontalAlignment="Center" />
 
                                                         <!-- Station Main Label and Raw Key Subtitle -->
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="6,0">
@@ -259,10 +259,38 @@
                                                             <SelectableTextBlock Text="{Binding RawKey}" FontSize="10" Foreground="#64748B" />
                                                         </StackPanel>
 
-                                                        <!-- Level Badge -->
-                                                        <Border Grid.Column="2" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                                                            <SelectableTextBlock Text="{Binding LevelDisplay}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                                        </Border>
+                                                        <!-- Level Badge and Level Pips (Filled for unlocked, Outline for max level) -->
+                                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="4">
+                                                            <Border Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="8,2" HorizontalAlignment="Right">
+                                                                <SelectableTextBlock Text="{Binding LevelDisplay}" FontWeight="Bold" FontSize="11" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            </Border>
+
+                                                            <!-- Level Icons: Current levels and blank/placeholder icons for max level -->
+                                                            <ItemsControl ItemsSource="{Binding LevelPips}" HorizontalAlignment="Right">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <StackPanel Orientation="Horizontal" Spacing="3" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="m:StationLevelPip">
+                                                                        <Border Background="{Binding PipBackground}"
+                                                                                BorderBrush="{Binding PipBorder}"
+                                                                                BorderThickness="1"
+                                                                                CornerRadius="3"
+                                                                                Width="18" Height="18"
+                                                                                ToolTip.Tip="{Binding LevelNumber, StringFormat='Level {0}'}">
+                                                                            <TextBlock Text="{Binding PipIcon}"
+                                                                                       FontSize="10"
+                                                                                       FontWeight="Bold"
+                                                                                       Foreground="{Binding PipColor}"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       VerticalAlignment="Center" />
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
@@ -378,7 +406,7 @@
                                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
                                     <Button Content="▦ In-Game Grid"
                                             Command="{Binding ToggleInventoryViewCommand}"
-                                            Background="{Binding IsGridView, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            Background="#263346"
                                             Foreground="#E2E8F0"
                                             Padding="10,5"
                                             FontSize="11" />
@@ -404,10 +432,10 @@
                                                     <Button Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SelectSlotCommand}"
                                                             CommandParameter="{Binding}"
                                                             Width="58" Height="58" Margin="3" Padding="0"
-                                                            Background="#161F2C"
-                                                            BorderThickness="1"
+                                                            Background="{Binding SlotBackground}"
+                                                            BorderThickness="{Binding SlotBorderThickness}"
                                                             CornerRadius="4"
-                                                            BorderBrush="{Binding IsSelected, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                            BorderBrush="{Binding SlotBorderBrush}">
                                                         <Grid>
                                                             <!-- Hotbar Slot Badge [1-8] in top-left -->
                                                             <TextBlock Text="{Binding HotbarLabel}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" Margin="4,2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -601,25 +629,27 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:SkillItem">
-                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Width="280" Margin="0,0,12,12">
+                                    <Border Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="16" Width="280" Margin="0,0,12,12">
                                         <Grid RowDefinitions="Auto,Auto,Auto">
                                             
                                             <!-- Skill Title & Level Badge -->
                                             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
                                                 <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="22" VerticalAlignment="Center" Margin="0,0,10,0" />
                                                 
-                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
                                                     <SelectableTextBlock Text="{Binding SkillName}" FontSize="15" FontWeight="Bold" Foreground="#F8FAFC" />
-                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                    <Border Background="#16202E" CornerRadius="3" Padding="4,1" HorizontalAlignment="Left">
+                                                        <SelectableTextBlock Text="{Binding Category}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
+                                                    </Border>
                                                 </StackPanel>
 
-                                                <Border Grid.Column="2" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4">
-                                                    <SelectableTextBlock Text="{Binding LevelDisplay}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                <Border Grid.Column="2" Background="#1D2738" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4">
+                                                    <SelectableTextBlock Text="{Binding LevelDisplay}" FontSize="14" FontWeight="Bold" Foreground="{Binding CategoryAccentColor}" />
                                                 </Border>
                                             </Grid>
 
                                             <!-- Progress Bar to Next Level -->
-                                            <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="8" Background="#1A222F" Foreground="{StaticResource VikingGoldBrush}" CornerRadius="3" />
+                                            <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="8" Background="#141B26" Foreground="{Binding ProgressBarBrush}" CornerRadius="3" />
 
                                             <!-- Progress Percentage Readout -->
                                             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
@@ -682,18 +712,20 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:StatItem">
-                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Width="280" Margin="0,0,10,10">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <StackPanel Grid.Column="0" Spacing="2">
+                                    <Border Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14,10" Width="280" Margin="0,0,10,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <TextBlock Grid.Column="0" Text="{Binding CategoryRune}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            
+                                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                                 <SelectableTextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
-                                                    <TextBlock Text="•" FontSize="10" Foreground="#475569" />
+                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
+                                                    <TextBlock Text="•" FontSize="10" Foreground="#64748B" />
                                                     <SelectableTextBlock Text="{Binding DifficultyName}" FontSize="10" Foreground="#94A3B8" />
                                                 </StackPanel>
                                             </StackPanel>
 
-                                            <SelectableTextBlock Grid.Column="1" Text="{Binding FormattedValue}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            <SelectableTextBlock Grid.Column="2" Text="{Binding FormattedValue}" FontSize="15" FontWeight="Bold" Foreground="{Binding ValueColor}" VerticalAlignment="Center" Margin="8,0,0,0" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -753,8 +785,8 @@
                                                             <Border Background="#253245" CornerRadius="3" Padding="4,1">
                                                                 <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
                                                             </Border>
-                                                            <Border Background="{Binding IsCompleted, Converter={x:Static ObjectConverters.IsNotNull}}" CornerRadius="3" Padding="4,1">
-                                                                <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
+                                                                <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />
                                                             </Border>
                                                         </StackPanel>
                                                         <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
@@ -766,10 +798,44 @@
                                                 <!-- Middle: Progress Bar -->
                                                 <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
 
-                                                <!-- Bottom: Breakdown of Parts Done and Left -->
-                                                <Border Grid.Row="2" Background="#111822" CornerRadius="4" Padding="8,5" Margin="0,4,0,0" IsVisible="{Binding HasBreakdown}">
-                                                    <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                                                </Border>
+                                                <!-- Bottom: Structured Breakdown of Component Parts (Green for complete, Red for incomplete) -->
+                                                <StackPanel Grid.Row="2" Margin="0,4,0,0">
+                                                    <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding HasParts}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <WrapPanel Orientation="Horizontal" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="m:AchievementPartItem">
+                                                                <Border Background="{Binding BadgeBackground}"
+                                                                        BorderBrush="{Binding BadgeBorderBrush}"
+                                                                        BorderThickness="1"
+                                                                        CornerRadius="4"
+                                                                        Padding="6,3"
+                                                                        Margin="0,0,6,6">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                                        <TextBlock Text="{Binding BadgeIcon}"
+                                                                                   FontSize="10"
+                                                                                   FontWeight="Bold"
+                                                                                   Foreground="{Binding BadgeForeground}"
+                                                                                   VerticalAlignment="Center" />
+                                                                        <SelectableTextBlock Text="{Binding DisplayText}"
+                                                                                             FontSize="10"
+                                                                                             FontWeight="SemiBold"
+                                                                                             Foreground="{Binding BadgeForeground}"
+                                                                                             VerticalAlignment="Center" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                    <!-- Fallback Text Breakdown if no individual parts are defined -->
+                                                    <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">
+                                                        <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                    </Border>
+                                                </StackPanel>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>
@@ -896,23 +962,51 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Pin Type Filter & Pin Search -->
-                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
-                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <TextBlock Text="Type:" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                    <ComboBox ItemsSource="{Binding PinTypeFilters}"
-                                              SelectedItem="{Binding SelectedPinTypeFilter}"
-                                              Width="160"
-                                              Background="#1E2532"
-                                              BorderBrush="{StaticResource BorderMutedBrush}" />
-                                </StackPanel>
+                            <!-- Pin Filters, Reference Point & Pin Search -->
+                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
+                                <!-- Top Row: Reference Point & Sort Order -->
+                                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Distance from:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
+                                        <ComboBox ItemsSource="{Binding PinReferencePoints}"
+                                                  SelectedItem="{Binding SelectedPinReferencePoint}"
+                                                  Width="180"
+                                                  Background="#1E2532"
+                                                  BorderBrush="{StaticResource BorderMutedBrush}"
+                                                  FontSize="11" />
+                                    </StackPanel>
 
-                                <TextBox Grid.Column="1"
-                                         Text="{Binding PinSearchQuery}"
-                                         Watermark="🔍 Filter pins (e.g. dungeon, crypt, iron, portal)..."
-                                         Margin="12,0,0,0"
-                                         Background="#1A222F"
-                                         BorderBrush="{StaticResource BorderMutedBrush}" />
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Sort by:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
+                                        <ComboBox ItemsSource="{Binding PinSortOptions}"
+                                                  SelectedItem="{Binding SelectedPinSort}"
+                                                  Width="180"
+                                                  Background="#1E2532"
+                                                  BorderBrush="{StaticResource BorderMutedBrush}"
+                                                  FontSize="11" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Bottom Row: Type Filter & Search Query -->
+                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="Type:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
+                                        <ComboBox ItemsSource="{Binding PinTypeFilters}"
+                                                  SelectedItem="{Binding SelectedPinTypeFilter}"
+                                                  Width="160"
+                                                  Background="#1E2532"
+                                                  BorderBrush="{StaticResource BorderMutedBrush}"
+                                                  FontSize="11" />
+                                    </StackPanel>
+
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding PinSearchQuery}"
+                                             Watermark="🔍 Filter pins (e.g. dungeon, crypt, iron, portal, author)..."
+                                             Margin="12,0,0,0"
+                                             Background="#1A222F"
+                                             BorderBrush="{StaticResource BorderMutedBrush}"
+                                             FontSize="11" />
+                                </Grid>
                             </Grid>
 
                             <!-- Pins List -->
@@ -920,24 +1014,38 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:MapPinRecord">
                                         <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
-                                            <Grid ColumnDefinitions="32,*,Auto,Auto">
+                                            <Grid ColumnDefinitions="32,*,Auto,Auto,Auto">
                                                 <!-- Pin Icon -->
                                                 <TextBlock Grid.Column="0" Text="{Binding IconRune}" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Center" />
 
-                                                <!-- Pin Name & Type -->
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="8,0">
+                                                <!-- Pin Name & Metadata (Creator, Type, Raw) -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3" Margin="8,0">
                                                     <SelectableTextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                                        <SelectableTextBlock Text="{Binding TypeName}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" />
-                                                        <SelectableTextBlock Text="{Binding RawName, StringFormat='Raw: {0}'}" FontSize="10" Foreground="#64748B" IsVisible="{Binding RawName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <SelectableTextBlock Text="{Binding TypeName}" FontSize="10" Foreground="{StaticResource ValheimCyanBrush}" VerticalAlignment="Center" />
+                                                        
+                                                        <!-- Creator Badge: indicates if created by local player or shared -->
+                                                        <Border Background="{Binding ShareBadgeBg}" BorderBrush="{Binding ShareBadgeBorder}" BorderThickness="1" CornerRadius="3" Padding="4,1" VerticalAlignment="Center">
+                                                            <SelectableTextBlock Text="{Binding CreatorDisplay}" FontSize="9" FontWeight="Medium" Foreground="{Binding ShareBadgeFg}" />
+                                                        </Border>
+
+                                                        <SelectableTextBlock Text="{Binding RawName, StringFormat='Raw: {0}'}" FontSize="10" Foreground="#64748B" IsVisible="{Binding RawName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </StackPanel>
 
+                                                <!-- Distance from Reference Point -->
+                                                <Border Grid.Column="2" Background="#122538" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="4" Padding="6,3" VerticalAlignment="Center" Margin="6,0" ToolTip.Tip="Distance from selected reference point">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <TextBlock Text="📏" FontSize="10" VerticalAlignment="Center" />
+                                                        <SelectableTextBlock Text="{Binding DistanceDisplay}" FontSize="11" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Border>
+
                                                 <!-- Coordinates -->
-                                                <SelectableTextBlock Grid.Column="2" Text="{Binding PositionDisplay}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="10,0" />
+                                                <SelectableTextBlock Grid.Column="3" Text="{Binding PositionDisplay}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" Margin="8,0" />
 
                                                 <!-- Checked Status Badge -->
-                                                <Border Grid.Column="3" Background="#1D2A3A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                                <Border Grid.Column="4" Background="#1D2A3A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
                                                     <SelectableTextBlock Text="{Binding StatusDisplay}" FontSize="10" Foreground="{StaticResource VikingGoldLightBrush}" />
                                                 </Border>
                                             </Grid>

@@ -3,6 +3,20 @@ using System.Collections.Generic;
 
 namespace ValheimCharacterApp.Models;
 
+public sealed class AchievementPartItem
+{
+    public string Name { get; set; } = string.Empty;
+    public string DisplayText { get; set; } = string.Empty;
+    public float Current { get; set; }
+    public float Target { get; set; }
+    public bool IsComplete { get; set; }
+
+    public string BadgeIcon => IsComplete ? "✓" : "✗";
+    public string BadgeBackground => IsComplete ? "#143825" : "#381717";
+    public string BadgeBorderBrush => IsComplete ? "#22C55E" : "#EF4444";
+    public string BadgeForeground => IsComplete ? "#4ADE80" : "#F87171";
+}
+
 public sealed class AchievementItem
 {
     public string Id { get; set; } = string.Empty;
@@ -16,6 +30,8 @@ public sealed class AchievementItem
 
     public List<string> CompletedParts { get; set; } = new();
     public List<string> RemainingParts { get; set; } = new();
+    public List<AchievementPartItem> Parts { get; set; } = new();
+    public bool HasParts => Parts.Count > 0;
     public bool HasBreakdown => CompletedParts.Count > 0 || RemainingParts.Count > 0;
 
     public string BreakdownSummary => HasBreakdown
@@ -31,4 +47,6 @@ public sealed class AchievementItem
         : (IsCompleted ? "Completed" : "Locked");
 
     public string StatusBadge => IsCompleted ? "COMPLETED" : "IN PROGRESS";
+    public string StatusBadgeBg => IsCompleted ? "#1E3A2F" : "#2E2616";
+    public string StatusBadgeFg => IsCompleted ? "#34D399" : "#F59E0B";
 }

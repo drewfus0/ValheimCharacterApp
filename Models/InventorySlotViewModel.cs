@@ -12,10 +12,29 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     public string HotbarLabel => IsHotbar ? $"{GridX + 1}" : string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasItem))]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    [NotifyPropertyChangedFor(nameof(Stack))]
+    [NotifyPropertyChangedFor(nameof(ShowStack))]
+    [NotifyPropertyChangedFor(nameof(IsEquipped))]
+    [NotifyPropertyChangedFor(nameof(Quality))]
+    [NotifyPropertyChangedFor(nameof(QualityStars))]
+    [NotifyPropertyChangedFor(nameof(HasDurability))]
+    [NotifyPropertyChangedFor(nameof(DurabilityPercent))]
+    [NotifyPropertyChangedFor(nameof(DurabilityColor))]
+    [NotifyPropertyChangedFor(nameof(IconRune))]
+    [NotifyPropertyChangedFor(nameof(SlotBorderBrush))]
     private InventoryItem? _item;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SlotBorderBrush))]
+    [NotifyPropertyChangedFor(nameof(SlotBorderThickness))]
+    [NotifyPropertyChangedFor(nameof(SlotBackground))]
     private bool _isSelected;
+
+    public string SlotBorderBrush => IsSelected ? "#E5A93C" : (HasItem ? "#2E3B4E" : "#1A222F");
+    public double SlotBorderThickness => IsSelected ? 2 : 1;
+    public string SlotBackground => IsSelected ? "#1E2A3C" : "#161F2C";
 
     public bool HasItem => Item != null;
 
