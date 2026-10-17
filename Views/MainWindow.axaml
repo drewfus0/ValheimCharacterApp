@@ -647,7 +647,7 @@
                                  Background="#1A222F"
                                  BorderBrush="{StaticResource BorderMutedBrush}" />
 
-                        <SelectableTextBlock Grid.Column="2" Text="{Binding FilteredSkills.Count, StringFormat='{}{0} skills trained'}" Foreground="#64748B" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding SkillsSummary}" Foreground="#64748B" VerticalAlignment="Center" />
                     </Grid>
 
                     <!-- Skills Card Grid -->
@@ -660,7 +660,14 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:SkillItem">
-                                    <Border Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="8" Padding="16" Width="280" Margin="0,0,12,12">
+                                    <Border Background="{Binding TileBackground}"
+                                            BorderBrush="{Binding TileBorderBrush}"
+                                            BorderThickness="1.5"
+                                            CornerRadius="8"
+                                            Padding="16"
+                                            Width="280"
+                                            Margin="0,0,12,12"
+                                            ToolTip.Tip="{Binding ToolTipText}">
                                         <Grid RowDefinitions="Auto,Auto,Auto">
                                             
                                             <!-- Skill Title & Level Badge -->
@@ -679,13 +686,21 @@
                                                 </Border>
                                             </Grid>
 
-                                            <!-- Progress Bar to Next Level -->
-                                            <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="8" Background="#141B26" Foreground="{Binding ProgressBarBrush}" CornerRadius="3" />
+                                            <!-- Progress Bar (Based on official Valheim 0 to 100 Min/Max range) -->
+                                            <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Minimum="0" Maximum="100" Height="8" Background="#141B26" Foreground="{Binding ProgressBarBrush}" CornerRadius="3" />
 
-                                            <!-- Progress Percentage Readout -->
+                                            <!-- Progress Percentage Readout (Mastery % based on 0-100 & Next Lv XP) -->
                                             <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-                                                <TextBlock Grid.Column="0" Text="Progress to next level" FontSize="10" Foreground="#64748B" />
-                                                <SelectableTextBlock Grid.Column="1" Text="{Binding ProgressDisplay}" FontSize="10" FontWeight="Bold" Foreground="#CBD5E1" />
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <TextBlock Text="Mastery:" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding ProgressDisplay}" FontSize="10" FontWeight="Bold" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                                                    <TextBlock Text="(0–100)" FontSize="9" Foreground="#475569" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <TextBlock Text="Next Lv XP:" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding NextLevelXpDisplay}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" VerticalAlignment="Center" />
+                                                </StackPanel>
                                             </Grid>
                                         </Grid>
                                     </Border>

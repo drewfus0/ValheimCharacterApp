@@ -10,20 +10,48 @@ public sealed class SkillItem
     public float Level { get; set; }
     public float Accumulator { get; set; }
 
+    public const float MinLevel = 0f;
+    public const float MaxLevel = 100f;
+
+    public float MinLevelValue => MinLevel;
+    public float MaxLevelValue => MaxLevel;
+
     public int IntLevel => (int)Math.Floor(Level);
-    public int ProgressPercent
+
+    /// <summary>
+    /// Skill progress percentage based on official Valheim min (0) to max (100) range.
+    /// E.g. Level 11.4 is 11.4%.
+    /// </summary>
+    public double ProgressPercent => Math.Clamp(Math.Round(Level, 1), 0.0, 100.0);
+
+    public string ProgressDisplay => $"{ProgressPercent:0.0}%";
+
+    /// <summary>
+    /// Valheim XP requirement formula to next level: Mathf.Pow(Mathf.Floor(m_level + 1f), 1.5f) * 0.5f + 0.5f
+    /// </summary>
+    public float NextLevelReq => (float)(Math.Pow(IntLevel + 1, 1.5) * 0.5 + 0.5);
+
+    /// <summary>
+    /// Progress percentage towards the next single level (0 to 100%).
+    /// </summary>
+    public int NextLevelXpPercent
     {
         get
         {
-            // Valheim XP formula to next level: Math.Pow(level + 1, 1.5) * 0.5 + 0.5
-            float nextLevelReq = (float)(Math.Pow(IntLevel + 1, 1.5) * 0.5 + 0.5);
-            if (nextLevelReq <= 0) return 0;
-            return (int)Math.Clamp(Math.Round(Accumulator / nextLevelReq * 100), 0, 100);
+            if (Level >= MaxLevel) return 100;
+            float req = NextLevelReq;
+            if (req <= 0) return 0;
+            return (int)Math.Clamp(Math.Round(Accumulator / req * 100), 0, 100);
         }
     }
 
+    public string NextLevelXpDisplay => Level >= MaxLevel ? "MAX" : $"{NextLevelXpPercent}%";
+
     public string LevelDisplay => $"{Level:0.0}";
-    public string ProgressDisplay => $"{ProgressPercent}%";
+
+    public string ToolTipText => Level >= MaxLevel
+        ? $"{SkillName} (Level {Level:0.0}) - Maximum mastery reached (100)!"
+        : $"{SkillName}: Level {Level:0.0} / {MaxLevel:0} ({ProgressDisplay} mastery)\nXP towards Level {IntLevel + 1}: {NextLevelXpPercent}% ({Accumulator:0.#} / {NextLevelReq:0.#} XP)";
 
     public string IconRune => Category switch
     {

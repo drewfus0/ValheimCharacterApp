@@ -94,6 +94,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<SkillItem> FilteredSkills { get; } = new();
 
+    public string SkillsSummary => Profile?.Skills.Count > 0
+        ? $"{FilteredSkills.Count} skills shown • Scale: 0–100"
+        : "0 skills trained";
+
     // Statistics State
     [ObservableProperty]
     private string _statSearchQuery = string.Empty;
@@ -563,6 +567,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             FilteredSkills.Add(s);
         }
+
+        OnPropertyChanged(nameof(SkillsSummary));
     }
 
     private static int GetDifficultyRank(int idx) => idx switch
