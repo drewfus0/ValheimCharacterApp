@@ -1,0 +1,241 @@
+# Valheim Character Vault (Inspector) — Project Specification & Roadmap
+
+A standalone, zero-dependency, cross-platform (Windows & Linux) single-window desktop application to load, inspect, and visualize Valheim character save files (`.fch`).
+
+---
+
+## 1. Project Overview & Core Requirements
+
+- **Type**: Desktop GUI Application (Single-window).
+- **Mode**: **Read-Only / Inspector** — parse and present all character data clearly; **no save editing or writing** for the initial version to guarantee zero risk of save corruption.
+- **Packaging Constraint**: **Single standalone executable file** with **zero external runtime dependencies** (no installer, no separate runtime downloads, no shared library requirements on standard Windows or Linux desktops).
+- **Target OS**: **Windows (x64)** and **Linux (x64)**.
+- **Visuals**: Rich gaming aesthetic (Viking / Norse dark theme, clear typography, item icons, skill emblems, achievement badges, and status bars).
+
+---
+
+## 2. Valheim Character Save File (`.fch`) Specification
+
+Valheim character saves are binary files located at:
+- **Windows (Steam Cloud)**: `<SteamPath>/userdata/<SteamID>/892970/remote/characters/<CharacterName>.fch`
+- **Windows (Local)**: `%USERPROFILE%/AppData/LocalLow/IronGate/Valheim/characters/<CharacterName>.fch`
+- **Linux (Local/Proton)**: `~/.config/unity3d/IronGate/Valheim/characters/<CharacterName>.fch`
+
+### 2.1 Binary Stream Layout
+1. **Outer Header**:
+   - `int32`: Payload byte length.
+   - `byte[]`: ZPackage payload stream.
+   - `int32`: Hash length (512-bit / 64 bytes).
+   - `byte[]`: SHA-512 integrity hash.
+2. **ZPackage Header & Global Metadata**:
+   - `int32`: Save format version (current: `47+`).
+   - `int32`: Number of stat types (e.g. `205`).
+   - `int32`: Number of difficulty slots (e.g. `10` slots: Raw, Very Easy, Easy, Casual, Normal/Default, Hard, Hardcore, Immersive, Hammer, Custom).
+   - `bool`: `firstSpawn` flag.
+   - `int32`: World data count.
+     - For each world: `int64` World ID, `bool` custom spawn, `Vector3` spawn, `bool` custom logout, `Vector3` logout, `bool` death point, `Vector3` death point, `Vector3` home point, `bool` has map data, `byte[]` map exploration bytes.
+   - `string`: Player name.
+   - `int64`: Player ID.
+   - `string`: Start seed.
+   - `bool`: `usedCheats` flag.
+   - `int64`: Date created (Unix timestamp).
+   - `bool`: `hasPlayerData` flag.
+3. **Player Statistics (per difficulty slot)**:
+   - `float[]`: 205+ numerical counters (Deaths, Kills, Crafts, Builds, Jumps, Distance Walked/Run/Sailed, Trees felled, Ore mined, Days survived, Max building height, Comfort, Fish caught, etc.).
+   - `Dictionary<string, float>`: Known worlds & play time.
+   - `Dictionary<string, float>`: Known world keys (global boss progression flags).
+   - `Dictionary<string, float>`: Known console commands.
+   - `Dictionary<string, float>[5]`: Specific enemy kills/hits/deaths tracking.
+   - `Dictionary<string, float>`: Item pickup statistics.
+   - `Dictionary<string, float>`: Item crafting statistics.
+   - `Dictionary<string, float>`: Foraged/pickables statistics.
+   - `Dictionary<string, float>`: Food eaten statistics.
+   - `Dictionary<string, float>`: Building pieces placed statistics.
+4. **Player Data Payload (`m_playerData`)**:
+   - `int32`: PlayerData version (current: `34+`).
+   - `float`: Current Health & Max Stamina.
+   - `float`: Time since death.
+   - `string`: Active Guardian Power (e.g. `GP_Eikthyr`, `GP_Elder`, `GP_Bonemass`, etc.) & cooldown timer.
+   - **Inventory (`Inventory.Load`)**:
+     - `int32`: Inventory format version (e.g. `110`).
+     - `uint16`: Item count.
+     - For each item:
+       - `int32`: Durability (scaled by 0.01).
+       - `byte`: Grid position X (0 to 7).
+       - `byte`: Grid position Y (0 to 3).
+       - `byte`: World level.
+       - `byte`: Bitmask flags (PickedUp = 1, Equipped = 2, Quality = 4, Stack = 8, Variant = 16, Crafter = 32, PrefabHash = 64, CustomData = 128).
+       - Conditional fields: Quality (`uint16`), Stack count (`uint16`), Variant index (`int32`), Crafter ID (`int64`), Crafter name (`string`), Prefab stable hash (`int32`), Custom data key-values (`Dictionary<string, string>`), Cheated item flag (`byte`).
+   - **Crafting & Recipes**:
+     - Known recipes (`List<string>`).
+     - Known crafting stations & station levels (`Dictionary<string, int>`).
+     - Known materials (`List<string>`).
+   - **Compendium & Lore**:
+     - Shown tutorials (`List<string>`).
+     - Discovered unique items (`List<string>`).
+     - Trophies collected (`List<string>`).
+     - Discovered biomes (`List<string>`).
+     - Known texts / Runestone lore (`Dictionary<string, string>`).
+   - **Appearance**:
+     - Beard style (`string`), Hair style (`string`).
+     - Skin color (`Vector3` RGB), Hair color (`Vector3` RGB).
+     - Player model / body type (`int32`).
+   - **Active Food**:
+     - Food item name (`string`), remaining duration (`float`), health bonus, stamina bonus, eitr bonus.
+   - **Skills (`Skills.Load`)**:
+     - Skills version (`int32`), count (`int32`).
+     - For each skill: Skill ID (`int32`), Level (`float` 1-100), Accumulator / Progress to next level (`float`).
+   - **Eitr & Stamina**:
+     - Current Stamina, Max Eitr, Current Eitr.
+     - Custom player key-value data.
+
+---
+
+## 3. Application Feature Roadmap
+
+### Phase 1: Core Binary Engine & Data Models
+- [ ] Implement robust `ZPackage` / little-endian binary reader with variable-length 7-bit string and byte-array parsing.
+- [ ] Implement SHA-512 file integrity hash check.
+- [ ] Model all data structures:
+  - `CharacterProfile` (name, ID, creation date, cheats, seed).
+  - `CharacterStats` (205+ numerical stats mapped to human-readable names and categories).
+  - `InventoryItem` (name/prefab hash, grid pos, stack, quality, durability, equipped, crafter).
+  - `SkillEntry` (skill type enum, level, XP progress bar calculation).
+  - `FoodBuff` (active food, remaining time, health/stamina/eitr contributions).
+  - `WorldRecord` (world ID, spawn/logout/death coordinates, map markers).
+  - `Compendium` (lore texts, known stations, biomes, fish species, trophies).
+  - `Achievement` (all 30+ Valheim achievements evaluated from stats and world progression).
+- [ ] Implement Valheim string stable hash algorithm (`djb2` variant) to match prefab hashes to item names.
+- [ ] Build item database mapping (hash -> display name, icon path, category, max stack, base stats).
+
+### Phase 2: File Discovery & Shell
+- [ ] Auto-detect Steam userdata and LocalLow Valheim character folders on both Windows and Linux.
+- [ ] Dropdown / quick-picker to switch between detected characters with one click.
+- [ ] "Open File..." file dialog + Drag-and-Drop support for custom `.fch` files.
+- [ ] Quick reload button to refresh character data when a game session saves.
+- [ ] Read-only safeguard: file is opened in read-sharing mode (`FileShare.ReadWrite`), allowing the app to inspect files even while Valheim is running.
+
+### Phase 3: Single-Window Dashboard Views
+- [ ] **Overview / Hero Tab**:
+  - Viking portrait silhouette with customized hair/beard/skin color.
+  - Character vitals (HP, Stamina, Eitr) with styled game-accurate status bars.
+  - Active Guardian Power with icon and cooldown.
+  - Active Food buffs showing remaining time and bar boosts.
+  - Character metadata: Date created, days survived, total deaths, total play time, cheat status.
+- [ ] **Equipment & Inventory Tab**:
+  - **Paper-Doll Equipment View**: Dedicated slots for Helmet, Chest, Legs, Shoulder/Cape, Utility (Megingjord/Wishbone), and Quick Hotbar (Slots 1–8).
+  - **Grid Inventory View**: 8x4 bag grid faithfully matching the in-game inventory layout.
+  - Item slots displaying item icon, quality star rating (★1–4), stack count, and durability bar.
+  - Hover tooltip with rich stats (damage types, armor, block power, crafter name, custom flags).
+- [ ] **Skills & Progression Tab**:
+  - List of all skills (Swords, Bows, Clubs, Polearms, Knives, Axes, Jump, Run, Sneak, Swim, Fishing, Woodcutting, Pickaxes, Blood Magic, Elemental Magic, Crossbows).
+  - Skill level badge (1–100) and smooth progress bar showing percentage to next level.
+  - Filter by Weapon skills vs Utility / Movement skills.
+- [ ] **In-Depth Statistics Explorer Tab**:
+  - Difficulty tier selector (view stats recorded under Default/Normal, Casual, Hard, etc.).
+  - Categorized breakdown:
+    - *Combat & Kills*: Boss kills (solo & co-op), enemy kills by species, hits dealt/taken.
+    - *Survival & Mortality*: Total deaths categorized by cause (tree, fall, drown, smoke, fire, edge of world, bosses).
+    - *Exploration & Travel*: Distance walked, run, sailed, flown; time in/out of base; biomes explored.
+    - *Building & Crafting*: Total pieces placed, pieces removed, max building height, items crafted/upgraded.
+    - *Harvesting & Agriculture*: Crops harvested, berries, mushrooms, bees, trees chopped by tier, ore mined.
+- [ ] **Achievements & Compendium Tab**:
+  - Complete achievement list with completion status and progress bars (e.g. *The Lumberjack* 280/500 trees, *The Beekeeper* 500 bees, etc.).
+  - Fish Compendium: visual checklist of all 12+ fish species caught and largest sizes.
+  - Lore & Runestones: reader for all discovered text entries.
+  - Discovered trophies and crafting stations list.
+- [ ] **Worlds & Map History Tab**:
+  - Table of visited worlds, time spent in each world.
+  - Known world keys (boss defeated flags: `defeated_eikthyr`, `defeated_gdking`, etc.).
+  - Coordinates for last logout, bed spawn, and grave/death points.
+
+### Phase 4: Search & Ergonomics
+- [ ] Global search bar (hotkey `Ctrl+F`): instantly highlights or filters inventory items, stats, achievements, and lore.
+- [ ] Copy character ID / seed to clipboard.
+- [ ] Export character summary to JSON or Markdown for sharing.
+
+### Phase 5: Build & Packaging Pipeline
+- [ ] Single executable compilation for Windows (`.exe`) with embedded resources and icons.
+- [ ] Single executable compilation for Linux (ELF binary) with embedded resources.
+- [ ] Stripped binary optimization (trimming unused symbols, compression).
+- [ ] CI/CD GitHub Actions workflow for automated cross-platform builds.
+
+---
+
+## 4. Technology Stack Evaluation & Recommendations
+
+To satisfy the strict constraints:
+1. **Single executable file**
+2. **Zero external runtime dependencies**
+3. **Single window desktop application**
+4. **Compiles for both Windows and Linux**
+
+### Option A (Recommended): C# (.NET 9) + Avalonia UI
+- **Language**: C# (.NET 9 is already installed on the machine).
+- **GUI Framework**: [Avalonia UI](https://avaloniaui.net/) (v11+)
+  - 100% cross-platform (Windows Win32/DirectX, Linux X11/Wayland via Skia).
+  - Single-window desktop app architecture (`ClassicDesktopStyleApplicationLifetime`).
+  - Supports modern dark themes, custom styling, animations, and high-DPI scaling.
+- **Why it fits Valheim perfectly**:
+  - Valheim is written in C# (Unity). The binary serialization format (`ZPackage`, `PlayerProfile`, `Player`, `Inventory`, `Skills`) was designed in C#.
+  - Binary parsing logic can be ported with 100% fidelity directly from decompiled game assemblies with zero conversion friction.
+- **Single-File Packaging**:
+  - `dotnet publish -r win-x64 -c Release -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=true --self-contained true`
+  - `dotnet publish -r linux-x64 -c Release -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=true --self-contained true`
+  - Produces a single `.exe` on Windows (~35–45 MB trimmed) and a single binary on Linux with zero user installation requirements.
+- **Asset Bundling**:
+  - All icons, item images, fonts, and data tables embed directly into the assembly via `<EmbeddedResource>`.
+- **Key Libraries**:
+  - `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`
+  - `CommunityToolkit.Mvvm` (clean MVVM reactive architecture)
+  - `System.Text.Json` (built-in)
+
+---
+
+### Option B (Strong Alternative — Ultra-compact & Fast): Rust + egui / Slint
+- **Language**: Rust (`cargo 1.100.0-nightly` is already installed).
+- **GUI Framework**:
+  - **`egui` + `eframe`**: Immediate-mode GUI. Compiles to a tiny native binary (~10–15 MB), runs with minimal RAM (<30 MB), renders via hardware acceleration (OpenGL / Vulkan / DirectX), zero system library dependencies.
+  - Or **`Slint`**: Declarative UI toolkit designed for desktop and embedded apps, with smooth CSS-like styling and native look.
+- **Single-File Packaging**:
+  - Rust naturally outputs a single statically linked binary (`cargo build --release`).
+  - Cross-compilation via `cross` or GitHub Actions produces native Windows `.exe` and Linux ELF binaries.
+- **Asset Bundling**:
+  - `include_bytes!` embeds all sprites and data tables directly into the binary at compile time.
+- **Trade-off**: Requires rewriting the binary parser in Rust (straightforward using `byteorder` or `binrw`, but requires manual struct definitions).
+
+---
+
+### Option C: Go + Fyne
+- **Language**: Go.
+- **GUI Framework**: Fyne (Canvas / OpenGL).
+- **Verdict**: Not recommended. Go is not currently installed on the host system; Fyne's default mobile-first layout engine makes custom dark Viking-themed gaming UIs difficult to build; Cgo requirements make cross-compilation between Windows and Linux more complex.
+
+---
+
+### Option D: Web Technologies (Tauri / Electron)
+- **Verdict**: **Fails constraint**.
+  - Tauri on Linux requires `webkit2gtk-4.0` / `webkit2gtk-4.1` packages installed on the host distribution, violating the "zero dependencies / standalone executable" rule.
+  - Electron generates large multi-file directories (150MB+) requiring an installer or zip extraction, not a true standalone single binary.
+
+---
+
+## 5. Decision Matrix
+
+| Criterion | C# + Avalonia UI (Recommended) | Rust + egui / Slint | Go + Fyne | C++ + Qt / ImGui |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zero Runtime Dependencies** | **Yes** (Self-contained single file) | **Yes** (Static native binary) | **Yes** (Static binary) | Needs static Qt build |
+| **Single Executable Output** | **Yes** (`PublishSingleFile=true`) | **Yes** (Default) | **Yes** (Default) | Complex linking |
+| **Windows & Linux Support** | **Yes** (Native backends) | **Yes** (Native backends) | **Yes** | Toolchain setup needed |
+| **Valheim Code Compatibility** | **100% (Direct C# port)** | High (Rewritten parser) | Medium | Medium |
+| **Installed Toolchains on Host**| **.NET 9.0.202 ready** | **Rust nightly ready** | Missing | C++ missing from PATH |
+| **UI Aesthetics & Styling** | **High** (XAML / Themes / Vector) | Medium / Game-like (`egui`) | Basic | Variable |
+| **Binary Size** | ~35–45 MB (Trimmed) | ~10–15 MB | ~20–30 MB | ~15–30 MB |
+
+---
+
+## 6. Immediate Next Steps
+1. Select target stack (**C# + Avalonia** recommended for rapid 1:1 format parity and rich UI styling; **Rust + egui** for ultra-lightweight binary).
+2. Initialize project repository structure.
+3. Extract & catalog Valheim item hash dictionary and icon assets.
+4. Implement the binary parser test suite using sample saves (`drewfus.fch`).
