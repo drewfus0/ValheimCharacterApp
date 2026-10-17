@@ -1,0 +1,26 @@
+namespace ValheimCharacterApp.Models;
+
+public sealed class WorldRecord
+{
+    public long WorldId { get; set; }
+    public string WorldName { get; set; } = string.Empty;
+    public float PlayTimeHours { get; set; }
+
+    public bool HasCustomSpawn { get; set; }
+    public (float X, float Y, float Z) SpawnPoint { get; set; }
+
+    public bool HasLogoutPoint { get; set; }
+    public (float X, float Y, float Z) LogoutPoint { get; set; }
+
+    public bool HasDeathPoint { get; set; }
+    public (float X, float Y, float Z) DeathPoint { get; set; }
+
+    public (float X, float Y, float Z) HomePoint { get; set; }
+
+    public bool HasMapData { get; set; }
+    public int MapDataBytes { get; set; }
+
+    public string SpawnDisplay => HasCustomSpawn ? $"{SpawnPoint.X:0}, {SpawnPoint.Y:0}, {SpawnPoint.Z:0}" : "Default";
+    public string LogoutDisplay => HasLogoutPoint ? $"{LogoutPoint.X:0}, {LogoutPoint.Y:0}, {LogoutPoint.Z:0}" : "None";
+    public string DeathDisplay => HasDeathPoint ? $"{DeathPoint.X:0}, {DeathPoint.Y:0}, {DeathPoint.Z:0}" : "None";
+}
