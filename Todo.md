@@ -133,16 +133,20 @@ Valheim character saves are binary files located at:
   - Filter by Weapon skills vs Utility / Movement skills.
 - [x] **In-Depth Statistics Explorer Tab**:
   - Grouped player stats explorer with difficulty deduplication (matching values deduplicated to highest difficulty; non-zero values preserved; all zeros displayed).
+  - Multi-line stat card layout: displays top 3 difficulty values on individual lines (`Default: 42`, `Hard: 10`), with a `+X more...` indicator and comprehensive hover popup listing all 10 difficulty values.
+  - Detailed item-level game statistics parsed directly from save file dictionaries:
+    - *Items Crafted*: individual items crafted with exact counts (e.g. Iron Pickaxes, Bronze Axes, Flint Axes).
+    - *Harvested & Foraged*: individual crops and wild plants picked (e.g. Carrots, Turnips, Barley, Flax, Mushrooms).
+    - *Building Pieces Placed*: individual structures and crops planted (e.g. Carrot saplings planted, Wood floors, Portals).
+    - *Food Consumed*: individual food items eaten (e.g. Sausages, Onion Soup, Cooked Meat).
+    - *Enemy Kills by Type*: individual kills per enemy species (e.g. Greydwarfs, Skeletons, Trolls, Goblins).
+    - *Items Picked Up*: individual items collected from the world.
   - Difficulty tier selector (view stats recorded under Default, Raw (All), Any, Casual, Easy, Very Easy, Hard, Very Hard, Hardcore, Hammer).
-  - Categorized breakdown:
-    - *Combat & Kills*: Boss kills (solo & co-op), enemy kills by species, hits dealt/taken.
-    - *Survival & Mortality*: Total deaths categorized by cause (tree, fall, drown, smoke, fire, edge of world, bosses).
-    - *Exploration & Travel*: Distance walked, run, sailed, flown; time in/out of base; biomes explored.
-    - *Building & Crafting*: Total pieces placed, pieces removed, max building height, items crafted/upgraded.
-    - *Harvesting & Agriculture*: Crops harvested, berries, mushrooms, bees, trees chopped by tier, ore mined.
-- [x] **Achievements & Compendium Tab**:
-  - Complete achievement list with completion status and progress bars (e.g. *The Lumberjack* 280/500 trees, *The Beekeeper* 500 bees, etc.).
-  - Fish Compendium: visual checklist of all 12+ fish species caught and largest sizes.
+  - Categorized breakdown: Combat, Enemy Kills, Mortality, Exploration & Travel, Crafting & Building, Items Crafted, Building Pieces, Gathering & Agriculture, Harvested & Foraged, Food Consumed, Items Picked Up, General.
+- [x] **Achievements & Lore Tab**:
+  - Complete 55 achievement list with completion status and component part breakdowns.
+  - Decoupled filter controls: Status selector (`All`, `In Progress`, `Completed`), Category / Biome selector, and `Show Hidden / Secret` toggle.
+  - Secret achievements blur spoiler protection with hover peek and click-to-lock reveal.
   - Lore & Runestones: reader for all discovered text entries.
   - Discovered trophies and crafting stations list.
 - [x] **Worlds & Map History Tab**:

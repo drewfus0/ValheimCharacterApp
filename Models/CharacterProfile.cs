@@ -53,6 +53,10 @@ public sealed class CharacterProfile
     public Dictionary<string, string> CustomPlayerData { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> EnemyKillsByType { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> ItemPickups { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> ItemsCrafted { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> PickablesHarvested { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> FoodsConsumed { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> PiecesPlaced { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> KnownWorldKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     // Summary Helpers

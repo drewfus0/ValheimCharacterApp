@@ -9,7 +9,7 @@ namespace ValheimCharacterApp.Services;
 
 public static class FchParser
 {
-    private static readonly string[] DifficultyNames =
+    public static readonly string[] DifficultyNames =
     {
         "Raw (All)", "Any", "Hammer", "Casual", "Very Easy", "Easy", "Default", "Hard", "Very Hard", "Hardcore"
     };
@@ -101,6 +101,12 @@ public static class FchParser
         int numDiffs = 0;
         var diffStatsList = new List<float[]>();
         var diffKnownWorlds = new List<Dictionary<string, float>>();
+        var diffEnemyKills = new List<Dictionary<string, float>>();
+        var diffItemPickups = new List<Dictionary<string, float>>();
+        var diffItemCrafts = new List<Dictionary<string, float>>();
+        var diffPickables = new List<Dictionary<string, float>>();
+        var diffFoodEaten = new List<Dictionary<string, float>>();
+        var diffPiecesPlaced = new List<Dictionary<string, float>>();
 
         if (profile.SaveVersion >= 46) // DeepNorth or higher
         {
@@ -135,11 +141,13 @@ public static class FchParser
 
                 // Enemy stats (5 dicts)
                 int enemyGroups = pkg.ReadInt();
+                Dictionary<string, float> mainEnemyKills = new();
                 for (int g = 0; g < enemyGroups; g++)
                 {
                     var ed = ReadFloatDict(pkg);
                     if (g == 0) // Total enemy kills
                     {
+                        mainEnemyKills = ed;
                         foreach (var kvp in ed)
                         {
                             if (!profile.EnemyKillsByType.ContainsKey(kvp.Key) || kvp.Value > profile.EnemyKillsByType[kvp.Key])
@@ -149,9 +157,11 @@ public static class FchParser
                         }
                     }
                 }
+                diffEnemyKills.Add(mainEnemyKills);
 
                 // Pickup stats
                 var pickups = ReadFloatDict(pkg);
+                diffItemPickups.Add(pickups);
                 foreach (var kvp in pickups)
                 {
                     if (!profile.ItemPickups.ContainsKey(kvp.Key) || kvp.Value > profile.ItemPickups[kvp.Key])
@@ -161,16 +171,48 @@ public static class FchParser
                 }
 
                 // Craft stats
-                ReadFloatDict(pkg);
+                var crafts = ReadFloatDict(pkg);
+                diffItemCrafts.Add(crafts);
+                foreach (var kvp in crafts)
+                {
+                    if (!profile.ItemsCrafted.ContainsKey(kvp.Key) || kvp.Value > profile.ItemsCrafted[kvp.Key])
+                    {
+                        profile.ItemsCrafted[kvp.Key] = kvp.Value;
+                    }
+                }
 
                 // Pickable stats
-                ReadFloatDict(pkg);
+                var pickables = ReadFloatDict(pkg);
+                diffPickables.Add(pickables);
+                foreach (var kvp in pickables)
+                {
+                    if (!profile.PickablesHarvested.ContainsKey(kvp.Key) || kvp.Value > profile.PickablesHarvested[kvp.Key])
+                    {
+                        profile.PickablesHarvested[kvp.Key] = kvp.Value;
+                    }
+                }
 
                 // Food eaten stats
-                ReadFloatDict(pkg);
+                var foods = ReadFloatDict(pkg);
+                diffFoodEaten.Add(foods);
+                foreach (var kvp in foods)
+                {
+                    if (!profile.FoodsConsumed.ContainsKey(kvp.Key) || kvp.Value > profile.FoodsConsumed[kvp.Key])
+                    {
+                        profile.FoodsConsumed[kvp.Key] = kvp.Value;
+                    }
+                }
 
                 // Pieces placed stats
-                ReadFloatDict(pkg);
+                var pieces = ReadFloatDict(pkg);
+                diffPiecesPlaced.Add(pieces);
+                foreach (var kvp in pieces)
+                {
+                    if (!profile.PiecesPlaced.ContainsKey(kvp.Key) || kvp.Value > profile.PiecesPlaced[kvp.Key])
+                    {
+                        profile.PiecesPlaced[kvp.Key] = kvp.Value;
+                    }
+                }
             }
         }
         else if (profile.SaveVersion >= 38) // Stats2
@@ -295,7 +337,7 @@ public static class FchParser
         }
 
         // Process statistics into profile.Stats
-        PopulateStats(profile, diffStatsList, diffKnownWorlds);
+        PopulateStats(profile, diffStatsList, diffKnownWorlds, diffEnemyKills, diffItemPickups, diffItemCrafts, diffPickables, diffFoodEaten, diffPiecesPlaced);
 
         // Populate stations, runestones, and tutorials
         PopulateCompendiumAndStations(profile);
@@ -621,7 +663,16 @@ public static class FchParser
         }
     }
 
-    private static void PopulateStats(CharacterProfile profile, List<float[]> diffStatsList, List<Dictionary<string, float>> diffKnownWorlds)
+    private static void PopulateStats(
+        CharacterProfile profile,
+        List<float[]> diffStatsList,
+        List<Dictionary<string, float>> diffKnownWorlds,
+        List<Dictionary<string, float>> diffEnemyKills,
+        List<Dictionary<string, float>> diffItemPickups,
+        List<Dictionary<string, float>> diffItemCrafts,
+        List<Dictionary<string, float>> diffPickables,
+        List<Dictionary<string, float>> diffFoodEaten,
+        List<Dictionary<string, float>> diffPiecesPlaced)
     {
         for (int d = 0; d < diffStatsList.Count; d++)
         {
@@ -663,6 +714,14 @@ public static class FchParser
                 }
             }
         }
+
+        // Add detailed item-level game statistics
+        AddDictStats(profile, diffItemCrafts, "Items Crafted", "$item_");
+        AddDictStats(profile, diffPickables, "Harvested & Foraged", "$item_");
+        AddDictStats(profile, diffFoodEaten, "Food Consumed", "$item_");
+        AddDictStats(profile, diffPiecesPlaced, "Building Pieces", "$piece_");
+        AddDictStats(profile, diffEnemyKills, "Enemy Kills", "$enemy_");
+        AddDictStats(profile, diffItemPickups, "Items Picked Up", "$item_");
 
         // Resolve World Names and Play Times
         var discoveredWorlds = CharacterFileService.DiscoverWorlds();
@@ -716,6 +775,46 @@ public static class FchParser
                     WorldId = 0,
                     WorldName = kvp.Key,
                     PlayTimeHours = kvp.Value / 3600f
+                });
+            }
+        }
+    }
+
+    private static void AddDictStats(
+        CharacterProfile profile,
+        List<Dictionary<string, float>> diffDicts,
+        string category,
+        string prefixToRemove)
+    {
+        for (int d = 0; d < diffDicts.Count; d++)
+        {
+            var dict = diffDicts[d];
+            string diffName = d < DifficultyNames.Length ? DifficultyNames[d] : $"Difficulty {d}";
+
+            foreach (var kvp in dict)
+            {
+                if (kvp.Value == 0f && d != 0 && d != 6) continue;
+
+                string raw = kvp.Key;
+                string loc = ItemDatabase.Instance.Localize(raw, raw);
+                if (loc.StartsWith("$"))
+                {
+                    string cleaned = raw;
+                    if (!string.IsNullOrEmpty(prefixToRemove) && cleaned.StartsWith(prefixToRemove))
+                    {
+                        cleaned = cleaned.Substring(prefixToRemove.Length);
+                    }
+                    loc = FormatStatName(cleaned.Replace("$", ""));
+                }
+
+                profile.Stats.Add(new StatItem
+                {
+                    DifficultyIndex = d,
+                    DifficultyName = diffName,
+                    Category = category,
+                    Name = loc,
+                    RawValue = kvp.Value,
+                    FormattedValue = $"{kvp.Value:N0}"
                 });
             }
         }

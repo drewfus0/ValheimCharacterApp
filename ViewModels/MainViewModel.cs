@@ -118,6 +118,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private string _selectedAchievementFilter = "All";
 
     [ObservableProperty]
+    private string _selectedAchievementStatus = "All";
+
+    [ObservableProperty]
     private bool _showHiddenAchievements;
 
     public ObservableCollection<AchievementItem> FilteredAchievements { get; } = new();
@@ -184,12 +187,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public List<string> StatCategories { get; } = new()
     {
-        "All", "Combat", "Mortality", "Exploration & Travel", "Crafting & Building", "Gathering & Agriculture", "General"
+        "All", "Items Crafted", "Harvested & Foraged", "Building Pieces", "Food Consumed", "Enemy Kills", "Items Picked Up", "Combat", "Mortality", "Exploration & Travel", "Crafting & Building", "Gathering & Agriculture", "General"
+    };
+
+    public List<string> AchievementStatusFilters { get; } = new()
+    {
+        "All", "In Progress", "Completed"
     };
 
     public List<string> AchievementFilters { get; } = new()
     {
-        "All", "In Progress", "Completed", "Hidden / Secret", "Bosses & Biomes", "Survival & Combat", "Building & Crafting", "Exploration & Travel", "Mortality", "Milestone"
+        "All", "Bosses & Biomes", "Survival & Combat", "Building & Crafting", "Exploration & Travel", "Mortality", "Milestone", "Hidden / Secret", "Meadows", "Black Forest", "Swamp", "Mountains", "Plains", "Mistlands", "Ashlands", "Ocean & World"
     };
 
     public List<string> PinTypeFilters { get; } = new()
@@ -480,6 +488,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnAchievementSearchQueryChanged(string value) => FilterAchievements();
     partial void OnSelectedAchievementFilterChanged(string value) => FilterAchievements();
+    partial void OnSelectedAchievementStatusChanged(string value) => FilterAchievements();
     partial void OnShowHiddenAchievementsChanged(bool value) => FilterAchievements();
 
     partial void OnCompendiumSearchQueryChanged(string value) => FilterCompendium();
@@ -537,11 +546,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private static int GetStatCategorySortOrder(string cat) => cat switch
     {
         "Combat" => 1,
-        "Mortality" => 2,
-        "Exploration & Travel" => 3,
+        "Enemy Kills" => 2,
+        "Mortality" => 3,
         "Crafting & Building" => 4,
-        "Gathering & Agriculture" => 5,
-        _ => 6
+        "Items Crafted" => 5,
+        "Building Pieces" => 6,
+        "Gathering & Agriculture" => 7,
+        "Harvested & Foraged" => 8,
+        "Food Consumed" => 9,
+        "Exploration & Travel" => 10,
+        "Items Picked Up" => 11,
+        _ => 12
     };
 
     private void FilterSkills()
@@ -596,57 +611,92 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         if (SelectedStatDifficulty == "All")
         {
-            // Group by stat Name across all recorded difficulties
+            // Group by stat Category and Name across all recorded difficulties
             itemsToDisplay = Profile.Stats
-                .GroupBy(s => s.Name)
+                .GroupBy(s => (s.Category, s.Name))
                 .Select(g =>
                 {
-                    var nonZero = g.Where(s => s.RawValue > 0).ToList();
                     var sample = g.First();
-                    if (nonZero.Count == 0)
+
+                    // Build complete list of all 10 difficulty values (dups and all, even if 0)
+                    var allEntries = new List<DifficultyValueEntry>();
+                    for (int d = 0; d < 10; d++)
                     {
-                        return new StatItem
+                        string dName = d < FchParser.DifficultyNames.Length ? FchParser.DifficultyNames[d] : $"Difficulty {d}";
+                        var found = g.FirstOrDefault(item => item.DifficultyIndex == d);
+                        float rVal = found?.RawValue ?? 0f;
+                        string fVal = found != null && !string.IsNullOrEmpty(found.FormattedValue) ? found.FormattedValue : "0";
+                        allEntries.Add(new DifficultyValueEntry
                         {
-                            DifficultyIndex = sample.DifficultyIndex,
-                            DifficultyName = sample.DifficultyName,
-                            DifficultySummary = "Default",
-                            Category = sample.Category,
-                            Name = sample.Name,
-                            RawValue = 0,
-                            FormattedValue = "0"
-                        };
+                            DifficultyIndex = d,
+                            DifficultyName = dName,
+                            RawValue = rVal,
+                            FormattedValue = fVal
+                        });
                     }
 
-                    // If different difficulties value for a stat match, only show the highest difficulty
-                    var deduped = nonZero
-                        .GroupBy(s => s.RawValue)
-                        .Select(vg => vg.OrderByDescending(s => GetDifficultyRank(s.DifficultyIndex)).First())
-                        .OrderByDescending(s => GetDifficultyRank(s.DifficultyIndex))
+                    // Non-zero entries ordered by highest gameplay difficulty rank first
+                    var nonZero = allEntries.Where(e => e.RawValue > 0)
+                        .OrderByDescending(e => GetDifficultyRank(e.DifficultyIndex))
                         .ToList();
 
-                    // Primary displayed value is from the highest difficulty (excluding Raw if gameplay difficulty exists)
-                    var primary = deduped.FirstOrDefault(d => d.DifficultyIndex != 0) ?? deduped.First();
+                    // Top 3 entries to show directly on the card
+                    List<DifficultyValueEntry> displayEntries;
+                    if (nonZero.Count == 0)
+                    {
+                        var def = allEntries.FirstOrDefault(e => e.DifficultyIndex == 6) ?? allEntries[0];
+                        displayEntries = new List<DifficultyValueEntry> { def };
+                    }
+                    else
+                    {
+                        displayEntries = nonZero.Take(3).ToList();
+                    }
 
-                    string summary = deduped.Count == 1
-                        ? primary.DifficultyName
-                        : string.Join(" • ", deduped.Select(d => $"{d.DifficultyName}: {d.FormattedValue}"));
+                    // Tooltip showing all 10 values
+                    var sb = new System.Text.StringBuilder();
+                    sb.AppendLine($"All 10 Difficulty Values for {sample.Name} ({sample.Category}):");
+                    foreach (var entry in allEntries)
+                    {
+                        sb.AppendLine($"• {entry.DifficultyName}: {entry.FormattedValue}");
+                    }
+
+                    var primary = nonZero.FirstOrDefault(e => e.DifficultyIndex != 0) ?? nonZero.FirstOrDefault() ?? allEntries[6];
 
                     return new StatItem
                     {
                         DifficultyIndex = primary.DifficultyIndex,
                         DifficultyName = primary.DifficultyName,
-                        DifficultySummary = summary,
-                        Category = primary.Category,
-                        Name = primary.Name,
+                        DifficultySummary = primary.DifficultyName,
+                        Category = sample.Category,
+                        Name = sample.Name,
                         RawValue = primary.RawValue,
-                        FormattedValue = primary.FormattedValue
+                        FormattedValue = primary.FormattedValue,
+                        DisplayValues = displayEntries,
+                        AllValues = allEntries,
+                        AllValuesTooltipText = sb.ToString().TrimEnd()
                     };
                 });
         }
         else
         {
             itemsToDisplay = Profile.Stats
-                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase));
+                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase))
+                .Select(s =>
+                {
+                    s.DisplayValues = new List<DifficultyValueEntry>
+                    {
+                        new DifficultyValueEntry
+                        {
+                            DifficultyIndex = s.DifficultyIndex,
+                            DifficultyName = s.DifficultyName,
+                            RawValue = s.RawValue,
+                            FormattedValue = s.FormattedValue
+                        }
+                    };
+                    s.AllValues = s.DisplayValues;
+                    s.AllValuesTooltipText = $"{s.Name} ({s.Category})\n{s.DifficultyName}: {s.FormattedValue}";
+                    return s;
+                });
         }
 
         if (SelectedStatCategory != "All")
@@ -678,15 +728,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         string query = AchievementSearchQuery.Trim();
         var achs = Profile.Achievements.AsEnumerable();
 
-        if (SelectedAchievementFilter == "Completed")
+        if (SelectedAchievementStatus == "Completed")
         {
             achs = achs.Where(a => a.IsCompleted);
         }
-        else if (SelectedAchievementFilter == "In Progress")
+        else if (SelectedAchievementStatus == "In Progress")
         {
             achs = achs.Where(a => !a.IsCompleted);
         }
-        else if (SelectedAchievementFilter == "Hidden / Secret")
+
+        if (SelectedAchievementFilter == "Hidden / Secret")
         {
             achs = achs.Where(a => a.IsHidden);
         }
