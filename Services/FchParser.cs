@@ -652,9 +652,14 @@ public static class FchParser
                 {
                     if (statName == "EnemyKills") profile.TotalKills = Math.Max(profile.TotalKills, (int)val);
                     else if (statName == "Deaths") profile.TotalDeaths = Math.Max(profile.TotalDeaths, (int)val);
+                    else if (statName == "ConsecutiveDaysSurvived") profile.CurrentDaysSurvived = Math.Max(profile.CurrentDaysSurvived, (int)val);
                     else if (statName == "ConsecutiveDaysSurvivedMax") profile.TotalDaysSurvived = Math.Max(profile.TotalDaysSurvived, (int)val);
                     else if (statName == "Crafts") profile.TotalItemsCrafted = Math.Max(profile.TotalItemsCrafted, (int)val);
                     else if (statName == "BuiltPiecesNoDebt") profile.TotalStructuresBuilt = Math.Max(profile.TotalStructuresBuilt, (int)val);
+                }
+                else if (statName == "ConsecutiveDaysSurvived")
+                {
+                    profile.CurrentDaysSurvived = Math.Max(profile.CurrentDaysSurvived, (int)val);
                 }
             }
         }

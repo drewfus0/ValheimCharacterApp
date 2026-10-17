@@ -93,27 +93,59 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Vitals Bars -->
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" Margin="30,0" MaxWidth="360" HorizontalAlignment="Center">
-                    <!-- Health -->
-                    <Grid ColumnDefinitions="60,*,70">
-                        <TextBlock Grid.Column="0" Text="HEALTH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
-                        <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentHealth}" Maximum="{Binding Profile.MaxHealth}" Height="12" Background="#281B1F" Foreground="{StaticResource HealthRedBrush}" CornerRadius="3" />
-                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                    <!-- Stamina -->
-                    <Grid ColumnDefinitions="60,*,70">
-                        <TextBlock Grid.Column="0" Text="STAMINA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StaminaAmberBrush}" VerticalAlignment="Center" />
-                        <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentStamina}" Maximum="{Binding Profile.MaxStamina}" Height="12" Background="#2A241C" Foreground="{StaticResource StaminaAmberBrush}" CornerRadius="3" />
-                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                    <!-- Eitr -->
-                    <Grid ColumnDefinitions="60,*,70" IsVisible="{Binding Profile.HasEitr}">
-                        <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
-                        <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="12" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
-                        <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                    </Grid>
-                </StackPanel>
+                <!-- Vitals Bars & Survival Stats -->
+                <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,0">
+                    <!-- Health, Stamina & Eitr Bars -->
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="6" Width="260">
+                        <!-- Health -->
+                        <Grid ColumnDefinitions="58,*,64">
+                            <TextBlock Grid.Column="0" Text="HEALTH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentHealth}" Maximum="{Binding Profile.MaxHealth}" Height="12" Background="#281B1F" Foreground="{StaticResource HealthRedBrush}" CornerRadius="3" />
+                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <!-- Stamina -->
+                        <Grid ColumnDefinitions="58,*,64">
+                            <TextBlock Grid.Column="0" Text="STAMINA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StaminaAmberBrush}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentStamina}" Maximum="{Binding Profile.MaxStamina}" Height="12" Background="#2A241C" Foreground="{StaticResource StaminaAmberBrush}" CornerRadius="3" />
+                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <!-- Eitr -->
+                        <Grid ColumnDefinitions="58,*,64" IsVisible="{Binding Profile.HasEitr}">
+                            <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
+                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="12" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
+                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Right: Days Alive & Death Count Badges -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="18,0,0,0" VerticalAlignment="Center">
+                        <!-- Days Alive Badge -->
+                        <Border Background="#141E2C" BorderBrush="#23354D" BorderThickness="1" CornerRadius="8" Padding="12,6" MinWidth="105" VerticalAlignment="Center"
+                                ToolTip.Tip="{Binding Profile.DaysAliveTooltip}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                    <TextBlock Text="☀️" FontSize="11" Foreground="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="ALIVE" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <SelectableTextBlock Text="{Binding Profile.CurrentDaysAliveDisplay}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" HorizontalAlignment="Center" />
+                                <TextBlock Text="Current streak" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Death Count Badge -->
+                        <Border Background="#20151C" BorderBrush="#3D212E" BorderThickness="1" CornerRadius="8" Padding="12,6" MinWidth="95" VerticalAlignment="Center"
+                                ToolTip.Tip="{Binding Profile.TotalDeaths, StringFormat='Total character deaths: {0:N0}'}">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
+                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                    <TextBlock Text="💀" FontSize="11" Foreground="#FB7185" VerticalAlignment="Center" />
+                                    <TextBlock Text="DEATHS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <SelectableTextBlock Text="{Binding Profile.TotalDeaths, StringFormat='{}{0:N0}'}" FontSize="16" FontWeight="Bold" Foreground="#FB7185" HorizontalAlignment="Center" />
+                                <TextBlock Text="Graves planted" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
                 <!-- Active Buffs & Guardian Power -->
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6" HorizontalAlignment="Right">

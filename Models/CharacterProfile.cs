@@ -60,6 +60,30 @@ public sealed class CharacterProfile
     public int TotalDeaths { get; set; }
     public float TotalHoursPlayed { get; set; }
     public int TotalDaysSurvived { get; set; }
+    public int CurrentDaysSurvived { get; set; }
+    public int CurrentDaysAlive => Math.Max(CurrentDaysSurvived, (int)(TimeSinceDeath / 1200f));
+    public float CurrentDaysAliveFloat => Math.Max((float)CurrentDaysSurvived, TimeSinceDeath / 1200f);
+    public string CurrentDaysAliveDisplay => CurrentDaysAlive == 1 ? "1 day" : $"{CurrentDaysAlive} days";
+    public string DaysAliveTooltip
+    {
+        get
+        {
+            if (TimeSinceDeath <= 0 && CurrentDaysSurvived <= 0)
+                return "Died recently (0 days alive)";
+
+            if (TimeSinceDeath > 0)
+            {
+                var span = TimeSpan.FromSeconds(TimeSinceDeath);
+                string timeStr = span.TotalHours >= 1
+                    ? $"{(int)span.TotalHours}h {span.Minutes}m"
+                    : $"{span.Minutes}m {span.Seconds}s";
+
+                return $"Alive for {timeStr} ({CurrentDaysAliveFloat:0.#} Valheim days) since last death";
+            }
+
+            return $"Alive for {CurrentDaysSurvived} {(CurrentDaysSurvived == 1 ? "day" : "days")} since last death";
+        }
+    }
     public int TotalItemsCrafted { get; set; }
     public int TotalStructuresBuilt { get; set; }
 
