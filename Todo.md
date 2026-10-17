@@ -94,9 +94,9 @@ Valheim character saves are binary files located at:
 ## 3. Application Feature Roadmap
 
 ### Phase 1: Core Binary Engine & Data Models
-- [ ] Implement robust `ZPackage` / little-endian binary reader with variable-length 7-bit string and byte-array parsing.
-- [ ] Implement SHA-512 file integrity hash check.
-- [ ] Model all data structures:
+- [x] Implement robust `ZPackage` / little-endian binary reader with variable-length 7-bit string and byte-array parsing.
+- [x] Implement SHA-512 file integrity hash check.
+- [x] Model all data structures:
   - `CharacterProfile` (name, ID, creation date, cheats, seed).
   - `CharacterStats` (205+ numerical stats mapped to human-readable names and categories).
   - `InventoryItem` (name/prefab hash, grid pos, stack, quality, durability, equipped, crafter).
@@ -105,33 +105,33 @@ Valheim character saves are binary files located at:
   - `WorldRecord` (world ID, spawn/logout/death coordinates, map markers).
   - `Compendium` (lore texts, known stations, biomes, fish species, trophies).
   - `Achievement` (all 30+ Valheim achievements evaluated from stats and world progression).
-- [ ] Implement Valheim string stable hash algorithm (`djb2` variant) to match prefab hashes to item names.
-- [ ] Build item database mapping (hash -> display name, icon path, category, max stack, base stats).
+- [x] Implement Valheim string stable hash algorithm (`djb2` variant) to match prefab hashes to item names.
+- [x] Build item database mapping (hash -> display name, icon path, category, max stack, base stats).
 
 ### Phase 2: File Discovery & Shell
-- [ ] Auto-detect Steam userdata and LocalLow Valheim character folders on both Windows and Linux.
-- [ ] Dropdown / quick-picker to switch between detected characters with one click.
-- [ ] "Open File..." file dialog + Drag-and-Drop support for custom `.fch` files.
-- [ ] Quick reload button to refresh character data when a game session saves.
-- [ ] Read-only safeguard: file is opened in read-sharing mode (`FileShare.ReadWrite`), allowing the app to inspect files even while Valheim is running.
+- [x] Auto-detect Steam userdata and LocalLow Valheim character folders on both Windows and Linux.
+- [x] Dropdown / quick-picker to switch between detected characters with one click.
+- [x] "Open File..." file dialog + Drag-and-Drop support for custom `.fch` files.
+- [x] Quick reload button to refresh character data when a game session saves.
+- [x] Read-only safeguard: file is opened in read-sharing mode (`FileShare.ReadWrite`), allowing the app to inspect files even while Valheim is running.
 
 ### Phase 3: Single-Window Dashboard Views
-- [ ] **Overview / Hero Tab**:
+- [x] **Overview / Hero Tab**:
   - Viking portrait silhouette with customized hair/beard/skin color.
   - Character vitals (HP, Stamina, Eitr) with styled game-accurate status bars.
   - Active Guardian Power with icon and cooldown.
   - Active Food buffs showing remaining time and bar boosts.
   - Character metadata: Date created, days survived, total deaths, total play time, cheat status.
-- [ ] **Equipment & Inventory Tab**:
+- [x] **Equipment & Inventory Tab**:
   - **Paper-Doll Equipment View**: Dedicated slots for Helmet, Chest, Legs, Shoulder/Cape, Utility (Megingjord/Wishbone), and Quick Hotbar (Slots 1–8).
   - **Grid Inventory View**: 8x4 bag grid faithfully matching the in-game inventory layout.
   - Item slots displaying item icon, quality star rating (★1–4), stack count, and durability bar.
   - Hover tooltip with rich stats (damage types, armor, block power, crafter name, custom flags).
-- [ ] **Skills & Progression Tab**:
+- [x] **Skills & Progression Tab**:
   - List of all skills (Swords, Bows, Clubs, Polearms, Knives, Axes, Jump, Run, Sneak, Swim, Fishing, Woodcutting, Pickaxes, Blood Magic, Elemental Magic, Crossbows).
   - Skill level badge (1–100) and smooth progress bar showing percentage to next level.
   - Filter by Weapon skills vs Utility / Movement skills.
-- [ ] **In-Depth Statistics Explorer Tab**:
+- [x] **In-Depth Statistics Explorer Tab**:
   - Difficulty tier selector (view stats recorded under Default/Normal, Casual, Hard, etc.).
   - Categorized breakdown:
     - *Combat & Kills*: Boss kills (solo & co-op), enemy kills by species, hits dealt/taken.
@@ -139,26 +139,27 @@ Valheim character saves are binary files located at:
     - *Exploration & Travel*: Distance walked, run, sailed, flown; time in/out of base; biomes explored.
     - *Building & Crafting*: Total pieces placed, pieces removed, max building height, items crafted/upgraded.
     - *Harvesting & Agriculture*: Crops harvested, berries, mushrooms, bees, trees chopped by tier, ore mined.
-- [ ] **Achievements & Compendium Tab**:
+- [x] **Achievements & Compendium Tab**:
   - Complete achievement list with completion status and progress bars (e.g. *The Lumberjack* 280/500 trees, *The Beekeeper* 500 bees, etc.).
   - Fish Compendium: visual checklist of all 12+ fish species caught and largest sizes.
   - Lore & Runestones: reader for all discovered text entries.
   - Discovered trophies and crafting stations list.
-- [ ] **Worlds & Map History Tab**:
+- [x] **Worlds & Map History Tab**:
   - Table of visited worlds, time spent in each world.
   - Known world keys (boss defeated flags: `defeated_eikthyr`, `defeated_gdking`, etc.).
   - Coordinates for last logout, bed spawn, and grave/death points.
 
 ### Phase 4: Search & Ergonomics
-- [ ] Global search bar (hotkey `Ctrl+F`): instantly highlights or filters inventory items, stats, achievements, and lore.
+- [x] Global search bar: instantly highlights or filters inventory items, skills, stats, achievements, and lore.
 - [ ] Copy character ID / seed to clipboard.
 - [ ] Export character summary to JSON or Markdown for sharing.
 
 ### Phase 5: Build & Packaging Pipeline
-- [ ] Single executable compilation for Windows (`.exe`) with embedded resources and icons.
+- [x] Single executable compilation for Windows (`.exe`) with embedded resources and icons.
 - [ ] Single executable compilation for Linux (ELF binary) with embedded resources.
 - [ ] Stripped binary optimization (trimming unused symbols, compression).
 - [ ] CI/CD GitHub Actions workflow for automated cross-platform builds.
+
 
 ---
 
