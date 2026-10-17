@@ -1,0 +1,2 @@
+C:\Users\drewf\vscode\ValheimCharacterApp\bin\Release\net9.0\win-x64\publish\ValheimCharacterApp.pdb
+C:\Users\drewf\vscode\ValheimCharacterApp\bin\Release\net9.0\win-x64\publish\ValheimCharacterApp.exe
