@@ -113,6 +113,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _selectedAchievementFilter = "All";
 
+    [ObservableProperty]
+    private bool _showHiddenAchievements;
+
     public ObservableCollection<AchievementItem> FilteredAchievements { get; } = new();
 
     [ObservableProperty]
@@ -182,7 +185,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public List<string> AchievementFilters { get; } = new()
     {
-        "All", "In Progress", "Completed", "Bosses & Biomes", "Survival & Combat", "Building & Crafting", "Exploration & Travel", "Mortality"
+        "All", "In Progress", "Completed", "Hidden / Secret", "Bosses & Biomes", "Survival & Combat", "Building & Crafting", "Exploration & Travel", "Mortality", "Milestone"
     };
 
     public List<string> PinTypeFilters { get; } = new()
@@ -473,6 +476,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnAchievementSearchQueryChanged(string value) => FilterAchievements();
     partial void OnSelectedAchievementFilterChanged(string value) => FilterAchievements();
+    partial void OnShowHiddenAchievementsChanged(bool value) => FilterAchievements();
 
     partial void OnCompendiumSearchQueryChanged(string value) => FilterCompendium();
 
@@ -676,9 +680,20 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             achs = achs.Where(a => !a.IsCompleted);
         }
+        else if (SelectedAchievementFilter == "Hidden / Secret")
+        {
+            achs = achs.Where(a => a.IsHidden);
+        }
         else if (SelectedAchievementFilter != "All")
         {
             achs = achs.Where(a => a.Category.Equals(SelectedAchievementFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Hide secret/hidden achievements unless ticked to show (default: not to show),
+        // unless already completed (unlocked) or specifically filtering for Hidden / Secret
+        if (!ShowHiddenAchievements && SelectedAchievementFilter != "Hidden / Secret")
+        {
+            achs = achs.Where(a => !a.IsHidden || a.IsCompleted);
         }
 
         if (!string.IsNullOrEmpty(query))

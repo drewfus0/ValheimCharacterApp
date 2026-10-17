@@ -766,8 +766,17 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 5: ACHIEVEMENTS & COMPENDIUM -->
             <TabItem Header="🏆 Achievements &amp; Lore">
+                <TabItem.Styles>
+                    <Style Selector="Border.spoiler-target.blurred">
+                        <Setter Property="Effect">
+                            <BlurEffect Radius="7" />
+                        </Setter>
+                    </Style>
+                    <Style Selector="Border.achievement-card:pointerover Border.spoiler-target">
+                        <Setter Property="Effect" Value="{x:Null}" />
+                    </Style>
+                </TabItem.Styles>
                 <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
                     
                     <!-- LEFT COLUMN: Achievements with Part Breakdowns -->
@@ -782,19 +791,28 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- Filters & Search -->
-                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+                            <!-- Filters, Hidden Toggle & Search -->
+                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,12">
                                 <ComboBox Grid.Column="0"
                                           ItemsSource="{Binding AchievementFilters}"
                                           SelectedItem="{Binding SelectedAchievementFilter}"
-                                          Width="180"
+                                          Width="155"
                                           Background="#1E2532"
                                           BorderBrush="{StaticResource BorderMutedBrush}" />
 
-                                <TextBox Grid.Column="1"
+                                <CheckBox Grid.Column="1"
+                                          IsChecked="{Binding ShowHiddenAchievements}"
+                                          Content="Show Hidden / Secret"
+                                          FontSize="11"
+                                          Foreground="#CBD5E1"
+                                          Margin="10,0"
+                                          VerticalAlignment="Center"
+                                          ToolTip.Tip="Toggle displaying secret/hidden achievements" />
+
+                                <TextBox Grid.Column="2"
                                          Text="{Binding AchievementSearchQuery}"
                                          Watermark="🔍 Search achievements..."
-                                         Width="180"
+                                         Width="155"
                                          Background="#1A222F"
                                          BorderBrush="{StaticResource BorderMutedBrush}" />
                             </Grid>
@@ -803,70 +821,98 @@
                             <ListBox Grid.Row="2" ItemsSource="{Binding FilteredAchievements}" Background="Transparent">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:AchievementItem">
-                                        <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                        <Border Classes="achievement-card" Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
                                             <Grid RowDefinitions="Auto,Auto,Auto">
                                                 
-                                                <!-- Top Row: Icon, Title, Badge, Progress -->
-                                                <Grid Grid.Row="0" ColumnDefinitions="32,*,Auto">
-                                                    <TextBlock Grid.Column="0" Text="★" FontSize="18" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
+                                                <!-- Top Row: Icon, Title, Badge, Progress, Reveal Button -->
+                                                <Grid Grid.Row="0" ColumnDefinitions="28,*,Auto,Auto">
+                                                    <TextBlock Grid.Column="0" Text="{Binding CardIcon}" FontSize="16" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
 
-                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                                            <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                            <Border Background="#253245" CornerRadius="3" Padding="4,1">
-                                                                <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
-                                                            </Border>
-                                                            <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
-                                                                <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />
-                                                            </Border>
+                                                    <!-- Title & Badges & Description (Blurred if secret and unrevealed) -->
+                                                    <Border Grid.Column="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                                <Border Background="#253245" CornerRadius="3" Padding="4,1">
+                                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                                </Border>
+                                                                <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
+                                                                    <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />
+                                                                </Border>
+                                                                <Border Background="{Binding SecretBadgeBg}" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsHidden}">
+                                                                    <SelectableTextBlock Text="🔒 SECRET" FontSize="9" FontWeight="Bold" Foreground="{Binding SecretBadgeFg}" />
+                                                                </Border>
+                                                            </StackPanel>
+                                                            <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                                         </StackPanel>
-                                                        <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                                    </StackPanel>
+                                                    </Border>
 
-                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0" />
+
+                                                    <!-- Lock / Reveal Spoiler Button -->
+                                                    <Button Grid.Column="3"
+                                                            Command="{Binding ToggleRevealCommand}"
+                                                            IsVisible="{Binding IsHidden}"
+                                                            IsEnabled="{Binding !IsCompleted}"
+                                                            Background="{Binding RevealButtonBackground}"
+                                                            BorderBrush="#3B4961"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="6,3"
+                                                            VerticalAlignment="Center"
+                                                            ToolTip.Tip="Click to lock showing/hiding this spoiler">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                            <TextBlock Text="{Binding RevealButtonIcon}" FontSize="11" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding RevealButtonText}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding RevealButtonForeground}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
                                                 </Grid>
 
                                                 <!-- Middle: Progress Bar -->
-                                                <ProgressBar Grid.Row="1" Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
+                                                <Border Grid.Row="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                    <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
+                                                </Border>
 
-                                                <!-- Bottom: Structured Breakdown of Component Parts (Green for complete, Red for incomplete) -->
-                                                <StackPanel Grid.Row="2" Margin="0,4,0,0">
-                                                    <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding HasParts}">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <WrapPanel Orientation="Horizontal" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="m:AchievementPartItem">
-                                                                <Border Background="{Binding BadgeBackground}"
-                                                                        BorderBrush="{Binding BadgeBorderBrush}"
-                                                                        BorderThickness="1"
-                                                                        CornerRadius="4"
-                                                                        Padding="6,3"
-                                                                        Margin="0,0,6,6">
-                                                                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                                        <TextBlock Text="{Binding BadgeIcon}"
-                                                                                   FontSize="10"
-                                                                                   FontWeight="Bold"
-                                                                                   Foreground="{Binding BadgeForeground}"
-                                                                                   VerticalAlignment="Center" />
-                                                                        <SelectableTextBlock Text="{Binding DisplayText}"
-                                                                                             FontSize="10"
-                                                                                             FontWeight="SemiBold"
-                                                                                             Foreground="{Binding BadgeForeground}"
-                                                                                             VerticalAlignment="Center" />
-                                                                    </StackPanel>
-                                                                </Border>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
+                                                <!-- Bottom: Structured Breakdown of Component Parts -->
+                                                <Border Grid.Row="2" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                    <StackPanel Margin="0,4,0,0">
+                                                        <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding HasParts}">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel Orientation="Horizontal" />
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate x:DataType="m:AchievementPartItem">
+                                                                    <Border Background="{Binding BadgeBackground}"
+                                                                            BorderBrush="{Binding BadgeBorderBrush}"
+                                                                            BorderThickness="1"
+                                                                            CornerRadius="4"
+                                                                            Padding="6,3"
+                                                                            Margin="0,0,6,6">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                                            <TextBlock Text="{Binding BadgeIcon}"
+                                                                                       FontSize="10"
+                                                                                       FontWeight="Bold"
+                                                                                       Foreground="{Binding BadgeForeground}"
+                                                                                       VerticalAlignment="Center" />
+                                                                            <SelectableTextBlock Text="{Binding DisplayText}"
+                                                                                                 FontSize="10"
+                                                                                                 FontWeight="SemiBold"
+                                                                                                 Foreground="{Binding BadgeForeground}"
+                                                                                                 VerticalAlignment="Center" />
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
 
-                                                    <!-- Fallback Text Breakdown if no individual parts are defined -->
-                                                    <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">
-                                                        <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                                                    </Border>
-                                                </StackPanel>
+                                                        <!-- Fallback Text Breakdown if no individual parts are defined -->
+                                                        <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">
+                                                            <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Border>
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

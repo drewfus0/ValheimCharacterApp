@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ValheimCharacterApp.Models;
 
@@ -17,16 +19,39 @@ public sealed class AchievementPartItem
     public string BadgeForeground => IsComplete ? "#4ADE80" : "#F87171";
 }
 
-public sealed class AchievementItem
+public sealed partial class AchievementItem : ObservableObject
 {
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Category { get; set; } = "Milestone";
+    public bool IsHidden { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsBlurred))]
+    [NotifyPropertyChangedFor(nameof(CardIcon))]
+    [NotifyPropertyChangedFor(nameof(RevealButtonIcon))]
+    [NotifyPropertyChangedFor(nameof(RevealButtonText))]
+    [NotifyPropertyChangedFor(nameof(RevealButtonBackground))]
+    [NotifyPropertyChangedFor(nameof(RevealButtonForeground))]
+    private bool _isLockedRevealed;
+
+    [RelayCommand]
+    private void ToggleReveal()
+    {
+        IsLockedRevealed = !IsLockedRevealed;
+    }
 
     public float CurrentProgress { get; set; }
     public float TargetProgress { get; set; } = 1f;
     public bool IsCompleted => CurrentProgress >= TargetProgress;
+
+    public bool IsBlurred => IsHidden && !IsCompleted && !IsLockedRevealed;
+    public string CardIcon => (IsHidden && !IsCompleted && !IsLockedRevealed) ? "🔒" : "★";
+    public string RevealButtonIcon => IsLockedRevealed ? "🔓" : "👁";
+    public string RevealButtonText => IsLockedRevealed ? "Locked Revealed" : "Reveal";
+    public string RevealButtonBackground => IsLockedRevealed ? "#2B1D38" : "#192434";
+    public string RevealButtonForeground => IsLockedRevealed ? "#C084FC" : "#60A5FA";
 
     public List<string> CompletedParts { get; set; } = new();
     public List<string> RemainingParts { get; set; } = new();
@@ -49,4 +74,7 @@ public sealed class AchievementItem
     public string StatusBadge => IsCompleted ? "COMPLETED" : "IN PROGRESS";
     public string StatusBadgeBg => IsCompleted ? "#1E3A2F" : "#2E2616";
     public string StatusBadgeFg => IsCompleted ? "#34D399" : "#F59E0B";
+
+    public string SecretBadgeBg => "#381734";
+    public string SecretBadgeFg => "#F472B6";
 }
