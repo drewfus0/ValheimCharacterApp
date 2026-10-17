@@ -155,9 +155,15 @@ public sealed class ItemDatabase
         string clean = key.Trim().TrimStart('$').ToLowerInvariant();
         if (_localization.TryGetValue(clean, out var val) && !string.IsNullOrWhiteSpace(val))
         {
-            return val;
+            return StripMarkupTags(val);
         }
-        return string.IsNullOrEmpty(fallback) ? key : fallback;
+        return string.IsNullOrEmpty(fallback) ? StripMarkupTags(key) : StripMarkupTags(fallback);
+    }
+
+    private static string StripMarkupTags(string text)
+    {
+        if (string.IsNullOrEmpty(text) || !text.Contains('<')) return text;
+        return System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", string.Empty).Trim();
     }
 
     public ItemEntry GetItemByHash(int hash)

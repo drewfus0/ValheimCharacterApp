@@ -806,6 +806,7 @@ public static class FchParser
                     }
                     loc = FormatStatName(cleaned.Replace("$", ""));
                 }
+                loc = System.Text.RegularExpressions.Regex.Replace(loc, "<.*?>", string.Empty).Trim();
 
                 profile.Stats.Add(new StatItem
                 {
@@ -1079,7 +1080,9 @@ public static class FchParser
 
     private static string FormatStatName(string stat)
     {
-        return System.Text.RegularExpressions.Regex.Replace(stat, "(\\B[A-Z])", " $1");
+        if (string.IsNullOrEmpty(stat)) return string.Empty;
+        string cleaned = System.Text.RegularExpressions.Regex.Replace(stat, "<.*?>", string.Empty).Trim();
+        return System.Text.RegularExpressions.Regex.Replace(cleaned, "(\\B[A-Z])", " $1");
     }
 
     private static string FormatStatValue(string stat, float val)

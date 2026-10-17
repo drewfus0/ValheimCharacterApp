@@ -876,51 +876,83 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:AchievementItem">
                                         <Border Classes="achievement-card" Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
-                                            <Grid RowDefinitions="Auto,Auto,Auto">
+                                            <Grid ColumnDefinitions="Auto,*">
                                                 
-                                                <!-- Top Row: Icon, Title, Badge, Progress, Reveal Button -->
-                                                <Grid Grid.Row="0" ColumnDefinitions="28,*,Auto,Auto">
-                                                    <TextBlock Grid.Column="0" Text="{Binding CardIcon}" FontSize="16" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
+                                                <!-- Left: Official In-Game Achievement Icon with spoiler-blur and fallback -->
+                                                <Border Grid.Column="0"
+                                                        Width="48" Height="48"
+                                                        CornerRadius="6"
+                                                        BorderThickness="1.5"
+                                                        BorderBrush="{Binding IconBorderBrush}"
+                                                        Background="#0D131C"
+                                                        Classes="spoiler-target"
+                                                        Classes.blurred="{Binding IsBlurred}"
+                                                        VerticalAlignment="Top"
+                                                        Margin="0,2,12,0"
+                                                        ClipToBounds="True">
+                                                    <Panel>
+                                                        <!-- Fallback Rune / Symbol if icon not loaded -->
+                                                        <TextBlock Text="{Binding CardIcon}"
+                                                                   FontSize="18"
+                                                                   Foreground="{StaticResource VikingGoldBrush}"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   IsVisible="{Binding !HasIcon}" />
 
-                                                    <!-- Title & Badges & Description (Blurred if secret and unrevealed) -->
-                                                    <Border Grid.Column="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
-                                                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                                <Border Background="#253245" CornerRadius="3" Padding="4,1">
-                                                                    <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
-                                                                </Border>
-                                                                <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
-                                                                    <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />
-                                                                </Border>
-                                                                <Border Background="{Binding SecretBadgeBg}" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsHidden}">
-                                                                    <SelectableTextBlock Text="🔒 SECRET" FontSize="9" FontWeight="Bold" Foreground="{Binding SecretBadgeFg}" />
-                                                                </Border>
+                                                        <!-- Official Game Achievement Icon -->
+                                                        <Image Source="{Binding IconBitmap}"
+                                                               Width="48" Height="48"
+                                                               Stretch="UniformToFill"
+                                                               Opacity="{Binding IconOpacity}"
+                                                               IsVisible="{Binding HasIcon}" />
+                                                    </Panel>
+                                                </Border>
+
+                                                <!-- Right: Header, Description, Progress, and Parts Breakdown -->
+                                                <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto">
+                                                    
+                                                    <!-- Top Row: Title, Badges, Progress, Reveal Button -->
+                                                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
+                                                        
+                                                        <!-- Title & Badges & Description (Blurred if secret and unrevealed) -->
+                                                        <Border Grid.Column="0" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                    <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
+                                                                    <Border Background="#253245" CornerRadius="3" Padding="4,1">
+                                                                        <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                                    </Border>
+                                                                    <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
+                                                                        <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />
+                                                                    </Border>
+                                                                    <Border Background="{Binding SecretBadgeBg}" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsHidden}">
+                                                                        <SelectableTextBlock Text="🔒 SECRET" FontSize="9" FontWeight="Bold" Foreground="{Binding SecretBadgeFg}" />
+                                                                    </Border>
+                                                                </StackPanel>
+                                                                <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
                                                             </StackPanel>
-                                                            <SelectableTextBlock Text="{Binding Description}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" />
-                                                        </StackPanel>
-                                                    </Border>
+                                                        </Border>
 
-                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0" />
+                                                        <SelectableTextBlock Grid.Column="1" Text="{Binding ProgressDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" Margin="8,0" />
 
-                                                    <!-- Lock / Reveal Spoiler Button -->
-                                                    <Button Grid.Column="3"
-                                                            Command="{Binding ToggleRevealCommand}"
-                                                            IsVisible="{Binding IsHidden}"
-                                                            IsEnabled="{Binding !IsCompleted}"
-                                                            Background="{Binding RevealButtonBackground}"
-                                                            BorderBrush="#3B4961"
-                                                            BorderThickness="1"
-                                                            CornerRadius="4"
-                                                            Padding="6,3"
-                                                            VerticalAlignment="Center"
-                                                            ToolTip.Tip="Click to lock showing/hiding this spoiler">
-                                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                                            <TextBlock Text="{Binding RevealButtonIcon}" FontSize="11" VerticalAlignment="Center" />
-                                                            <TextBlock Text="{Binding RevealButtonText}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding RevealButtonForeground}" VerticalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
-                                                </Grid>
+                                                        <!-- Lock / Reveal Spoiler Button -->
+                                                        <Button Grid.Column="2"
+                                                                Command="{Binding ToggleRevealCommand}"
+                                                                IsVisible="{Binding IsHidden}"
+                                                                IsEnabled="{Binding !IsCompleted}"
+                                                                Background="{Binding RevealButtonBackground}"
+                                                                BorderBrush="#3B4961"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                Padding="6,3"
+                                                                VerticalAlignment="Center"
+                                                                ToolTip.Tip="Click to lock showing/hiding this spoiler">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="{Binding RevealButtonIcon}" FontSize="11" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding RevealButtonText}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding RevealButtonForeground}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </Grid>
 
                                                 <!-- Middle: Progress Bar -->
                                                 <Border Grid.Row="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
@@ -968,8 +1000,9 @@
                                                     </StackPanel>
                                                 </Border>
                                             </Grid>
-                                        </Border>
-                                    </DataTemplate>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </Grid>

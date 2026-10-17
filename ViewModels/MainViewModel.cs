@@ -411,6 +411,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public void UpdateAllViews()
     {
         if (Profile == null) return;
+        _cachedAllDifficultyStats = null;
 
         // Active Foods
         ActiveFoods.Clear();
@@ -601,6 +602,77 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _ => idx
     };
 
+    private List<StatItem>? _cachedAllDifficultyStats;
+
+    private List<StatItem> BuildAllDifficultyStats(List<StatItem> rawStats)
+    {
+        return rawStats
+            .GroupBy(s => (s.Category, s.Name))
+            .Select(g =>
+            {
+                var sample = g.First();
+
+                // Build complete list of all 10 difficulty values
+                var allEntries = new List<DifficultyValueEntry>();
+                for (int d = 0; d < 10; d++)
+                {
+                    string dName = d < FchParser.DifficultyNames.Length ? FchParser.DifficultyNames[d] : $"Difficulty {d}";
+                    var found = g.FirstOrDefault(item => item.DifficultyIndex == d);
+                    float rVal = found?.RawValue ?? 0f;
+                    string fVal = found != null && !string.IsNullOrEmpty(found.FormattedValue) ? found.FormattedValue : "0";
+                    allEntries.Add(new DifficultyValueEntry
+                    {
+                        DifficultyIndex = d,
+                        DifficultyName = dName,
+                        RawValue = rVal,
+                        FormattedValue = fVal
+                    });
+                }
+
+                // Non-zero entries ordered by highest gameplay difficulty rank first
+                var nonZero = allEntries.Where(e => e.RawValue > 0)
+                    .OrderByDescending(e => GetDifficultyRank(e.DifficultyIndex))
+                    .ToList();
+
+                // Top 3 entries to show directly on the card
+                List<DifficultyValueEntry> displayEntries;
+                if (nonZero.Count == 0)
+                {
+                    var def = allEntries.FirstOrDefault(e => e.DifficultyIndex == 6) ?? allEntries[0];
+                    displayEntries = new List<DifficultyValueEntry> { def };
+                }
+                else
+                {
+                    displayEntries = nonZero.Take(3).ToList();
+                }
+
+                // Tooltip showing all 10 values
+                var sb = new System.Text.StringBuilder();
+                sb.AppendLine($"All 10 Difficulty Values for {sample.Name} ({sample.Category}):");
+                foreach (var entry in allEntries)
+                {
+                    sb.AppendLine($"• {entry.DifficultyName}: {entry.FormattedValue}");
+                }
+
+                var primary = nonZero.FirstOrDefault(e => e.DifficultyIndex != 0) ?? nonZero.FirstOrDefault() ?? allEntries[6];
+
+                return new StatItem
+                {
+                    DifficultyIndex = primary.DifficultyIndex,
+                    DifficultyName = primary.DifficultyName,
+                    DifficultySummary = primary.DifficultyName,
+                    Category = sample.Category,
+                    Name = sample.Name,
+                    RawValue = primary.RawValue,
+                    FormattedValue = primary.FormattedValue,
+                    DisplayValues = displayEntries,
+                    AllValues = allEntries,
+                    AllValuesTooltipText = sb.ToString().TrimEnd()
+                };
+            })
+            .ToList();
+    }
+
     private void FilterStats()
     {
         if (Profile == null) return;
@@ -611,106 +683,59 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         if (SelectedStatDifficulty == "All")
         {
-            // Group by stat Category and Name across all recorded difficulties
-            itemsToDisplay = Profile.Stats
-                .GroupBy(s => (s.Category, s.Name))
-                .Select(g =>
-                {
-                    var sample = g.First();
+            _cachedAllDifficultyStats ??= BuildAllDifficultyStats(Profile.Stats);
+            var items = _cachedAllDifficultyStats.AsEnumerable();
 
-                    // Build complete list of all 10 difficulty values (dups and all, even if 0)
-                    var allEntries = new List<DifficultyValueEntry>();
-                    for (int d = 0; d < 10; d++)
-                    {
-                        string dName = d < FchParser.DifficultyNames.Length ? FchParser.DifficultyNames[d] : $"Difficulty {d}";
-                        var found = g.FirstOrDefault(item => item.DifficultyIndex == d);
-                        float rVal = found?.RawValue ?? 0f;
-                        string fVal = found != null && !string.IsNullOrEmpty(found.FormattedValue) ? found.FormattedValue : "0";
-                        allEntries.Add(new DifficultyValueEntry
-                        {
-                            DifficultyIndex = d,
-                            DifficultyName = dName,
-                            RawValue = rVal,
-                            FormattedValue = fVal
-                        });
-                    }
+            if (SelectedStatCategory != "All")
+            {
+                items = items.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
+            }
 
-                    // Non-zero entries ordered by highest gameplay difficulty rank first
-                    var nonZero = allEntries.Where(e => e.RawValue > 0)
-                        .OrderByDescending(e => GetDifficultyRank(e.DifficultyIndex))
-                        .ToList();
+            if (!string.IsNullOrEmpty(query))
+            {
+                items = items.Where(s =>
+                    s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    s.AllValuesTooltipText.Contains(query, StringComparison.OrdinalIgnoreCase));
+            }
 
-                    // Top 3 entries to show directly on the card
-                    List<DifficultyValueEntry> displayEntries;
-                    if (nonZero.Count == 0)
-                    {
-                        var def = allEntries.FirstOrDefault(e => e.DifficultyIndex == 6) ?? allEntries[0];
-                        displayEntries = new List<DifficultyValueEntry> { def };
-                    }
-                    else
-                    {
-                        displayEntries = nonZero.Take(3).ToList();
-                    }
-
-                    // Tooltip showing all 10 values
-                    var sb = new System.Text.StringBuilder();
-                    sb.AppendLine($"All 10 Difficulty Values for {sample.Name} ({sample.Category}):");
-                    foreach (var entry in allEntries)
-                    {
-                        sb.AppendLine($"• {entry.DifficultyName}: {entry.FormattedValue}");
-                    }
-
-                    var primary = nonZero.FirstOrDefault(e => e.DifficultyIndex != 0) ?? nonZero.FirstOrDefault() ?? allEntries[6];
-
-                    return new StatItem
-                    {
-                        DifficultyIndex = primary.DifficultyIndex,
-                        DifficultyName = primary.DifficultyName,
-                        DifficultySummary = primary.DifficultyName,
-                        Category = sample.Category,
-                        Name = sample.Name,
-                        RawValue = primary.RawValue,
-                        FormattedValue = primary.FormattedValue,
-                        DisplayValues = displayEntries,
-                        AllValues = allEntries,
-                        AllValuesTooltipText = sb.ToString().TrimEnd()
-                    };
-                });
+            itemsToDisplay = items;
         }
         else
         {
-            itemsToDisplay = Profile.Stats
-                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase))
-                .Select(s =>
+            var items = Profile.Stats
+                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase));
+
+            if (SelectedStatCategory != "All")
+            {
+                items = items.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrEmpty(query))
+            {
+                items = items.Where(s =>
+                    s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                    s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase));
+            }
+
+            itemsToDisplay = items.Select(s =>
+            {
+                s.DisplayValues = new List<DifficultyValueEntry>
                 {
-                    s.DisplayValues = new List<DifficultyValueEntry>
+                    new DifficultyValueEntry
                     {
-                        new DifficultyValueEntry
-                        {
-                            DifficultyIndex = s.DifficultyIndex,
-                            DifficultyName = s.DifficultyName,
-                            RawValue = s.RawValue,
-                            FormattedValue = s.FormattedValue
-                        }
-                    };
-                    s.AllValues = s.DisplayValues;
-                    s.AllValuesTooltipText = $"{s.Name} ({s.Category})\n{s.DifficultyName}: {s.FormattedValue}";
-                    return s;
-                });
-        }
-
-        if (SelectedStatCategory != "All")
-        {
-            itemsToDisplay = itemsToDisplay.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (!string.IsNullOrEmpty(query))
-        {
-            itemsToDisplay = itemsToDisplay.Where(s =>
-                s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                s.DifficultyDisplay.Contains(query, StringComparison.OrdinalIgnoreCase));
+                        DifficultyIndex = s.DifficultyIndex,
+                        DifficultyName = s.DifficultyName,
+                        RawValue = s.RawValue,
+                        FormattedValue = s.FormattedValue
+                    }
+                };
+                s.AllValues = s.DisplayValues;
+                s.AllValuesTooltipText = $"{s.Name} ({s.Category})\n{s.DifficultyName}: {s.FormattedValue}";
+                return s;
+            });
         }
 
         // Group by category sort order, then by name
@@ -719,6 +744,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             FilteredStats.Add(st);
         }
     }
+
 
     private void FilterAchievements()
     {

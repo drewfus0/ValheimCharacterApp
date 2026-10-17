@@ -342,3 +342,21 @@ To satisfy the strict constraints:
      - *Checked Status*
      - *Creator (My Pins First)*
 
+7. **Official In-Game Achievement Icons**:
+   - [x] Extracted and bundled official high-resolution (256×256) Valheim game achievement artwork for all 55 achievements into `Assets/Achievements/`.
+   - [x] Zero-dependency embedded assets: automatically included into standalone executable via `<AvaloniaResource Include="Assets\**" />`.
+   - [x] Memory-efficient caching via `AchievementIconService` with instant resource stream decoding and disk fallback.
+   - [x] Visual badge styling: 48×48 rounded game icon with gold border and 100% opacity for completed achievements; dimmed 72% opacity and muted border for in-progress achievements.
+   - [x] Seamless spoiler protection: secret achievements blur the icon with Gaussian `BlurEffect Radius="7"` until revealed or hovered, with fallback rune/symbol support.
+
+8. **Stats Name Markup Cleanup & Performance Optimization**:
+   - [x] Stripped raw Unity rich text formatting tags (such as `<color=orange>...</color>`) from localized enemy names and item statistics across `ItemDatabase`, `FchParser`, and `AchievementEvaluator`.
+   - [x] Performance optimization: cached 10-difficulty aggregated statistics (`_cachedAllDifficultyStats`), eliminating redundant LINQ groupings across 3,600+ stats during searching and filtering for snappy zero-lag search.
+
+9. **Odin is Pleased (Miniboss Achievement) Accurate Evaluation**:
+   - [x] Mapped all 3 Hildir minibosses (Brenna, Geirrhafa, Zil & Thungr) with multi-source fallback checking across:
+     - Direct kill counters: `$enemy_skeletonfire` (Brenna), `$enemy_fenringcultist_hildir` (Geirrhafa), `$enemy_goblinbrute_hildircombined` / `$enemy_goblin_hildir` (Zil & Thungr).
+     - Known world keys: `bosshildir1`, `bosshildir2`, `bosshildir3`.
+     - Compendium trophies: `TrophySkeletonHildir`, `TrophyCultist_Hildir`, `TrophyGoblinBruteBrosBrute`.
+   - [x] Correctly evaluates Brenna, Geirrhafa, and Zil & Thungr as slain and unlocks `Odin is Pleased` (3/3).
+

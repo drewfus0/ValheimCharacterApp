@@ -34,6 +34,7 @@ public sealed partial class AchievementItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(RevealButtonText))]
     [NotifyPropertyChangedFor(nameof(RevealButtonBackground))]
     [NotifyPropertyChangedFor(nameof(RevealButtonForeground))]
+    [NotifyPropertyChangedFor(nameof(IconOpacity))]
     private bool _isLockedRevealed;
 
     [RelayCommand]
@@ -45,6 +46,11 @@ public sealed partial class AchievementItem : ObservableObject
     public float CurrentProgress { get; set; }
     public float TargetProgress { get; set; } = 1f;
     public bool IsCompleted => CurrentProgress >= TargetProgress;
+
+    public Avalonia.Media.Imaging.Bitmap? IconBitmap => Services.AchievementIconService.GetIcon(Id);
+    public bool HasIcon => IconBitmap != null;
+    public double IconOpacity => IsCompleted ? 1.0 : (IsLockedRevealed ? 0.9 : 0.72);
+    public string IconBorderBrush => IsCompleted ? "#E5A93C" : (HasParts && ProgressPercent > 0 ? "#0284C7" : "#2E3848");
 
     public bool IsBlurred => IsHidden && !IsCompleted && !IsLockedRevealed;
     public string CardIcon => (IsHidden && !IsCompleted && !IsLockedRevealed) ? "🔒" : "★";

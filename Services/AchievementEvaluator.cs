@@ -17,6 +17,97 @@ public static class AchievementEvaluator
         Func<CharacterProfile, (float Progress, List<AchievementPartItem> Parts)> Evaluate
     );
 
+    private record MiniBossCheck(
+        string Id,
+        string DisplayName,
+        string[] EnemyKeys,
+        string[] Trophies,
+        string[] WorldKeys,
+        string[] StatNames
+    );
+
+    private static readonly MiniBossCheck[] MiniBosses = new MiniBossCheck[]
+    {
+        new(
+            "Brenna",
+            "Brenna (Skeleton)",
+            new[] { "skeletonfire", "$enemy_skeletonfire", "Skeleton_Hildir", "skeleton_hildir" },
+            new[] { "TrophySkeletonHildir", "$item_trophy_skeleton_hildir", "item_trophy_skeleton_hildir" },
+            new[] { "bosshildir1", "hildir1", "BossHildir1", "defeated_brenna" },
+            new[] { "Brenna", "skeletonfire" }
+        ),
+        new(
+            "Geirrhafa",
+            "Geirrhafa (Fenring Cultist)",
+            new[] { "fenringcultist_hildir", "$enemy_fenringcultist_hildir", "cultist_hildir", "$enemy_cultist_hildir", "Fenring_Cultist_Hildir", "fenring_cultist_hildir" },
+            new[] { "TrophyCultist_Hildir", "$item_trophy_cultist_hildir", "item_trophy_cultist_hildir" },
+            new[] { "bosshildir2", "hildir2", "BossHildir2", "defeated_geirrhafa" },
+            new[] { "Geirrhafa", "fenringcultist_hildir" }
+        ),
+        new(
+            "Zil",
+            "Zil & Thungr (Fuling duo)",
+            new[] { "goblinbrute_hildircombined", "$enemy_goblinbrute_hildircombined", "goblin_hildir", "$enemy_goblin_hildir", "GoblinBrute_HildirCombined" },
+            new[] { "TrophyGoblinBruteBrosBrute", "TrophyGoblinBruteBrosShaman", "TrophyGoblinBrute_Hildir", "$item_trophy_goblinbrute_hildir" },
+            new[] { "bosshildir3", "hildir3", "BossHildir3", "defeated_zil" },
+            new[] { "Zil", "Thungr", "goblinbrute_hildircombined" }
+        )
+    };
+
+    private static bool CheckMiniBoss(CharacterProfile profile, MiniBossCheck mini)
+    {
+        // 1. Direct EnemyKillsByType check
+        foreach (var k in mini.EnemyKeys)
+        {
+            if (profile.EnemyKillsByType.TryGetValue(k, out float kills) && kills > 0) return true;
+        }
+        foreach (var kvp in profile.EnemyKillsByType)
+        {
+            if (kvp.Value > 0)
+            {
+                string clean = kvp.Key.Replace("$enemy_", "").Replace("$", "").ToLowerInvariant();
+                if (mini.EnemyKeys.Any(k => clean.Contains(k.Replace("$enemy_", "").Replace("$", "").ToLowerInvariant())))
+                {
+                    return true;
+                }
+            }
+        }
+
+        // 2. Trophies in compendium
+        foreach (var tr in mini.Trophies)
+        {
+            if (profile.Compendium.Trophies.Any(t => t.Equals(tr, StringComparison.OrdinalIgnoreCase) || t.Contains(tr, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        // 3. KnownWorldKeys
+        foreach (var wk in mini.WorldKeys)
+        {
+            if (profile.KnownWorldKeys.TryGetValue(wk, out float val) && val > 0) return true;
+            if (profile.KnownWorldKeys.Keys.Any(k => k.Equals(wk, StringComparison.OrdinalIgnoreCase) || k.Contains(wk, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+        }
+
+        // 4. Stats matching name or keywords (with markup tags stripped)
+        foreach (var s in profile.Stats)
+        {
+            if (s.RawValue > 0)
+            {
+                string cleanName = System.Text.RegularExpressions.Regex.Replace(s.Name, "<.*?>", string.Empty).Trim();
+                if (mini.StatNames.Any(sn => cleanName.Contains(sn, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     private static readonly List<AchRule> Rules = new()
     {
         // ==================== BOSSES & BIOMES ====================
@@ -151,22 +242,21 @@ public static class AchievementEvaluator
             return (0f, parts);
         }),
 
-        new("ach_allminibosses", "Odin is Pleased", "Defeat all minibosses.", "Bosses & Biomes", 5f, false, p =>
+        new("ach_allminibosses", "Odin is Pleased", "Defeat all minibosses.", "Bosses & Biomes", 3f, false, p =>
         {
-            var minis = new (string Key, string Name)[]
-            {
-                ("Brenna", "Brenna (Skeleton)"),
-                ("Geirrhafa", "Geirrhafa (Fenring Cultist)"),
-                ("Zil", "Zil & Thungr (Fuling duo)"),
-                ("LordReto", "Lord Reto (Charred)"),
-                ("CharredWarlock", "Morgen / Warlock")
-            };
             var parts = new List<AchievementPartItem>();
-            foreach (var (k, name) in minis)
+            foreach (var mini in MiniBosses)
             {
-                float kills = GetEnemyKills(p, k);
-                bool ok = kills > 0;
-                parts.Add(new() { Name = name, DisplayText = ok ? $"{name} Slain" : $"{name} Undefeated", Current = ok ? 1 : 0, Target = 1, IsComplete = ok });
+                if (mini == null) continue;
+                bool ok = CheckMiniBoss(p, mini);
+                parts.Add(new()
+                {
+                    Name = mini.DisplayName,
+                    DisplayText = ok ? $"{mini.DisplayName} Slain" : $"{mini.DisplayName} Undefeated",
+                    Current = ok ? 1 : 0,
+                    Target = 1,
+                    IsComplete = ok
+                });
             }
             return (parts.Count(pt => pt.IsComplete), parts);
         }),
@@ -932,12 +1022,28 @@ public static class AchievementEvaluator
 
         if (maxKills == 0f)
         {
-            float statKill = GetStat(profile, enemyKey);
-            if (statKill > 0) maxKills = statKill;
+            foreach (var s in profile.Stats)
+            {
+                if (s.Category == "Enemy Kills" && s.RawValue > 0)
+                {
+                    string clean = System.Text.RegularExpressions.Regex.Replace(s.Name, "<.*?>", string.Empty).Trim();
+                    if (clean.Contains(enemyKey, StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (s.RawValue > maxKills) maxKills = s.RawValue;
+                    }
+                }
+            }
+
+            if (maxKills == 0f)
+            {
+                float statKill = GetStat(profile, enemyKey);
+                if (statKill > 0) maxKills = statKill;
+            }
         }
 
         return maxKills;
     }
+
 
     private static float GetFishPickup(CharacterProfile profile, int fishIndex, string fishName)
     {
