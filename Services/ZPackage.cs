@@ -104,6 +104,13 @@ public sealed class ZPackage : IDisposable
         return _reader.ReadBytes(length);
     }
 
+    public byte[] ReadBytes(int count)
+    {
+        if (count <= 0) return Array.Empty<byte>();
+        if (count > _stream.Length - _stream.Position) count = (int)(_stream.Length - _stream.Position);
+        return _reader.ReadBytes(count);
+    }
+
     public (float X, float Y, float Z) ReadVector3()
     {
         float x = ReadSingle();

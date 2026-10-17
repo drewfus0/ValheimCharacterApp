@@ -11,7 +11,7 @@ public static class FchParser
 {
     private static readonly string[] DifficultyNames =
     {
-        "Raw (All)", "Very Easy", "Easy", "Casual", "Normal", "Hard", "Hardcore", "Immersive", "Hammer", "Custom"
+        "Raw (All)", "Any", "Hammer", "Casual", "Very Easy", "Easy", "Default", "Hard", "Very Hard", "Hardcore"
     };
 
     private static readonly string[] StatNames =
@@ -121,7 +121,14 @@ public static class FchParser
                 diffKnownWorlds.Add(worldsDict);
 
                 // Known world keys
-                ReadFloatDict(pkg);
+                var worldKeys = ReadFloatDict(pkg);
+                foreach (var kvp in worldKeys)
+                {
+                    if (!profile.KnownWorldKeys.ContainsKey(kvp.Key) || kvp.Value > profile.KnownWorldKeys[kvp.Key])
+                    {
+                        profile.KnownWorldKeys[kvp.Key] = kvp.Value;
+                    }
+                }
 
                 // Known commands
                 ReadFloatDict(pkg);
@@ -175,7 +182,10 @@ public static class FchParser
             diffKnownWorlds.Add(new Dictionary<string, float>());
         }
 
-        profile.FirstSpawn = pkg.ReadBool();
+        if (profile.SaveVersion >= 40)
+        {
+            profile.FirstSpawn = pkg.ReadBool();
+        }
 
         // World Data
         int worldCount = pkg.ReadInt();
@@ -235,6 +245,46 @@ public static class FchParser
             long unixCreated = pkg.ReadLong();
             try { profile.DateCreated = DateTimeOffset.FromUnixTimeSeconds(unixCreated).LocalDateTime; }
             catch { profile.DateCreated = DateTime.MinValue; }
+
+            if (profile.SaveVersion < 46 && profile.SaveVersion != 44)
+            {
+                var worldsDict = ReadFloatDict(pkg);
+                diffKnownWorlds.Add(worldsDict);
+
+                var keysDict = ReadFloatDict(pkg);
+                foreach (var kvp in keysDict)
+                {
+                    if (!profile.KnownWorldKeys.ContainsKey(kvp.Key) || kvp.Value > profile.KnownWorldKeys[kvp.Key])
+                    {
+                        profile.KnownWorldKeys[kvp.Key] = kvp.Value;
+                    }
+                }
+
+                ReadFloatDict(pkg); // known commands
+
+                if (profile.SaveVersion >= 42) // CallToArms
+                {
+                    var ed = ReadFloatDict(pkg);
+                    foreach (var kvp in ed)
+                    {
+                        if (!profile.EnemyKillsByType.ContainsKey(kvp.Key) || kvp.Value > profile.EnemyKillsByType[kvp.Key])
+                        {
+                            profile.EnemyKillsByType[kvp.Key] = kvp.Value;
+                        }
+                    }
+
+                    var pickups = ReadFloatDict(pkg);
+                    foreach (var kvp in pickups)
+                    {
+                        if (!profile.ItemPickups.ContainsKey(kvp.Key) || kvp.Value > profile.ItemPickups[kvp.Key])
+                        {
+                            profile.ItemPickups[kvp.Key] = kvp.Value;
+                        }
+                    }
+
+                    ReadFloatDict(pkg); // itemCraftStats
+                }
+            }
         }
 
         bool hasPlayerData = pkg.ReadBool();
@@ -309,62 +359,120 @@ public static class FchParser
 
         // Inventory
         int invVer = pkg.ReadInt();
-        int itemCount = pkg.ReadUShort();
-
-        for (int i = 0; i < itemCount; i++)
+        if (invVer >= 108) // Version.Item.Smaller (Modern bitpacked format)
         {
-            float durability = pkg.ReadInt() * 0.01f;
-            int gx = pkg.ReadByte();
-            int gy = pkg.ReadByte();
-            byte worldLevel = pkg.ReadByte();
-            byte mask = pkg.ReadByte();
-
-            bool pickedUp = (mask & 1) != 0;
-            bool equipped = (mask & 2) != 0;
-            int quality = (mask & 4) != 0 ? pkg.ReadUShort() : 1;
-            int stack = (mask & 8) != 0 ? pkg.ReadUShort() : 1;
-            int variant = (mask & 16) != 0 ? pkg.ReadInt() : 0;
-            long crafterId = (mask & 32) != 0 ? pkg.ReadLong() : 0;
-            string crafterName = (mask & 32) != 0 ? pkg.ReadString() : string.Empty;
-            int prefabHash = (mask & 64) != 0 ? pkg.ReadInt() : 0;
-
-            var customData = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            int customCount = (mask & 128) != 0 ? pkg.ReadNumItems() : 0;
-            for (int c = 0; c < customCount; c++)
+            int itemCount = pkg.ReadUShort();
+            for (int i = 0; i < itemCount; i++)
             {
-                customData[pkg.ReadString()] = pkg.ReadString();
+                float durability = pkg.ReadInt() * 0.01f;
+                int gx = pkg.ReadByte();
+                int gy = pkg.ReadByte();
+                byte worldLevel = pkg.ReadByte();
+                byte mask = pkg.ReadByte();
+
+                bool pickedUp = (mask & 1) != 0;
+                bool equipped = (mask & 2) != 0;
+                int quality = (mask & 4) != 0 ? pkg.ReadUShort() : 1;
+                int stack = (mask & 8) != 0 ? pkg.ReadUShort() : 1;
+                int variant = (mask & 16) != 0 ? pkg.ReadInt() : 0;
+                long crafterId = (mask & 32) != 0 ? pkg.ReadLong() : 0;
+                string crafterName = (mask & 32) != 0 ? pkg.ReadString() : string.Empty;
+                int prefabHash = (mask & 64) != 0 ? pkg.ReadInt() : 0;
+
+                var customData = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                int customCount = (mask & 128) != 0 ? pkg.ReadNumItems() : 0;
+                for (int c = 0; c < customCount; c++)
+                {
+                    customData[pkg.ReadString()] = pkg.ReadString();
+                }
+
+                bool cheated = false;
+                if (invVer >= 109) // ChunksNCheats
+                {
+                    byte b2 = pkg.ReadByte();
+                    cheated = (b2 & 1) != 0;
+                }
+
+                var entry = ItemDatabase.Instance.GetItemByHash(prefabHash);
+
+                profile.Inventory.Add(new InventoryItem
+                {
+                    PrefabHash = prefabHash,
+                    PrefabName = entry.Prefab,
+                    DisplayName = entry.Name,
+                    Description = entry.Desc,
+                    Category = entry.Category,
+                    GridX = gx,
+                    GridY = gy,
+                    WorldLevel = worldLevel,
+                    IsPickedUp = pickedUp,
+                    IsEquipped = equipped,
+                    Quality = quality,
+                    Stack = stack,
+                    Variant = variant,
+                    CrafterId = crafterId,
+                    CrafterName = crafterName,
+                    Durability = durability,
+                    CustomData = customData,
+                    IsCheated = cheated
+                });
             }
-
-            bool cheated = false;
-            if (invVer >= 109) // ChunksNCheats
+        }
+        else // Legacy inventory format (pre-Ashlands)
+        {
+            int itemCount = pkg.ReadInt();
+            for (int i = 0; i < itemCount; i++)
             {
-                byte b2 = pkg.ReadByte();
-                cheated = (b2 & 1) != 0;
+                string prefabName = pkg.ReadString();
+                int stack = pkg.ReadInt();
+                float durability = pkg.ReadSingle();
+                var (gx, gy) = pkg.ReadVector2i();
+                bool equipped = pkg.ReadBool();
+                int quality = invVer >= 101 ? pkg.ReadInt() : 1;
+                int variant = invVer >= 102 ? pkg.ReadInt() : 0;
+                long crafterId = invVer >= 103 ? pkg.ReadLong() : 0;
+                string crafterName = invVer >= 103 ? pkg.ReadString() : string.Empty;
+
+                var customData = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (invVer >= 104)
+                {
+                    int customCount = pkg.ReadInt();
+                    for (int c = 0; c < customCount; c++)
+                    {
+                        customData[pkg.ReadString()] = pkg.ReadString();
+                    }
+                }
+
+                int worldLevel = invVer >= 105 ? pkg.ReadInt() : 0;
+                bool pickedUp = invVer >= 106 && pkg.ReadBool();
+                bool cheated = (invVer == 107 || invVer >= 109) && pkg.ReadBool();
+
+                if (!string.IsNullOrEmpty(prefabName))
+                {
+                    var entry = ItemDatabase.Instance.GetItemByPrefab(prefabName);
+                    profile.Inventory.Add(new InventoryItem
+                    {
+                        PrefabHash = ValheimHash.GetStableHashCode(prefabName),
+                        PrefabName = prefabName,
+                        DisplayName = entry.Name,
+                        Description = entry.Desc,
+                        Category = entry.Category,
+                        GridX = gx,
+                        GridY = gy,
+                        WorldLevel = (byte)worldLevel,
+                        IsPickedUp = pickedUp,
+                        IsEquipped = equipped,
+                        Quality = quality,
+                        Stack = stack,
+                        Variant = variant,
+                        CrafterId = crafterId,
+                        CrafterName = crafterName,
+                        Durability = durability,
+                        CustomData = customData,
+                        IsCheated = cheated
+                    });
+                }
             }
-
-            var entry = ItemDatabase.Instance.GetItemByHash(prefabHash);
-
-            profile.Inventory.Add(new InventoryItem
-            {
-                PrefabHash = prefabHash,
-                PrefabName = entry.Prefab,
-                DisplayName = entry.Name,
-                Description = entry.Desc,
-                Category = entry.Category,
-                GridX = gx,
-                GridY = gy,
-                WorldLevel = worldLevel,
-                IsPickedUp = pickedUp,
-                IsEquipped = equipped,
-                Quality = quality,
-                Stack = stack,
-                Variant = variant,
-                CrafterId = crafterId,
-                CrafterName = crafterName,
-                Durability = durability,
-                CustomData = customData,
-                IsCheated = cheated
-            });
         }
 
         // Known recipes
@@ -372,12 +480,20 @@ public static class FchParser
         for (int r = 0; r < numRecipes; r++) profile.Compendium.KnownRecipes.Add(pkg.ReadString());
 
         // Known stations
-        int numStations = pkg.ReadInt();
-        for (int s = 0; s < numStations; s++)
+        if (pVer < 15) // Stations
         {
-            string key = pkg.ReadString();
-            int val = pkg.ReadInt();
-            profile.Compendium.KnownStations[key] = val;
+            int numStations = pkg.ReadInt();
+            for (int s = 0; s < numStations; s++) pkg.ReadString();
+        }
+        else
+        {
+            int numStations = pkg.ReadInt();
+            for (int s = 0; s < numStations; s++)
+            {
+                string key = pkg.ReadString();
+                int val = pkg.ReadInt();
+                profile.Compendium.KnownStations[key] = val;
+            }
         }
 
         // Known materials
@@ -515,7 +631,7 @@ public static class FchParser
             for (int s = 0; s < stats.Length; s++)
             {
                 float val = stats[s];
-                if (val == 0f && d != 0 && d != 4) continue; // Only show non-zero for non-default diffs to avoid noise
+                if (val == 0f && d != 0 && d != 6) continue; // Only show non-zero for non-default diffs to avoid noise
 
                 string statName = s < StatNames.Length ? StatNames[s] : $"Stat_{s}";
                 string category = CategorizeStat(statName);
@@ -531,8 +647,8 @@ public static class FchParser
                     FormattedValue = formatted
                 });
 
-                // Update summary counters strictly from Raw (d == 0) or Normal (d == 4), avoiding zero overwriting
-                if (d == 0 || (d == 4 && profile.TotalKills == 0))
+                // Update summary counters strictly from Raw (d == 0) or Default (d == 6), avoiding zero overwriting
+                if (d == 0 || (d == 6 && profile.TotalKills == 0))
                 {
                     if (statName == "EnemyKills") profile.TotalKills = Math.Max(profile.TotalKills, (int)val);
                     else if (statName == "Deaths") profile.TotalDeaths = Math.Max(profile.TotalDeaths, (int)val);
@@ -726,8 +842,7 @@ public static class FchParser
                 int compLen = mp.ReadInt();
                 if (compLen <= 0 || compLen > mp.Length - mp.Position) return list;
 
-                byte[] compData = new byte[compLen];
-                for (int b = 0; b < compLen; b++) compData[b] = mp.ReadByte();
+                byte[] compData = mp.ReadBytes(compLen);
 
                 using var msIn = new MemoryStream(compData);
                 using var gz = new GZipStream(msIn, CompressionMode.Decompress);
@@ -737,8 +852,7 @@ public static class FchParser
             }
             else
             {
-                decompressed = new byte[mp.Length - mp.Position];
-                for (int b = 0; b < decompressed.Length; b++) decompressed[b] = mp.ReadByte();
+                decompressed = mp.ReadBytes((int)(mp.Length - mp.Position));
             }
 
             using var zp = new ZPackage(decompressed);

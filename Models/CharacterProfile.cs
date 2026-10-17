@@ -53,6 +53,7 @@ public sealed class CharacterProfile
     public Dictionary<string, string> CustomPlayerData { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> EnemyKillsByType { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> ItemPickups { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> KnownWorldKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     // Summary Helpers
     public int TotalKills { get; set; }

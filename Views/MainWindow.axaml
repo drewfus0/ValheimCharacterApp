@@ -711,7 +711,7 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="m:StatItem">
-                                    <Border Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14,10" Width="280" Margin="0,0,10,10">
+                                    <Border Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14,10" Width="295" Margin="0,0,10,10">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <TextBlock Grid.Column="0" Text="{Binding CategoryRune}" FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0" />
                                             
@@ -720,7 +720,7 @@
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <SelectableTextBlock Text="{Binding Category}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
                                                     <TextBlock Text="•" FontSize="10" Foreground="#64748B" />
-                                                    <SelectableTextBlock Text="{Binding DifficultyName}" FontSize="10" Foreground="#94A3B8" />
+                                                    <SelectableTextBlock Text="{Binding DifficultyDisplay}" FontSize="10" Foreground="#94A3B8" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DifficultyDisplay}" />
                                                 </StackPanel>
                                             </StackPanel>
 

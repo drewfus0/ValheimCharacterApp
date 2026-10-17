@@ -498,13 +498,158 @@ public static class AchievementEvaluator
         return anyStat?.RawValue ?? 0f;
     }
 
+    private record BossDefinition(
+        string[] Trophies,
+        string[] EnemyKeys,
+        string[] WorldKeys,
+        string[] GuardianPowers,
+        string[] Stats
+    );
+
+    private static readonly Dictionary<string, BossDefinition> BossDefinitions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["eikthyr"] = new(
+            Trophies: new[] { "TrophyEikthyr" },
+            EnemyKeys: new[] { "$enemy_eikthyr", "eikthyr" },
+            WorldKeys: new[] { "defeated_eikthyr" },
+            GuardianPowers: new[] { "GP_Eikthyr", "eikthyr" },
+            Stats: new[] { "SetPowerEikthyr", "UsePowerEikthyr" }
+        ),
+        ["elder"] = new(
+            Trophies: new[] { "TrophyTheElder" },
+            EnemyKeys: new[] { "$enemy_gdking", "gd_king", "gdking", "theelder" },
+            WorldKeys: new[] { "defeated_gdking", "defeated_elder", "defeated_theelder" },
+            GuardianPowers: new[] { "GP_TheElder", "GP_Elder", "elder" },
+            Stats: new[] { "SetPowerElder", "UsePowerElder" }
+        ),
+        ["theelder"] = new(
+            Trophies: new[] { "TrophyTheElder" },
+            EnemyKeys: new[] { "$enemy_gdking", "gd_king", "gdking", "theelder" },
+            WorldKeys: new[] { "defeated_gdking", "defeated_elder", "defeated_theelder" },
+            GuardianPowers: new[] { "GP_TheElder", "GP_Elder", "elder" },
+            Stats: new[] { "SetPowerElder", "UsePowerElder" }
+        ),
+        ["bonemass"] = new(
+            Trophies: new[] { "TrophyBonemass" },
+            EnemyKeys: new[] { "$enemy_bonemass", "bonemass" },
+            WorldKeys: new[] { "defeated_bonemass" },
+            GuardianPowers: new[] { "GP_Bonemass", "bonemass" },
+            Stats: new[] { "SetPowerBonemass", "UsePowerBonemass" }
+        ),
+        ["moder"] = new(
+            Trophies: new[] { "TrophyDragonQueen" },
+            EnemyKeys: new[] { "$enemy_dragon", "dragon", "moder" },
+            WorldKeys: new[] { "defeated_dragon", "defeated_moder" },
+            GuardianPowers: new[] { "GP_Moder", "moder" },
+            Stats: new[] { "SetPowerModer", "UsePowerModer" }
+        ),
+        ["yagluth"] = new(
+            Trophies: new[] { "TrophyGoblinKing", "TrophyYagluth" },
+            EnemyKeys: new[] { "$enemy_goblinking", "goblinking", "$enemy_yagluth", "yagluth" },
+            WorldKeys: new[] { "defeated_goblinking", "defeated_yagluth" },
+            GuardianPowers: new[] { "GP_Yagluth", "yagluth" },
+            Stats: new[] { "SetPowerYagluth", "UsePowerYagluth" }
+        ),
+        ["queen"] = new(
+            Trophies: new[] { "TrophySeekerQueen" },
+            EnemyKeys: new[] { "$enemy_seekerqueen", "seekerqueen" },
+            WorldKeys: new[] { "defeated_queen", "defeated_seekerqueen" },
+            GuardianPowers: new[] { "GP_Queen", "seekerqueen" },
+            Stats: new[] { "SetPowerQueen", "UsePowerQueen" }
+        ),
+        ["seekerqueen"] = new(
+            Trophies: new[] { "TrophySeekerQueen" },
+            EnemyKeys: new[] { "$enemy_seekerqueen", "seekerqueen" },
+            WorldKeys: new[] { "defeated_queen", "defeated_seekerqueen" },
+            GuardianPowers: new[] { "GP_Queen", "seekerqueen" },
+            Stats: new[] { "SetPowerQueen", "UsePowerQueen" }
+        ),
+        ["fader"] = new(
+            Trophies: new[] { "TrophyFader" },
+            EnemyKeys: new[] { "$enemy_fader", "fader" },
+            WorldKeys: new[] { "defeated_fader", "defeated_ashlands" },
+            GuardianPowers: new[] { "GP_Fader", "fader", "GP_Ashlands", "ashlands" },
+            Stats: new[] { "SetPowerFader", "UsePowerFader", "SetPowerAshlands", "UsePowerAshlands" }
+        ),
+        ["ashlands"] = new(
+            Trophies: new[] { "TrophyFader" },
+            EnemyKeys: new[] { "$enemy_fader", "fader" },
+            WorldKeys: new[] { "defeated_fader", "defeated_ashlands" },
+            GuardianPowers: new[] { "GP_Fader", "fader", "GP_Ashlands", "ashlands" },
+            Stats: new[] { "SetPowerFader", "UsePowerFader", "SetPowerAshlands", "UsePowerAshlands" }
+        )
+    };
+
     private static float CheckBoss(CharacterProfile profile, string bossKey)
     {
-        if (profile.Compendium.Trophies.Any(t => t.Contains(bossKey, StringComparison.OrdinalIgnoreCase))) return 1f;
-        if (profile.GuardianPower.Contains(bossKey, StringComparison.OrdinalIgnoreCase)) return 1f;
+        if (BossDefinitions.TryGetValue(bossKey, out var def))
+        {
+            // 1. Enemy kills by type
+            foreach (var e in def.EnemyKeys)
+            {
+                if (profile.EnemyKillsByType.TryGetValue(e, out float kills) && kills > 0)
+                {
+                    return kills;
+                }
+            }
+            foreach (var kvp in profile.EnemyKillsByType)
+            {
+                if (kvp.Value > 0 && def.EnemyKeys.Any(e => kvp.Key.Equals(e, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return kvp.Value;
+                }
+            }
 
-        float kills = GetStat(profile, $"SetPower{bossKey}") + GetStat(profile, $"UsePower{bossKey}");
-        return kills > 0 ? 1f : 0f;
+            // 2. Trophies in compendium
+            foreach (var t in def.Trophies)
+            {
+                if (profile.Compendium.Trophies.Any(ct => ct.Equals(t, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return 1f;
+                }
+            }
+
+            // 3. Trophies in inventory
+            if (profile.Inventory.Any(i => def.Trophies.Any(t => i.PrefabName.Equals(t, StringComparison.OrdinalIgnoreCase))))
+            {
+                return 1f;
+            }
+
+            // 4. Known world keys
+            foreach (var wk in def.WorldKeys)
+            {
+                if (profile.KnownWorldKeys.TryGetValue(wk, out float val) && val > 0)
+                {
+                    return 1f;
+                }
+                if (profile.KnownWorldKeys.Keys.Any(k => k.Equals(wk, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return 1f;
+                }
+            }
+
+            // 5. Guardian power
+            if (def.GuardianPowers.Any(p => profile.GuardianPower.Contains(p, StringComparison.OrdinalIgnoreCase)))
+            {
+                return 1f;
+            }
+
+            // 6. Stats
+            foreach (var s in def.Stats)
+            {
+                float statVal = GetStat(profile, s);
+                if (statVal > 0) return statVal;
+            }
+
+            return 0f;
+        }
+
+        // Generic fallback
+        if (profile.Compendium.Trophies.Any(t => t.Equals(bossKey, StringComparison.OrdinalIgnoreCase))) return 1f;
+        if (profile.GuardianPower.Equals(bossKey, StringComparison.OrdinalIgnoreCase)) return 1f;
+
+        float genericKills = GetStat(profile, $"SetPower{bossKey}") + GetStat(profile, $"UsePower{bossKey}");
+        return genericKills > 0 ? genericKills : 0f;
     }
 
     private static float GetEnemyKills(CharacterProfile profile, string enemyKey)

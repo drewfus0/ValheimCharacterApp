@@ -3,7 +3,9 @@ namespace ValheimCharacterApp.Models;
 public sealed class StatItem
 {
     public int DifficultyIndex { get; set; }
-    public string DifficultyName { get; set; } = "Normal";
+    public string DifficultyName { get; set; } = "Default";
+    public string DifficultySummary { get; set; } = string.Empty;
+    public string DifficultyDisplay => !string.IsNullOrEmpty(DifficultySummary) ? DifficultySummary : DifficultyName;
     public string Category { get; set; } = "General";
     public string Name { get; set; } = string.Empty;
     public float RawValue { get; set; }

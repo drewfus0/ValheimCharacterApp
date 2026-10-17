@@ -172,7 +172,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public List<string> StatDifficulties { get; } = new()
     {
-        "All", "Normal", "Casual", "Hard", "Hardcore", "Immersive", "Very Easy", "Easy", "Hammer", "Custom", "Raw (All)"
+        "All", "Default", "Raw (All)", "Any", "Casual", "Easy", "Very Easy", "Hard", "Very Hard", "Hardcore", "Hammer"
     };
 
     public List<string> StatCategories { get; } = new()
@@ -561,34 +561,100 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private static int GetDifficultyRank(int idx) => idx switch
+    {
+        9 => 90, // Hardcore
+        8 => 80, // Very Hard
+        7 => 70, // Hard
+        6 => 60, // Default
+        5 => 50, // Easy
+        4 => 40, // Very Easy
+        3 => 30, // Casual
+        2 => 20, // Hammer
+        1 => 10, // Any
+        0 => 0,  // Raw (All)
+        _ => idx
+    };
+
     private void FilterStats()
     {
         if (Profile == null) return;
         FilteredStats.Clear();
 
         string query = StatSearchQuery.Trim();
-        var stats = Profile.Stats.AsEnumerable();
+        IEnumerable<StatItem> itemsToDisplay;
 
-        if (SelectedStatDifficulty != "All")
+        if (SelectedStatDifficulty == "All")
         {
-            stats = stats.Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase));
+            // Group by stat Name across all recorded difficulties
+            itemsToDisplay = Profile.Stats
+                .GroupBy(s => s.Name)
+                .Select(g =>
+                {
+                    var nonZero = g.Where(s => s.RawValue > 0).ToList();
+                    var sample = g.First();
+                    if (nonZero.Count == 0)
+                    {
+                        return new StatItem
+                        {
+                            DifficultyIndex = sample.DifficultyIndex,
+                            DifficultyName = sample.DifficultyName,
+                            DifficultySummary = "Default",
+                            Category = sample.Category,
+                            Name = sample.Name,
+                            RawValue = 0,
+                            FormattedValue = "0"
+                        };
+                    }
+
+                    // If different difficulties value for a stat match, only show the highest difficulty
+                    var deduped = nonZero
+                        .GroupBy(s => s.RawValue)
+                        .Select(vg => vg.OrderByDescending(s => GetDifficultyRank(s.DifficultyIndex)).First())
+                        .OrderByDescending(s => GetDifficultyRank(s.DifficultyIndex))
+                        .ToList();
+
+                    // Primary displayed value is from the highest difficulty (excluding Raw if gameplay difficulty exists)
+                    var primary = deduped.FirstOrDefault(d => d.DifficultyIndex != 0) ?? deduped.First();
+
+                    string summary = deduped.Count == 1
+                        ? primary.DifficultyName
+                        : string.Join(" • ", deduped.Select(d => $"{d.DifficultyName}: {d.FormattedValue}"));
+
+                    return new StatItem
+                    {
+                        DifficultyIndex = primary.DifficultyIndex,
+                        DifficultyName = primary.DifficultyName,
+                        DifficultySummary = summary,
+                        Category = primary.Category,
+                        Name = primary.Name,
+                        RawValue = primary.RawValue,
+                        FormattedValue = primary.FormattedValue
+                    };
+                });
+        }
+        else
+        {
+            itemsToDisplay = Profile.Stats
+                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase));
         }
 
         if (SelectedStatCategory != "All")
         {
-            stats = stats.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
+            itemsToDisplay = itemsToDisplay.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
         }
 
         if (!string.IsNullOrEmpty(query))
         {
-            stats = stats.Where(s =>
+            itemsToDisplay = itemsToDisplay.Where(s =>
                 s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase));
+                s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                s.DifficultyDisplay.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
         // Group by category sort order, then by name
-        foreach (var st in stats.OrderBy(s => GetStatCategorySortOrder(s.Category)).ThenBy(s => s.Name))
+        foreach (var st in itemsToDisplay.OrderBy(s => GetStatCategorySortOrder(s.Category)).ThenBy(s => s.Name))
         {
             FilteredStats.Add(st);
         }

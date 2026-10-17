@@ -30,7 +30,7 @@ Valheim character saves are binary files located at:
 2. **ZPackage Header & Global Metadata**:
    - `int32`: Save format version (current: `47+`).
    - `int32`: Number of stat types (e.g. `205`).
-   - `int32`: Number of difficulty slots (e.g. `10` slots: Raw, Very Easy, Easy, Casual, Normal/Default, Hard, Hardcore, Immersive, Hammer, Custom).
+   - `int32`: Number of difficulty slots (`10` slots: RawStats, Any, Hammer, Casual, VeryEasy, Easy, Default, Hard, VeryHard, Hardcore).
    - `bool`: `firstSpawn` flag.
    - `int32`: World data count.
      - For each world: `int64` World ID, `bool` custom spawn, `Vector3` spawn, `bool` custom logout, `Vector3` logout, `bool` death point, `Vector3` death point, `Vector3` home point, `bool` has map data, `byte[]` map exploration bytes.
@@ -132,7 +132,8 @@ Valheim character saves are binary files located at:
   - Skill level badge (1–100) and smooth progress bar showing percentage to next level.
   - Filter by Weapon skills vs Utility / Movement skills.
 - [x] **In-Depth Statistics Explorer Tab**:
-  - Difficulty tier selector (view stats recorded under Default/Normal, Casual, Hard, etc.).
+  - Grouped player stats explorer with difficulty deduplication (matching values deduplicated to highest difficulty; non-zero values preserved; all zeros displayed).
+  - Difficulty tier selector (view stats recorded under Default, Raw (All), Any, Casual, Easy, Very Easy, Hard, Very Hard, Hardcore, Hammer).
   - Categorized breakdown:
     - *Combat & Kills*: Boss kills (solo & co-op), enemy kills by species, hits dealt/taken.
     - *Survival & Mortality*: Total deaths categorized by cause (tree, fall, drown, smoke, fire, edge of world, bosses).
