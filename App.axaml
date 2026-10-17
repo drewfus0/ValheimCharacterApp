@@ -10,6 +10,9 @@
 
     <Application.Styles>
         <FluentTheme />
+        <Style Selector="ProgressBar">
+            <Setter Property="MinWidth" Value="0" />
+        </Style>
     </Application.Styles>
 
 
