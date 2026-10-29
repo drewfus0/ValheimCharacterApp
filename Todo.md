@@ -11,6 +11,7 @@ A standalone, zero-dependency, cross-platform (Windows & Linux) single-window de
 - **Packaging Constraint**: **Single standalone executable file** with **zero external runtime dependencies** (no installer, no separate runtime downloads, no shared library requirements on standard Windows or Linux desktops).
 - **Target OS**: **Windows (x64)** and **Linux (x64)**.
 - **Visuals**: Rich gaming aesthetic (Viking / Norse dark theme, clear typography, item icons, skill emblems, achievement badges, and status bars).
+- **Agent Workflow**: Always create a focused git commit upon completing a task for the code/doc changes relating to that task (see `AGENTS.md`). Clear completed items from `Notes.md` and record milestones here.
 
 ---
 
