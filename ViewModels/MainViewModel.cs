@@ -89,13 +89,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _skillSearchQuery = string.Empty;
 
-    [ObservableProperty]
-    private string _selectedSkillCategory = "All";
+    public IReadOnlyList<CategoryFilterChip> SkillCategoryChips { get; }
 
     public ObservableCollection<SkillItem> FilteredSkills { get; } = new();
 
     public string SkillsSummary => Profile?.Skills.Count > 0
-        ? $"{FilteredSkills.Count} skills shown • Scale: 0–100"
+        ? $"{FilteredSkills.Count} of {Profile.Skills.Count} skills shown • Scale: 0–100"
         : "0 skills trained";
 
     // Statistics State
@@ -110,8 +109,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _selectedStatDifficulty = "All";
 
-    [ObservableProperty]
-    private string _selectedStatCategory = "All";
+    public IReadOnlyList<CategoryFilterChip> StatCategoryChips { get; }
 
     [ObservableProperty]
     private List<StatItem> _filteredStats = EmptyStatList;
@@ -121,13 +119,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private string _achievementSearchQuery = string.Empty;
 
     [ObservableProperty]
-    private string _selectedAchievementFilter = "All";
-
-    [ObservableProperty]
     private string _selectedAchievementStatus = "All";
 
     [ObservableProperty]
     private bool _showHiddenAchievements;
+
+    public IReadOnlyList<CategoryFilterChip> AchievementCategoryChips { get; }
 
     public ObservableCollection<AchievementItem> FilteredAchievements { get; } = new();
 
@@ -181,19 +178,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "All", "Weapon", "Armor", "Tool", "Consumable", "Utility", "Material", "Trophy", "Misc"
     };
 
-    public List<string> SkillCategories { get; } = new()
-    {
-        "All", "Weapons & Combat", "Magic", "Defense & Tactics", "Tools & Gathering", "Movement & Survival", "Crafting & Homestead"
-    };
-
     public List<string> StatDifficulties { get; } = new()
     {
         "All", "Default", "Raw (All)", "Any", "Casual", "Easy", "Very Easy", "Hard", "Very Hard", "Hardcore", "Hammer"
-    };
-
-    public List<string> StatCategories { get; } = new()
-    {
-        "All", "Items Crafted", "Harvested & Foraged", "Building Pieces", "Food Consumed", "Enemy Kills", "Items Picked Up", "Combat", "Mortality", "Exploration & Travel", "Crafting & Building", "Gathering & Agriculture", "General"
     };
 
     public List<string> AchievementStatusFilters { get; } = new()
@@ -201,18 +188,61 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "All", "In Progress", "Completed"
     };
 
-    public List<string> AchievementFilters { get; } = new()
-    {
-        "All", "Bosses & Biomes", "Survival & Combat", "Building & Crafting", "Exploration & Travel", "Mortality", "Milestone", "Hidden / Secret", "Meadows", "Black Forest", "Swamp", "Mountains", "Plains", "Mistlands", "Ashlands", "Ocean & World"
-    };
-
     public List<string> PinTypeFilters { get; } = new()
     {
         "All", "Portal", "Base / House", "Death / Tombstone", "Boss Altar", "Point of Interest", "Campfire", "Rune Marker"
     };
 
+    private static readonly string[] SkillCategoryNames =
+    {
+        "Weapons & Combat",
+        "Magic",
+        "Defense & Tactics",
+        "Tools & Gathering",
+        "Movement & Survival",
+        "Crafting & Homestead"
+    };
+
+    private static readonly string[] StatCategoryNames =
+    {
+        "Combat",
+        "Enemy Kills",
+        "Mortality",
+        "Crafting & Building",
+        "Items Crafted",
+        "Building Pieces",
+        "Gathering & Agriculture",
+        "Harvested & Foraged",
+        "Food Consumed",
+        "Exploration & Travel",
+        "Items Picked Up",
+        "General"
+    };
+
+    private static readonly string[] AchievementCategoryNames =
+    {
+        "Bosses & Biomes",
+        "Survival & Combat",
+        "Building & Crafting",
+        "Exploration & Travel",
+        "Mortality",
+        "Milestone"
+    };
+
     public MainViewModel()
     {
+        SkillCategoryChips = SkillCategoryNames
+            .Select(cat => new CategoryFilterChip(cat, SkillItem.GetCategoryPalette(cat), FilterSkills))
+            .ToArray();
+
+        StatCategoryChips = StatCategoryNames
+            .Select(cat => new CategoryFilterChip(cat, StatItem.GetCategoryPalette(cat), FilterStats))
+            .ToArray();
+
+        AchievementCategoryChips = AchievementCategoryNames
+            .Select(cat => new CategoryFilterChip(cat, AchievementItem.GetCategoryPalette(cat), FilterAchievements))
+            .ToArray();
+
         // Pre-populate 40 grid slots (8 columns x 5 rows)
         for (int i = 0; i < 40; i++)
         {
@@ -486,7 +516,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     partial void OnSelectedItemCategoryChanged(string value) => FilterInventory();
 
     partial void OnSkillSearchQueryChanged(string value) => FilterSkills();
-    partial void OnSelectedSkillCategoryChanged(string value) => FilterSkills();
 
     partial void OnStatSearchQueryChanged(string value)
     {
@@ -515,12 +544,74 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     partial void OnSelectedStatDifficultyChanged(string value) => FilterStats();
-    partial void OnSelectedStatCategoryChanged(string value) => FilterStats();
 
     partial void OnAchievementSearchQueryChanged(string value) => FilterAchievements();
-    partial void OnSelectedAchievementFilterChanged(string value) => FilterAchievements();
     partial void OnSelectedAchievementStatusChanged(string value) => FilterAchievements();
     partial void OnShowHiddenAchievementsChanged(bool value) => FilterAchievements();
+
+    [RelayCommand]
+    private void SelectAllSkillCategories() => SetAllChips(SkillCategoryChips, true, FilterSkills);
+
+    [RelayCommand]
+    private void ClearAllSkillCategories() => SetAllChips(SkillCategoryChips, false, FilterSkills);
+
+    [RelayCommand]
+    private void SelectAllStatCategories() => SetAllChips(StatCategoryChips, true, FilterStats);
+
+    [RelayCommand]
+    private void ClearAllStatCategories() => SetAllChips(StatCategoryChips, false, FilterStats);
+
+    [RelayCommand]
+    private void SelectAllAchievementCategories() => SetAllChips(AchievementCategoryChips, true, FilterAchievements);
+
+    [RelayCommand]
+    private void ClearAllAchievementCategories() => SetAllChips(AchievementCategoryChips, false, FilterAchievements);
+
+    private static void SetAllChips(IReadOnlyList<CategoryFilterChip> chips, bool selected, Action refreshAction)
+    {
+        bool anyChanged = false;
+        for (int i = 0; i < chips.Count; i++)
+        {
+            if (chips[i].IsSelected != selected)
+            {
+                chips[i].SetSelectedSilent(selected);
+                anyChanged = true;
+            }
+        }
+
+        if (anyChanged)
+        {
+            refreshAction();
+        }
+    }
+
+    private static HashSet<string>? BuildActiveCategorySet(IReadOnlyList<CategoryFilterChip> chips, out int activeCount)
+    {
+        activeCount = 0;
+        for (int i = 0; i < chips.Count; i++)
+        {
+            if (chips[i].IsSelected)
+            {
+                activeCount++;
+            }
+        }
+
+        if (activeCount == 0 || activeCount == chips.Count)
+        {
+            return null;
+        }
+
+        var set = new HashSet<string>(activeCount, StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < chips.Count; i++)
+        {
+            if (chips[i].IsSelected)
+            {
+                set.Add(chips[i].Category);
+            }
+        }
+
+        return set;
+    }
 
     partial void OnCompendiumSearchQueryChanged(string value) => FilterCompendium();
 
@@ -579,12 +670,19 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (Profile == null) return;
         FilteredSkills.Clear();
 
+        var activeCategories = BuildActiveCategorySet(SkillCategoryChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            OnPropertyChanged(nameof(SkillsSummary));
+            return;
+        }
+
         string query = SkillSearchQuery.Trim();
         var skills = Profile.Skills.AsEnumerable();
 
-        if (SelectedSkillCategory != "All")
+        if (activeCategories != null)
         {
-            skills = skills.Where(s => s.Category.Equals(SelectedSkillCategory, StringComparison.OrdinalIgnoreCase));
+            skills = skills.Where(s => activeCategories.Contains(s.Category));
         }
 
         if (!string.IsNullOrEmpty(query))
@@ -611,6 +709,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             return;
         }
 
+        var activeCategories = BuildActiveCategorySet(StatCategoryChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            FilteredStats = EmptyStatList;
+            StatsFilterResetRequested?.Invoke();
+            return;
+        }
+
         List<StatItem> source;
         if (SelectedStatDifficulty == "All")
         {
@@ -625,7 +731,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             source = diffList;
         }
 
-        bool filterCategory = SelectedStatCategory != "All";
+        bool filterCategory = activeCategories != null;
         string query = StatSearchQuery.Trim();
         bool filterQuery = query.Length > 0;
 
@@ -644,13 +750,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             tokens = null;
         }
 
-        string selectedCat = SelectedStatCategory;
         var results = new List<StatItem>(Math.Min(source.Count, 256));
 
         for (int i = 0; i < source.Count; i++)
         {
             var item = source[i];
-            if (filterCategory && !item.Category.Equals(selectedCat, StringComparison.OrdinalIgnoreCase))
+            if (filterCategory && !activeCategories!.Contains(item.Category))
             {
                 continue;
             }
@@ -673,6 +778,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (Profile == null) return;
         FilteredAchievements.Clear();
 
+        int completed = Profile.Achievements.Count(a => a.IsCompleted);
+        int total = Profile.Achievements.Count;
+        AchievementSummary = $"{completed} of {total} Completed ({(total > 0 ? completed * 100 / total : 0)}%)";
+
+        var activeCategories = BuildActiveCategorySet(AchievementCategoryChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            return;
+        }
+
         string query = AchievementSearchQuery.Trim();
         var achs = Profile.Achievements.AsEnumerable();
 
@@ -685,18 +800,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             achs = achs.Where(a => !a.IsCompleted);
         }
 
-        if (SelectedAchievementFilter == "Hidden / Secret")
+        if (activeCategories != null)
         {
-            achs = achs.Where(a => a.IsHidden);
-        }
-        else if (SelectedAchievementFilter != "All")
-        {
-            achs = achs.Where(a => a.Category.Equals(SelectedAchievementFilter, StringComparison.OrdinalIgnoreCase));
+            achs = achs.Where(a => activeCategories.Contains(a.Category));
         }
 
         // Hide secret/hidden achievements unless ticked to show (default: not to show),
-        // unless already completed (unlocked) or specifically filtering for Hidden / Secret
-        if (!ShowHiddenAchievements && SelectedAchievementFilter != "Hidden / Secret")
+        // unless already completed (unlocked)
+        if (!ShowHiddenAchievements)
         {
             achs = achs.Where(a => !a.IsHidden || a.IsCompleted);
         }
@@ -708,10 +819,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 a.Description.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 a.Category.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
-
-        int completed = Profile.Achievements.Count(a => a.IsCompleted);
-        int total = Profile.Achievements.Count;
-        AchievementSummary = $"{completed} of {total} Completed ({(total > 0 ? completed * 100 / total : 0)}%)";
 
         foreach (var a in achs.OrderByDescending(a => a.IsCompleted).ThenByDescending(a => a.ProgressPercent))
         {

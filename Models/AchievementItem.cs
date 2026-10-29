@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -83,4 +85,76 @@ public sealed partial class AchievementItem : ObservableObject
 
     public string SecretBadgeBg => "#381734";
     public string SecretBadgeFg => "#F472B6";
+
+    // Cached immutable brushes per category to match toggleable category filter chips
+    private static readonly IBrush BgBosses = new ImmutableSolidColorBrush(Color.Parse("#221A0F"));
+    private static readonly IBrush BgCombat = new ImmutableSolidColorBrush(Color.Parse("#201215"));
+    private static readonly IBrush BgCrafting = new ImmutableSolidColorBrush(Color.Parse("#24160F"));
+    private static readonly IBrush BgExplore = new ImmutableSolidColorBrush(Color.Parse("#0F1A26"));
+    private static readonly IBrush BgMortality = new ImmutableSolidColorBrush(Color.Parse("#1E1224"));
+    private static readonly IBrush BgMilestone = new ImmutableSolidColorBrush(Color.Parse("#10221A"));
+
+    private static readonly IBrush BorderBosses = new ImmutableSolidColorBrush(Color.Parse("#B45309"));
+    private static readonly IBrush BorderCombat = new ImmutableSolidColorBrush(Color.Parse("#8B2222"));
+    private static readonly IBrush BorderCrafting = new ImmutableSolidColorBrush(Color.Parse("#C2410C"));
+    private static readonly IBrush BorderExplore = new ImmutableSolidColorBrush(Color.Parse("#0369A1"));
+    private static readonly IBrush BorderMortality = new ImmutableSolidColorBrush(Color.Parse("#6B21A8"));
+    private static readonly IBrush BorderMilestone = new ImmutableSolidColorBrush(Color.Parse("#047857"));
+
+    private static readonly IBrush AccentBosses = new ImmutableSolidColorBrush(Color.Parse("#FBBF24"));
+    private static readonly IBrush AccentCombat = new ImmutableSolidColorBrush(Color.Parse("#F87171"));
+    private static readonly IBrush AccentCrafting = new ImmutableSolidColorBrush(Color.Parse("#FB923C"));
+    private static readonly IBrush AccentExplore = new ImmutableSolidColorBrush(Color.Parse("#38BDF8"));
+    private static readonly IBrush AccentMortality = new ImmutableSolidColorBrush(Color.Parse("#E879F9"));
+    private static readonly IBrush AccentMilestone = new ImmutableSolidColorBrush(Color.Parse("#34D399"));
+
+    public static (string Rune, IBrush Background, IBrush Border, IBrush Accent) GetCategoryPalette(string category) => category switch
+    {
+        "Bosses & Biomes" => ("👑", BgBosses, BorderBosses, AccentBosses),
+        "Survival & Combat" => ("⚔️", BgCombat, BorderCombat, AccentCombat),
+        "Building & Crafting" => ("🔨", BgCrafting, BorderCrafting, AccentCrafting),
+        "Exploration & Travel" => ("🧭", BgExplore, BorderExplore, AccentExplore),
+        "Mortality" => ("⚰️", BgMortality, BorderMortality, AccentMortality),
+        _ => ("🏆", BgMilestone, BorderMilestone, AccentMilestone)
+    };
+
+    public string CategoryRune => Category switch
+    {
+        "Bosses & Biomes" => "👑",
+        "Survival & Combat" => "⚔️",
+        "Building & Crafting" => "🔨",
+        "Exploration & Travel" => "🧭",
+        "Mortality" => "⚰️",
+        _ => "🏆"
+    };
+
+    public IBrush TileBackground => Category switch
+    {
+        "Bosses & Biomes" => BgBosses,
+        "Survival & Combat" => BgCombat,
+        "Building & Crafting" => BgCrafting,
+        "Exploration & Travel" => BgExplore,
+        "Mortality" => BgMortality,
+        _ => BgMilestone
+    };
+
+    public IBrush TileBorderBrush => Category switch
+    {
+        "Bosses & Biomes" => BorderBosses,
+        "Survival & Combat" => BorderCombat,
+        "Building & Crafting" => BorderCrafting,
+        "Exploration & Travel" => BorderExplore,
+        "Mortality" => BorderMortality,
+        _ => BorderMilestone
+    };
+
+    public IBrush CategoryAccentColor => Category switch
+    {
+        "Bosses & Biomes" => AccentBosses,
+        "Survival & Combat" => AccentCombat,
+        "Building & Crafting" => AccentCrafting,
+        "Exploration & Travel" => AccentExplore,
+        "Mortality" => AccentMortality,
+        _ => AccentMilestone
+    };
 }

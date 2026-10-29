@@ -1,9 +1,43 @@
 using System;
+using Avalonia.Media;
+using Avalonia.Media.Immutable;
 
 namespace ValheimCharacterApp.Models;
 
 public sealed class SkillItem
 {
+    private static readonly IBrush BgCombat = new ImmutableSolidColorBrush(Color.Parse("#201215"));
+    private static readonly IBrush BgMagic = new ImmutableSolidColorBrush(Color.Parse("#1B1226"));
+    private static readonly IBrush BgDefense = new ImmutableSolidColorBrush(Color.Parse("#0F1A26"));
+    private static readonly IBrush BgTools = new ImmutableSolidColorBrush(Color.Parse("#221A0F"));
+    private static readonly IBrush BgMovement = new ImmutableSolidColorBrush(Color.Parse("#10221A"));
+    private static readonly IBrush BgCrafting = new ImmutableSolidColorBrush(Color.Parse("#24160F"));
+    private static readonly IBrush BgDefault = new ImmutableSolidColorBrush(Color.Parse("#181D26"));
+
+    private static readonly IBrush BorderCombat = new ImmutableSolidColorBrush(Color.Parse("#8B2222"));
+    private static readonly IBrush BorderMagic = new ImmutableSolidColorBrush(Color.Parse("#7E22CE"));
+    private static readonly IBrush BorderDefense = new ImmutableSolidColorBrush(Color.Parse("#0369A1"));
+    private static readonly IBrush BorderTools = new ImmutableSolidColorBrush(Color.Parse("#B45309"));
+    private static readonly IBrush BorderMovement = new ImmutableSolidColorBrush(Color.Parse("#047857"));
+    private static readonly IBrush BorderCrafting = new ImmutableSolidColorBrush(Color.Parse("#C2410C"));
+    private static readonly IBrush BorderDefault = new ImmutableSolidColorBrush(Color.Parse("#334155"));
+
+    private static readonly IBrush AccentCombat = new ImmutableSolidColorBrush(Color.Parse("#F87171"));
+    private static readonly IBrush AccentMagic = new ImmutableSolidColorBrush(Color.Parse("#C084FC"));
+    private static readonly IBrush AccentDefense = new ImmutableSolidColorBrush(Color.Parse("#38BDF8"));
+    private static readonly IBrush AccentTools = new ImmutableSolidColorBrush(Color.Parse("#FBBF24"));
+    private static readonly IBrush AccentMovement = new ImmutableSolidColorBrush(Color.Parse("#34D399"));
+    private static readonly IBrush AccentCrafting = new ImmutableSolidColorBrush(Color.Parse("#FB923C"));
+    private static readonly IBrush AccentDefault = new ImmutableSolidColorBrush(Color.Parse("#4FB4B8"));
+
+    private static readonly IBrush BarCombat = new ImmutableSolidColorBrush(Color.Parse("#EF4444"));
+    private static readonly IBrush BarMagic = new ImmutableSolidColorBrush(Color.Parse("#A855F7"));
+    private static readonly IBrush BarDefense = new ImmutableSolidColorBrush(Color.Parse("#0EA5E9"));
+    private static readonly IBrush BarTools = new ImmutableSolidColorBrush(Color.Parse("#F59E0B"));
+    private static readonly IBrush BarMovement = new ImmutableSolidColorBrush(Color.Parse("#10B981"));
+    private static readonly IBrush BarCrafting = new ImmutableSolidColorBrush(Color.Parse("#F97316"));
+    private static readonly IBrush BarDefault = new ImmutableSolidColorBrush(Color.Parse("#E5A93C"));
+
     public int SkillId { get; set; }
     public string SkillName { get; set; } = string.Empty;
     public string Category { get; set; } = "Combat";
@@ -53,6 +87,17 @@ public sealed class SkillItem
         ? $"{SkillName} (Level {Level:0.0}) - Maximum mastery reached (100)!"
         : $"{SkillName}: Level {Level:0.0} / {MaxLevel:0} ({ProgressDisplay} mastery)\nXP towards Level {IntLevel + 1}: {NextLevelXpPercent}% ({Accumulator:0.#} / {NextLevelReq:0.#} XP)";
 
+    public static (string Rune, IBrush Background, IBrush Border, IBrush Accent) GetCategoryPalette(string category) => category switch
+    {
+        "Weapons & Combat" => ("⚔️", BgCombat, BorderCombat, AccentCombat),
+        "Magic" => ("🔮", BgMagic, BorderMagic, AccentMagic),
+        "Defense & Tactics" => ("🛡️", BgDefense, BorderDefense, AccentDefense),
+        "Tools & Gathering" => ("⛏️", BgTools, BorderTools, AccentTools),
+        "Movement & Survival" => ("🏃", BgMovement, BorderMovement, AccentMovement),
+        "Crafting & Homestead" => ("⚒️", BgCrafting, BorderCrafting, AccentCrafting),
+        _ => ("ᛟ", BgDefault, BorderDefault, AccentDefault)
+    };
+
     public string IconRune => Category switch
     {
         "Weapons & Combat" => "⚔️",
@@ -64,47 +109,47 @@ public sealed class SkillItem
         _ => "ᛟ"
     };
 
-    public string TileBackground => Category switch
+    public IBrush TileBackground => Category switch
     {
-        "Weapons & Combat" => "#201215",
-        "Magic" => "#1B1226",
-        "Defense & Tactics" => "#0F1A26",
-        "Tools & Gathering" => "#221A0F",
-        "Movement & Survival" => "#10221A",
-        "Crafting & Homestead" => "#24160F",
-        _ => "#181D26"
+        "Weapons & Combat" => BgCombat,
+        "Magic" => BgMagic,
+        "Defense & Tactics" => BgDefense,
+        "Tools & Gathering" => BgTools,
+        "Movement & Survival" => BgMovement,
+        "Crafting & Homestead" => BgCrafting,
+        _ => BgDefault
     };
 
-    public string TileBorderBrush => Category switch
+    public IBrush TileBorderBrush => Category switch
     {
-        "Weapons & Combat" => "#8B2222",
-        "Magic" => "#7E22CE",
-        "Defense & Tactics" => "#0369A1",
-        "Tools & Gathering" => "#B45309",
-        "Movement & Survival" => "#047857",
-        "Crafting & Homestead" => "#C2410C",
-        _ => "#334155"
+        "Weapons & Combat" => BorderCombat,
+        "Magic" => BorderMagic,
+        "Defense & Tactics" => BorderDefense,
+        "Tools & Gathering" => BorderTools,
+        "Movement & Survival" => BorderMovement,
+        "Crafting & Homestead" => BorderCrafting,
+        _ => BorderDefault
     };
 
-    public string CategoryAccentColor => Category switch
+    public IBrush CategoryAccentColor => Category switch
     {
-        "Weapons & Combat" => "#F87171",
-        "Magic" => "#C084FC",
-        "Defense & Tactics" => "#38BDF8",
-        "Tools & Gathering" => "#FBBF24",
-        "Movement & Survival" => "#34D399",
-        "Crafting & Homestead" => "#FB923C",
-        _ => "#4FB4B8"
+        "Weapons & Combat" => AccentCombat,
+        "Magic" => AccentMagic,
+        "Defense & Tactics" => AccentDefense,
+        "Tools & Gathering" => AccentTools,
+        "Movement & Survival" => AccentMovement,
+        "Crafting & Homestead" => AccentCrafting,
+        _ => AccentDefault
     };
 
-    public string ProgressBarBrush => Category switch
+    public IBrush ProgressBarBrush => Category switch
     {
-        "Weapons & Combat" => "#EF4444",
-        "Magic" => "#A855F7",
-        "Defense & Tactics" => "#0EA5E9",
-        "Tools & Gathering" => "#F59E0B",
-        "Movement & Survival" => "#10B981",
-        "Crafting & Homestead" => "#F97316",
-        _ => "#E5A93C"
+        "Weapons & Combat" => BarCombat,
+        "Magic" => BarMagic,
+        "Defense & Tactics" => BarDefense,
+        "Tools & Gathering" => BarTools,
+        "Movement & Survival" => BarMovement,
+        "Crafting & Homestead" => BarCrafting,
+        _ => BarDefault
     };
 }

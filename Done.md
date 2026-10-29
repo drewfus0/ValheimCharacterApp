@@ -367,3 +367,9 @@ To satisfy the strict constraints:
    - [x] Pre-computed and pre-sorted `AllDifficultyStats`, `StatsByDifficulty`, and composite `SearchText` indexes on the background thread in `FchParser`, with `[GeneratedRegex]` markup/word splitting.
    - [x] Replaced per-item `ObservableCollection` thrashing with single-notification list swaps, 55ms debounced multi-word search, a built-in search clear button, and automatic scroll-to-top on filter changes.
 
+11. **Color-Coded Toggleable Category Filter Chips (Stats, Skills & Achievements)**:
+   - [x] Replaced single-select category dropdowns across **Statistics Explorer** (12 categories), **Skills & Progression** (6 categories), and **Achievements & Lore** (6 categories) with multi-select toggleable `CategoryFilterChip` pills (`Models/CategoryFilterChip.cs`) plus quick `All` / `None` bulk actions.
+   - [x] Color-coded every category toggle chip (background, border, rune icon, and accent foreground) using shared cached `ImmutableSolidColorBrush` palettes matching the tile cards in each tab, and added matching category color-coding to `AchievementItem` cards and badges.
+   - [x] Removed unused biome entries (`Meadows`, `Black Forest`, `Swamp`, `Mountains`, `Plains`, `Mistlands`, `Ashlands`, `Ocean & World`) and redundant `Hidden / Secret` dropdown entry from the Achievement category filters.
+
+

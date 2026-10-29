@@ -15,6 +15,61 @@
         Background="{StaticResource BgDarkBrush}"
         Foreground="#E2E8F0">
 
+    <Window.Styles>
+        <Style Selector="Button.category-chip">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.category-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.category-chip:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.category-chip:pointerover Border.chip-pill">
+            <Setter Property="BorderBrush" Value="{StaticResource VikingGoldLightBrush}" />
+        </Style>
+        <Style Selector="Button.chip-action">
+            <Setter Property="Background" Value="#1A2230" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderMutedBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#CBD5E1" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Styles>
+
+    <Window.Resources>
+        <DataTemplate x:Key="CategoryChipTemplate" x:DataType="m:CategoryFilterChip">
+            <Button Classes="category-chip"
+                    Command="{Binding ToggleCommand}"
+                    ToolTip.Tip="{Binding ToolTipText}">
+                <Border Classes="chip-pill"
+                        Background="{Binding ChipBackground}"
+                        BorderBrush="{Binding ChipBorderBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="13"
+                        Padding="9,4"
+                        Opacity="{Binding ChipOpacity}">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding IconRune}" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Category}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding ChipForeground}" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding StateIndicator}" Width="11" TextAlignment="Center" FontSize="10" FontWeight="Bold" Foreground="{Binding StateIndicatorForeground}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+            </Button>
+        </DataTemplate>
+    </Window.Resources>
+
     <Grid RowDefinitions="Auto,Auto,*,Auto">
 
         <!-- ================= TOP APP BAR ================= -->
@@ -626,33 +681,43 @@
 
             <!-- TAB 3: SKILLS -->
             <TabItem Header="⚔ Skills &amp; Progression">
-                <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
                     
-                    <!-- Skill Filters & Search -->
-                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="Skill Category:" Foreground="#94A3B8" VerticalAlignment="Center" />
-                            <ComboBox ItemsSource="{Binding SkillCategories}"
-                                      SelectedItem="{Binding SelectedSkillCategory}"
-                                      Width="210"
-                                      Background="#1E2532"
-                                      BorderBrush="{StaticResource BorderMutedBrush}" />
-                        </StackPanel>
-
-                        <TextBox Grid.Column="1"
+                    <!-- Skill Search & Summary -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
+                        <TextBox Grid.Column="0"
+                                 Classes="clearButton"
                                  Text="{Binding SkillSearchQuery}"
                                  Watermark="🔍 Search skills (e.g. Swords, Magic, Run)..."
-                                 Width="260"
+                                 Width="300"
                                  HorizontalAlignment="Left"
-                                 Margin="16,0,0,0"
                                  Background="#1A222F"
                                  BorderBrush="{StaticResource BorderMutedBrush}" />
 
                         <SelectableTextBlock Grid.Column="2" Text="{Binding SkillsSummary}" Foreground="#64748B" VerticalAlignment="Center" />
                     </Grid>
 
+                    <!-- Toggleable Color-Coded Skill Category Filters -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,4,0">
+                            <TextBlock Text="Categories:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <Button Classes="chip-action" Content="All" Command="{Binding SelectAllSkillCategoriesCommand}" ToolTip.Tip="Show all skill categories" />
+                            <Button Classes="chip-action" Content="None" Command="{Binding ClearAllSkillCategoriesCommand}" ToolTip.Tip="Hide all skill categories" />
+                        </StackPanel>
+
+                        <ItemsControl Grid.Column="1"
+                                      ItemsSource="{Binding SkillCategoryChips}"
+                                      ItemTemplate="{StaticResource CategoryChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </Grid>
+
                     <!-- Skills Card Grid -->
-                    <ScrollViewer Grid.Row="1">
+                    <ScrollViewer Grid.Row="2">
                         <ItemsControl ItemsSource="{Binding FilteredSkills}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -714,10 +779,10 @@
 
             <!-- TAB 4: STATISTICS EXPLORER -->
             <TabItem Header="📊 Statistics Explorer">
-                <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+                <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
                     
-                    <!-- Stat Filter Controls with Search Input at the Top -->
-                    <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,14">
+                    <!-- Stat Difficulty & Search Controls -->
+                    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,10">
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
                             <TextBlock Text="Difficulty:" Foreground="#94A3B8" VerticalAlignment="Center" />
                             <ComboBox ItemsSource="{Binding StatDifficulties}"
@@ -727,31 +792,41 @@
                                       BorderBrush="{StaticResource BorderMutedBrush}" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="14,0,0,0">
-                            <TextBlock Text="Category:" Foreground="#94A3B8" VerticalAlignment="Center" />
-                            <ComboBox ItemsSource="{Binding StatCategories}"
-                                      SelectedItem="{Binding SelectedStatCategory}"
-                                      Width="205"
-                                      Background="#1E2532"
-                                      BorderBrush="{StaticResource BorderMutedBrush}" />
-                        </StackPanel>
-
                         <!-- Search Input to filter stats -->
-                        <TextBox Grid.Column="2"
+                        <TextBox Grid.Column="1"
                                  Classes="clearButton"
                                  Text="{Binding StatSearchQuery}"
                                  Watermark="🔍 Filter stats (e.g. Boss, Arrow, Tree, Mine, Distance)..."
-                                 Width="320"
+                                 Width="340"
                                  HorizontalAlignment="Left"
                                  Margin="14,0,0,0"
                                  Background="#1A222F"
                                  BorderBrush="{StaticResource BorderMutedBrush}" />
 
-                        <SelectableTextBlock Grid.Column="3" Text="{Binding FilteredStats.Count, StringFormat='{}{0} stats match'}" Foreground="#64748B" VerticalAlignment="Center" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding FilteredStats.Count, StringFormat='{}{0} stats match'}" Foreground="#64748B" VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Toggleable Color-Coded Stat Category Filters -->
+                    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,4,0">
+                            <TextBlock Text="Categories:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <Button Classes="chip-action" Content="All" Command="{Binding SelectAllStatCategoriesCommand}" ToolTip.Tip="Show all stat categories" />
+                            <Button Classes="chip-action" Content="None" Command="{Binding ClearAllStatCategoriesCommand}" ToolTip.Tip="Hide all stat categories" />
+                        </StackPanel>
+
+                        <ItemsControl Grid.Column="1"
+                                      ItemsSource="{Binding StatCategoryChips}"
+                                      ItemTemplate="{StaticResource CategoryChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
                     </Grid>
 
                     <!-- Statistics Cards Grid (Virtualized Wrap Grid) -->
-                    <ScrollViewer Grid.Row="1"
+                    <ScrollViewer Grid.Row="2"
                                   x:Name="StatsScrollViewer"
                                   HorizontalScrollBarVisibility="Disabled"
                                   VerticalScrollBarVisibility="Auto">
@@ -845,43 +920,51 @@
                             </Grid>
 
                             <!-- Filters, Status Selector, Hidden Toggle & Search -->
-                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" Margin="0,0,0,12">
-                                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" Margin="0,0,0,8">
+                                <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*" Margin="0,0,0,8">
                                     <!-- Status Filter (All / In Progress / Completed) -->
                                     <ComboBox Grid.Column="0"
                                               ItemsSource="{Binding AchievementStatusFilters}"
                                               SelectedItem="{Binding SelectedAchievementStatus}"
-                                              Width="115"
+                                              Width="120"
                                               Background="#1E2532"
                                               BorderBrush="{StaticResource BorderMutedBrush}"
                                               ToolTip.Tip="Filter by status (All, In Progress, Completed)" />
 
-                                    <!-- Category / Biome Filter -->
-                                    <ComboBox Grid.Column="1"
-                                              ItemsSource="{Binding AchievementFilters}"
-                                              SelectedItem="{Binding SelectedAchievementFilter}"
-                                              Margin="8,0"
-                                              Background="#1E2532"
-                                              BorderBrush="{StaticResource BorderMutedBrush}"
-                                              ToolTip.Tip="Filter by Category or Biome" />
+                                    <CheckBox Grid.Column="1"
+                                              IsChecked="{Binding ShowHiddenAchievements}"
+                                              Content="Show Hidden / Secret"
+                                              FontSize="11"
+                                              Foreground="#CBD5E1"
+                                              Margin="10,0"
+                                              VerticalAlignment="Center"
+                                              ToolTip.Tip="Toggle displaying secret/hidden achievements" />
 
                                     <!-- Search Box -->
                                     <TextBox Grid.Column="2"
+                                             Classes="clearButton"
                                              Text="{Binding AchievementSearchQuery}"
-                                             Watermark="🔍 Search..."
-                                             Width="125"
+                                             Watermark="🔍 Search achievements..."
                                              Background="#1A222F"
                                              BorderBrush="{StaticResource BorderMutedBrush}" />
                                 </Grid>
 
-                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                                    <CheckBox Grid.Column="0"
-                                              IsChecked="{Binding ShowHiddenAchievements}"
-                                              Content="Show Hidden / Secret Achievements"
-                                              FontSize="11"
-                                              Foreground="#CBD5E1"
-                                              VerticalAlignment="Center"
-                                              ToolTip.Tip="Toggle displaying secret/hidden achievements" />
+                                <!-- Toggleable Color-Coded Achievement Category Filters -->
+                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,2,0">
+                                        <Button Classes="chip-action" Content="All" Command="{Binding SelectAllAchievementCategoriesCommand}" ToolTip.Tip="Show all achievement categories" />
+                                        <Button Classes="chip-action" Content="None" Command="{Binding ClearAllAchievementCategoriesCommand}" ToolTip.Tip="Hide all achievement categories" />
+                                    </StackPanel>
+
+                                    <ItemsControl Grid.Column="1"
+                                                  ItemsSource="{Binding AchievementCategoryChips}"
+                                                  ItemTemplate="{StaticResource CategoryChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
                                 </Grid>
                             </Grid>
 
@@ -889,7 +972,7 @@
                             <ListBox Grid.Row="2" ItemsSource="{Binding FilteredAchievements}" Background="Transparent">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="m:AchievementItem">
-                                        <Border Classes="achievement-card" Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                        <Border Classes="achievement-card" Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
                                             <Grid ColumnDefinitions="Auto,*">
                                                 
                                                 <!-- Left: Official In-Game Achievement Icon with spoiler-blur and fallback -->
@@ -933,8 +1016,8 @@
                                                             <StackPanel VerticalAlignment="Center" Spacing="2">
                                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                                     <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
-                                                                    <Border Background="#253245" CornerRadius="3" Padding="4,1">
-                                                                        <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                                    <Border Background="#16202E" CornerRadius="3" Padding="4,1">
+                                                                        <SelectableTextBlock Text="{Binding Category}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
                                                                     </Border>
                                                                     <Border Background="{Binding StatusBadgeBg}" CornerRadius="3" Padding="4,1">
                                                                         <SelectableTextBlock Text="{Binding StatusBadge}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBadgeFg}" />

@@ -136,6 +136,22 @@ public sealed class StatItem
         return true;
     }
 
+    public static (string Rune, IBrush Background, IBrush Border, IBrush Accent) GetCategoryPalette(string category) => category switch
+    {
+        "Combat" => ("⚔️", BgCombat, BorderCombat, AccentCombat),
+        "Enemy Kills" => ("💀", BgCombat, BorderEnemyKills, AccentEnemyKills),
+        "Mortality" => ("⚰️", BgMortality, BorderMortality, AccentMortality),
+        "Exploration & Travel" => ("🧭", BgExplore, BorderExplore, AccentExplore),
+        "Crafting & Building" => ("🔨", BgCraft, BorderCraft, AccentCraft),
+        "Items Crafted" => ("⚒️", BgCraft, BorderCraft, AccentCraft),
+        "Building Pieces" => ("🧱", BgCraft, BorderPieces, AccentYellow),
+        "Gathering & Agriculture" => ("🌾", BgGather, BorderGather, AccentGather),
+        "Harvested & Foraged" => ("🍄", BgGather, BorderGather, AccentGather),
+        "Food Consumed" => ("🍲", BgFood, BorderFood, AccentYellow),
+        "Items Picked Up" => ("🎒", BgExplore, BorderPickup, AccentExplore),
+        _ => ("📜", BgDefault, BorderDefault, AccentDefault)
+    };
+
     public string CategoryRune => Category switch
     {
         "Combat" => "⚔️",
