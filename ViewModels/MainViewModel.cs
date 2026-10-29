@@ -99,6 +99,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         : "0 skills trained";
 
     // Statistics State
+    private static readonly List<StatItem> EmptyStatList = new(0);
+    private Avalonia.Threading.DispatcherTimer? _statSearchDebounceTimer;
+
+    public event Action? StatsFilterResetRequested;
+
     [ObservableProperty]
     private string _statSearchQuery = string.Empty;
 
@@ -108,7 +113,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _selectedStatCategory = "All";
 
-    public ObservableCollection<StatItem> FilteredStats { get; } = new();
+    [ObservableProperty]
+    private List<StatItem> _filteredStats = EmptyStatList;
 
     // Achievements State
     [ObservableProperty]
@@ -411,7 +417,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public void UpdateAllViews()
     {
         if (Profile == null) return;
-        _cachedAllDifficultyStats = null;
 
         // Active Foods
         ActiveFoods.Clear();
@@ -483,7 +488,32 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     partial void OnSkillSearchQueryChanged(string value) => FilterSkills();
     partial void OnSelectedSkillCategoryChanged(string value) => FilterSkills();
 
-    partial void OnStatSearchQueryChanged(string value) => FilterStats();
+    partial void OnStatSearchQueryChanged(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            _statSearchDebounceTimer?.Stop();
+            FilterStats();
+            return;
+        }
+
+        if (_statSearchDebounceTimer == null)
+        {
+            _statSearchDebounceTimer = new Avalonia.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(55)
+            };
+            _statSearchDebounceTimer.Tick += (_, _) =>
+            {
+                _statSearchDebounceTimer.Stop();
+                FilterStats();
+            };
+        }
+
+        _statSearchDebounceTimer.Stop();
+        _statSearchDebounceTimer.Start();
+    }
+
     partial void OnSelectedStatDifficultyChanged(string value) => FilterStats();
     partial void OnSelectedStatCategoryChanged(string value) => FilterStats();
 
@@ -544,22 +574,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _ => 7
     };
 
-    private static int GetStatCategorySortOrder(string cat) => cat switch
-    {
-        "Combat" => 1,
-        "Enemy Kills" => 2,
-        "Mortality" => 3,
-        "Crafting & Building" => 4,
-        "Items Crafted" => 5,
-        "Building Pieces" => 6,
-        "Gathering & Agriculture" => 7,
-        "Harvested & Foraged" => 8,
-        "Food Consumed" => 9,
-        "Exploration & Travel" => 10,
-        "Items Picked Up" => 11,
-        _ => 12
-    };
-
     private void FilterSkills()
     {
         if (Profile == null) return;
@@ -587,162 +601,70 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SkillsSummary));
     }
 
-    private static int GetDifficultyRank(int idx) => idx switch
-    {
-        9 => 90, // Hardcore
-        8 => 80, // Very Hard
-        7 => 70, // Hard
-        6 => 60, // Default
-        5 => 50, // Easy
-        4 => 40, // Very Easy
-        3 => 30, // Casual
-        2 => 20, // Hammer
-        1 => 10, // Any
-        0 => 0,  // Raw (All)
-        _ => idx
-    };
-
-    private List<StatItem>? _cachedAllDifficultyStats;
-
-    private List<StatItem> BuildAllDifficultyStats(List<StatItem> rawStats)
-    {
-        return rawStats
-            .GroupBy(s => (s.Category, s.Name))
-            .Select(g =>
-            {
-                var sample = g.First();
-
-                // Build complete list of all 10 difficulty values
-                var allEntries = new List<DifficultyValueEntry>();
-                for (int d = 0; d < 10; d++)
-                {
-                    string dName = d < FchParser.DifficultyNames.Length ? FchParser.DifficultyNames[d] : $"Difficulty {d}";
-                    var found = g.FirstOrDefault(item => item.DifficultyIndex == d);
-                    float rVal = found?.RawValue ?? 0f;
-                    string fVal = found != null && !string.IsNullOrEmpty(found.FormattedValue) ? found.FormattedValue : "0";
-                    allEntries.Add(new DifficultyValueEntry
-                    {
-                        DifficultyIndex = d,
-                        DifficultyName = dName,
-                        RawValue = rVal,
-                        FormattedValue = fVal
-                    });
-                }
-
-                // Non-zero entries ordered by highest gameplay difficulty rank first
-                var nonZero = allEntries.Where(e => e.RawValue > 0)
-                    .OrderByDescending(e => GetDifficultyRank(e.DifficultyIndex))
-                    .ToList();
-
-                // Top 3 entries to show directly on the card
-                List<DifficultyValueEntry> displayEntries;
-                if (nonZero.Count == 0)
-                {
-                    var def = allEntries.FirstOrDefault(e => e.DifficultyIndex == 6) ?? allEntries[0];
-                    displayEntries = new List<DifficultyValueEntry> { def };
-                }
-                else
-                {
-                    displayEntries = nonZero.Take(3).ToList();
-                }
-
-                // Tooltip showing all 10 values
-                var sb = new System.Text.StringBuilder();
-                sb.AppendLine($"All 10 Difficulty Values for {sample.Name} ({sample.Category}):");
-                foreach (var entry in allEntries)
-                {
-                    sb.AppendLine($"• {entry.DifficultyName}: {entry.FormattedValue}");
-                }
-
-                var primary = nonZero.FirstOrDefault(e => e.DifficultyIndex != 0) ?? nonZero.FirstOrDefault() ?? allEntries[6];
-
-                return new StatItem
-                {
-                    DifficultyIndex = primary.DifficultyIndex,
-                    DifficultyName = primary.DifficultyName,
-                    DifficultySummary = primary.DifficultyName,
-                    Category = sample.Category,
-                    Name = sample.Name,
-                    RawValue = primary.RawValue,
-                    FormattedValue = primary.FormattedValue,
-                    DisplayValues = displayEntries,
-                    AllValues = allEntries,
-                    AllValuesTooltipText = sb.ToString().TrimEnd()
-                };
-            })
-            .ToList();
-    }
-
     private void FilterStats()
     {
-        if (Profile == null) return;
-        FilteredStats.Clear();
+        _statSearchDebounceTimer?.Stop();
 
-        string query = StatSearchQuery.Trim();
-        IEnumerable<StatItem> itemsToDisplay;
+        if (Profile == null)
+        {
+            FilteredStats = EmptyStatList;
+            return;
+        }
 
+        List<StatItem> source;
         if (SelectedStatDifficulty == "All")
         {
-            _cachedAllDifficultyStats ??= BuildAllDifficultyStats(Profile.Stats);
-            var items = _cachedAllDifficultyStats.AsEnumerable();
-
-            if (SelectedStatCategory != "All")
-            {
-                items = items.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrEmpty(query))
-            {
-                items = items.Where(s =>
-                    s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    s.AllValuesTooltipText.Contains(query, StringComparison.OrdinalIgnoreCase));
-            }
-
-            itemsToDisplay = items;
+            source = Profile.AllDifficultyStats;
+        }
+        else if (!Profile.StatsByDifficulty.TryGetValue(SelectedStatDifficulty, out var diffList))
+        {
+            source = EmptyStatList;
         }
         else
         {
-            var items = Profile.Stats
-                .Where(s => s.DifficultyName.Equals(SelectedStatDifficulty, StringComparison.OrdinalIgnoreCase));
-
-            if (SelectedStatCategory != "All")
-            {
-                items = items.Where(s => s.Category.Equals(SelectedStatCategory, StringComparison.OrdinalIgnoreCase));
-            }
-
-            if (!string.IsNullOrEmpty(query))
-            {
-                items = items.Where(s =>
-                    s.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    s.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                    s.FormattedValue.Contains(query, StringComparison.OrdinalIgnoreCase));
-            }
-
-            itemsToDisplay = items.Select(s =>
-            {
-                s.DisplayValues = new List<DifficultyValueEntry>
-                {
-                    new DifficultyValueEntry
-                    {
-                        DifficultyIndex = s.DifficultyIndex,
-                        DifficultyName = s.DifficultyName,
-                        RawValue = s.RawValue,
-                        FormattedValue = s.FormattedValue
-                    }
-                };
-                s.AllValues = s.DisplayValues;
-                s.AllValuesTooltipText = $"{s.Name} ({s.Category})\n{s.DifficultyName}: {s.FormattedValue}";
-                return s;
-            });
+            source = diffList;
         }
 
-        // Group by category sort order, then by name
-        foreach (var st in itemsToDisplay.OrderBy(s => GetStatCategorySortOrder(s.Category)).ThenBy(s => s.Name))
+        bool filterCategory = SelectedStatCategory != "All";
+        string query = StatSearchQuery.Trim();
+        bool filterQuery = query.Length > 0;
+
+        if (!filterCategory && !filterQuery)
         {
-            FilteredStats.Add(st);
+            FilteredStats = source;
+            StatsFilterResetRequested?.Invoke();
+            return;
         }
+
+        string[]? tokens = filterQuery && query.Contains(' ')
+            ? query.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            : null;
+        if (tokens is { Length: <= 1 })
+        {
+            tokens = null;
+        }
+
+        string selectedCat = SelectedStatCategory;
+        var results = new List<StatItem>(Math.Min(source.Count, 256));
+
+        for (int i = 0; i < source.Count; i++)
+        {
+            var item = source[i];
+            if (filterCategory && !item.Category.Equals(selectedCat, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (filterQuery && !item.MatchesQuery(query, tokens))
+            {
+                continue;
+            }
+
+            results.Add(item);
+        }
+
+        FilteredStats = results;
+        StatsFilterResetRequested?.Invoke();
     }
 
 
@@ -906,5 +828,6 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         TeardownFileWatcher();
         _debounceTimer?.Dispose();
+        _statSearchDebounceTimer?.Stop();
     }
 }

@@ -3,12 +3,17 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 using ValheimCharacterApp.Models;
 
 namespace ValheimCharacterApp.Services;
 
-public static class FchParser
+public static partial class FchParser
 {
+    [GeneratedRegex("(\\B[A-Z])")]
+    private static partial Regex PascalCaseWordSplitRegex();
+
     public static readonly string[] DifficultyNames =
     {
         "Raw (All)", "Any", "Hammer", "Casual", "Very Easy", "Easy", "Default", "Hard", "Very Hard", "Hardcore"
@@ -685,7 +690,9 @@ public static class FchParser
                 if (val == 0f && d != 0 && d != 6) continue; // Only show non-zero for non-default diffs to avoid noise
 
                 string statName = s < StatNames.Length ? StatNames[s] : $"Stat_{s}";
-                string category = CategorizeStat(statName);
+                string category = s < PrecomputedStatCategories.Length ? PrecomputedStatCategories[s] : CategorizeStat(statName);
+                string displayName = s < PrecomputedFormattedStatNames.Length ? PrecomputedFormattedStatNames[s] : FormatStatName(statName);
+                int catOrder = GetStatCategorySortOrder(category);
                 string formatted = FormatStatValue(statName, val);
 
                 profile.Stats.Add(new StatItem
@@ -693,7 +700,8 @@ public static class FchParser
                     DifficultyIndex = d,
                     DifficultyName = diffName,
                     Category = category,
-                    Name = FormatStatName(statName),
+                    CategorySortOrder = catOrder,
+                    Name = displayName,
                     RawValue = val,
                     FormattedValue = formatted
                 });
@@ -722,6 +730,9 @@ public static class FchParser
         AddDictStats(profile, diffPiecesPlaced, "Building Pieces", "$piece_");
         AddDictStats(profile, diffEnemyKills, "Enemy Kills", "$enemy_");
         AddDictStats(profile, diffItemPickups, "Items Picked Up", "$item_");
+
+        // Pre-aggregate, sort, and search-index statistics on the background thread
+        BuildStatIndexes(profile);
 
         // Resolve World Names and Play Times
         var discoveredWorlds = CharacterFileService.DiscoverWorlds();
@@ -780,12 +791,248 @@ public static class FchParser
         }
     }
 
+    private static readonly string[] PrecomputedStatCategories = BuildPrecomputedStatCategories();
+    private static readonly string[] PrecomputedFormattedStatNames = BuildPrecomputedFormattedStatNames();
+
+    private static string[] BuildPrecomputedStatCategories()
+    {
+        var arr = new string[StatNames.Length];
+        for (int i = 0; i < StatNames.Length; i++)
+        {
+            arr[i] = CategorizeStat(StatNames[i]);
+        }
+        return arr;
+    }
+
+    private static string[] BuildPrecomputedFormattedStatNames()
+    {
+        var arr = new string[StatNames.Length];
+        for (int i = 0; i < StatNames.Length; i++)
+        {
+            arr[i] = FormatStatName(StatNames[i]);
+        }
+        return arr;
+    }
+
+    public static int GetStatCategorySortOrder(string cat) => cat switch
+    {
+        "Combat" => 1,
+        "Enemy Kills" => 2,
+        "Mortality" => 3,
+        "Crafting & Building" => 4,
+        "Items Crafted" => 5,
+        "Building Pieces" => 6,
+        "Gathering & Agriculture" => 7,
+        "Harvested & Foraged" => 8,
+        "Food Consumed" => 9,
+        "Exploration & Travel" => 10,
+        "Items Picked Up" => 11,
+        _ => 12
+    };
+
+    private static int GetDifficultyRank(int idx) => idx switch
+    {
+        9 => 90, // Hardcore
+        8 => 80, // Very Hard
+        7 => 70, // Hard
+        6 => 60, // Default
+        5 => 50, // Easy
+        4 => 40, // Very Easy
+        3 => 30, // Casual
+        2 => 20, // Hammer
+        1 => 10, // Any
+        0 => 0,  // Raw (All)
+        _ => idx
+    };
+
+    private static int CompareStatItems(StatItem a, StatItem b)
+    {
+        int cmp = a.CategorySortOrder.CompareTo(b.CategorySortOrder);
+        return cmp != 0 ? cmp : StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
+    }
+
+    private static void BuildStatIndexes(CharacterProfile profile)
+    {
+        var rawStats = profile.Stats;
+        if (rawStats.Count == 0)
+        {
+            return;
+        }
+
+        // 1. O(N) bucketing by (Category, Name) across 10 difficulties and by DifficultyName
+        var grouped = new Dictionary<(string Category, string Name), (StatItem Sample, StatItem?[] Slots)>(rawStats.Count / 2);
+        var byDifficulty = new Dictionary<string, List<StatItem>>(DifficultyNames.Length, StringComparer.OrdinalIgnoreCase);
+
+        var sb = new StringBuilder(160);
+
+        for (int i = 0; i < rawStats.Count; i++)
+        {
+            var s = rawStats[i];
+
+            // Build per-difficulty standalone view item (non-mutating, pre-populated)
+            var singleEntry = new DifficultyValueEntry
+            {
+                DifficultyIndex = s.DifficultyIndex,
+                DifficultyName = s.DifficultyName,
+                RawValue = s.RawValue,
+                FormattedValue = s.FormattedValue
+            };
+            var singleDisplay = new List<DifficultyValueEntry>(1) { singleEntry };
+
+            var perDiffItem = new StatItem
+            {
+                DifficultyIndex = s.DifficultyIndex,
+                DifficultyName = s.DifficultyName,
+                DifficultySummary = s.DifficultyName,
+                Category = s.Category,
+                CategorySortOrder = s.CategorySortOrder,
+                Name = s.Name,
+                RawValue = s.RawValue,
+                FormattedValue = s.FormattedValue,
+                DisplayValues = singleDisplay,
+                AllValues = singleDisplay,
+                SearchText = $"{s.Name} {s.Category} {s.DifficultyName} {s.FormattedValue}"
+            };
+
+            if (!byDifficulty.TryGetValue(s.DifficultyName, out var diffList))
+            {
+                diffList = new List<StatItem>(256);
+                byDifficulty[s.DifficultyName] = diffList;
+            }
+            diffList.Add(perDiffItem);
+
+            // Bucket into 10-difficulty slot array
+            var key = (s.Category, s.Name);
+            if (!grouped.TryGetValue(key, out var group))
+            {
+                group = (s, new StatItem?[10]);
+                grouped[key] = group;
+            }
+
+            int d = s.DifficultyIndex;
+            if ((uint)d < 10u)
+            {
+                var existing = group.Slots[d];
+                if (existing == null || s.RawValue > existing.RawValue)
+                {
+                    group.Slots[d] = s;
+                }
+            }
+        }
+
+        foreach (var kvp in byDifficulty)
+        {
+            kvp.Value.Sort(CompareStatItems);
+        }
+        profile.StatsByDifficulty = byDifficulty;
+
+        // 2. Build aggregated AllDifficultyStats (sorted once)
+        var allList = new List<StatItem>(grouped.Count);
+        var nonZeroBuffer = new List<DifficultyValueEntry>(10);
+
+        foreach (var kvp in grouped)
+        {
+            var (sample, slots) = kvp.Value;
+            var allEntries = new List<DifficultyValueEntry>(10);
+            nonZeroBuffer.Clear();
+
+            for (int d = 0; d < 10; d++)
+            {
+                string dName = d < DifficultyNames.Length ? DifficultyNames[d] : $"Difficulty {d}";
+                var found = slots[d];
+                float rVal = found?.RawValue ?? 0f;
+                string fVal = found != null && !string.IsNullOrEmpty(found.FormattedValue) ? found.FormattedValue : "0";
+
+                var entry = new DifficultyValueEntry
+                {
+                    DifficultyIndex = d,
+                    DifficultyName = dName,
+                    RawValue = rVal,
+                    FormattedValue = fVal
+                };
+                allEntries.Add(entry);
+
+                if (rVal > 0f)
+                {
+                    nonZeroBuffer.Add(entry);
+                }
+            }
+
+            if (nonZeroBuffer.Count > 1)
+            {
+                nonZeroBuffer.Sort((a, b) => GetDifficultyRank(b.DifficultyIndex).CompareTo(GetDifficultyRank(a.DifficultyIndex)));
+            }
+
+            List<DifficultyValueEntry> displayEntries;
+            if (nonZeroBuffer.Count == 0)
+            {
+                displayEntries = new List<DifficultyValueEntry>(1) { allEntries[6] };
+            }
+            else
+            {
+                int take = Math.Min(3, nonZeroBuffer.Count);
+                displayEntries = new List<DifficultyValueEntry>(take);
+                for (int t = 0; t < take; t++)
+                {
+                    displayEntries.Add(nonZeroBuffer[t]);
+                }
+            }
+
+            DifficultyValueEntry? primary = null;
+            for (int n = 0; n < nonZeroBuffer.Count; n++)
+            {
+                if (nonZeroBuffer[n].DifficultyIndex != 0)
+                {
+                    primary = nonZeroBuffer[n];
+                    break;
+                }
+            }
+            primary ??= nonZeroBuffer.Count > 0 ? nonZeroBuffer[0] : allEntries[6];
+
+            // Build concise search index string (Name, Category, displayed & non-zero difficulty values)
+            sb.Clear();
+            sb.Append(sample.Name).Append(' ').Append(sample.Category).Append(' ').Append(primary.FormattedValue);
+            if (nonZeroBuffer.Count == 0)
+            {
+                sb.Append(' ').Append(allEntries[6].DifficultyName);
+            }
+            else
+            {
+                for (int n = 0; n < nonZeroBuffer.Count; n++)
+                {
+                    sb.Append(' ').Append(nonZeroBuffer[n].DifficultyName).Append(' ').Append(nonZeroBuffer[n].FormattedValue);
+                }
+            }
+
+            allList.Add(new StatItem
+            {
+                DifficultyIndex = primary.DifficultyIndex,
+                DifficultyName = primary.DifficultyName,
+                DifficultySummary = primary.DifficultyName,
+                Category = sample.Category,
+                CategorySortOrder = sample.CategorySortOrder,
+                Name = sample.Name,
+                RawValue = primary.RawValue,
+                FormattedValue = primary.FormattedValue,
+                DisplayValues = displayEntries,
+                AllValues = allEntries,
+                SearchText = sb.ToString()
+            });
+        }
+
+        allList.Sort(CompareStatItems);
+        profile.AllDifficultyStats = allList;
+    }
+
     private static void AddDictStats(
         CharacterProfile profile,
         List<Dictionary<string, float>> diffDicts,
         string category,
         string prefixToRemove)
     {
+        int catOrder = GetStatCategorySortOrder(category);
+        var localizedCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
         for (int d = 0; d < diffDicts.Count; d++)
         {
             var dict = diffDicts[d];
@@ -796,23 +1043,28 @@ public static class FchParser
                 if (kvp.Value == 0f && d != 0 && d != 6) continue;
 
                 string raw = kvp.Key;
-                string loc = ItemDatabase.Instance.Localize(raw, raw);
-                if (loc.StartsWith("$"))
+                if (!localizedCache.TryGetValue(raw, out string? loc))
                 {
-                    string cleaned = raw;
-                    if (!string.IsNullOrEmpty(prefixToRemove) && cleaned.StartsWith(prefixToRemove))
+                    loc = ItemDatabase.Instance.Localize(raw, raw);
+                    if (loc.StartsWith('$'))
                     {
-                        cleaned = cleaned.Substring(prefixToRemove.Length);
+                        string cleaned = raw;
+                        if (!string.IsNullOrEmpty(prefixToRemove) && cleaned.StartsWith(prefixToRemove, StringComparison.Ordinal))
+                        {
+                            cleaned = cleaned.Substring(prefixToRemove.Length);
+                        }
+                        loc = FormatStatName(cleaned.Replace("$", ""));
                     }
-                    loc = FormatStatName(cleaned.Replace("$", ""));
+                    loc = ItemDatabase.StripMarkupTags(loc);
+                    localizedCache[raw] = loc;
                 }
-                loc = System.Text.RegularExpressions.Regex.Replace(loc, "<.*?>", string.Empty).Trim();
 
                 profile.Stats.Add(new StatItem
                 {
                     DifficultyIndex = d,
                     DifficultyName = diffName,
                     Category = category,
+                    CategorySortOrder = catOrder,
                     Name = loc,
                     RawValue = kvp.Value,
                     FormattedValue = $"{kvp.Value:N0}"
@@ -893,8 +1145,8 @@ public static class FchParser
             string locContent = ItemDatabase.Instance.Localize(rawContent, rawContent);
 
             // Strip Unity rich text markup: <color=...>, </color>, <b>, </b>
-            locContent = System.Text.RegularExpressions.Regex.Replace(locContent, "<.*?>", string.Empty).Trim();
-            locTitle = System.Text.RegularExpressions.Regex.Replace(locTitle, "<.*?>", string.Empty).Trim();
+            locContent = ItemDatabase.StripMarkupTags(locContent);
+            locTitle = ItemDatabase.StripMarkupTags(locTitle);
 
             if (locTitle.StartsWith("$"))
             {
@@ -1081,8 +1333,8 @@ public static class FchParser
     private static string FormatStatName(string stat)
     {
         if (string.IsNullOrEmpty(stat)) return string.Empty;
-        string cleaned = System.Text.RegularExpressions.Regex.Replace(stat, "<.*?>", string.Empty).Trim();
-        return System.Text.RegularExpressions.Regex.Replace(cleaned, "(\\B[A-Z])", " $1");
+        string cleaned = ItemDatabase.StripMarkupTags(stat);
+        return PascalCaseWordSplitRegex().Replace(cleaned, " $1");
     }
 
     private static string FormatStatValue(string stat, float val)

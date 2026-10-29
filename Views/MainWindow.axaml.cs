@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -8,9 +10,36 @@ namespace ValheimCharacterApp.Views;
 
 public partial class MainWindow : Window
 {
+    private MainViewModel? _subscribedVm;
+
     public MainWindow()
     {
         InitializeComponent();
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (_subscribedVm != null)
+        {
+            _subscribedVm.StatsFilterResetRequested -= OnStatsFilterResetRequested;
+            _subscribedVm = null;
+        }
+
+        if (DataContext is MainViewModel vm)
+        {
+            _subscribedVm = vm;
+            vm.StatsFilterResetRequested += OnStatsFilterResetRequested;
+        }
+    }
+
+    private void OnStatsFilterResetRequested()
+    {
+        if (StatsScrollViewer != null && StatsScrollViewer.Offset.Y > 0)
+        {
+            StatsScrollViewer.Offset = default;
+        }
     }
 
     private async void BrowseFile_Click(object? sender, RoutedEventArgs e)

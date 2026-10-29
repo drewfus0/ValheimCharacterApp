@@ -97,7 +97,7 @@ public static class AchievementEvaluator
         {
             if (s.RawValue > 0)
             {
-                string cleanName = System.Text.RegularExpressions.Regex.Replace(s.Name, "<.*?>", string.Empty).Trim();
+                string cleanName = ItemDatabase.StripMarkupTags(s.Name);
                 if (mini.StatNames.Any(sn => cleanName.Contains(sn, StringComparison.OrdinalIgnoreCase)))
                 {
                     return true;
@@ -1026,7 +1026,7 @@ public static class AchievementEvaluator
             {
                 if (s.Category == "Enemy Kills" && s.RawValue > 0)
                 {
-                    string clean = System.Text.RegularExpressions.Regex.Replace(s.Name, "<.*?>", string.Empty).Trim();
+                    string clean = ItemDatabase.StripMarkupTags(s.Name);
                     if (clean.Contains(enemyKey, StringComparison.OrdinalIgnoreCase))
                     {
                         if (s.RawValue > maxKills) maxKills = s.RawValue;

@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:ValheimCharacterApp.ViewModels"
         xmlns:m="using:ValheimCharacterApp.Models"
+        xmlns:controls="using:ValheimCharacterApp.Controls"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="850"
@@ -737,6 +738,7 @@
 
                         <!-- Search Input to filter stats -->
                         <TextBox Grid.Column="2"
+                                 Classes="clearButton"
                                  Text="{Binding StatSearchQuery}"
                                  Watermark="🔍 Filter stats (e.g. Boss, Arrow, Tree, Mine, Distance)..."
                                  Width="320"
@@ -748,12 +750,19 @@
                         <SelectableTextBlock Grid.Column="3" Text="{Binding FilteredStats.Count, StringFormat='{}{0} stats match'}" Foreground="#64748B" VerticalAlignment="Center" />
                     </Grid>
 
-                    <!-- Statistics Cards Grid -->
-                    <ScrollViewer Grid.Row="1">
+                    <!-- Statistics Cards Grid (Virtualized Wrap Grid) -->
+                    <ScrollViewer Grid.Row="1"
+                                  x:Name="StatsScrollViewer"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding FilteredStats}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel Orientation="Horizontal" />
+                                    <controls:VirtualizingWrapPanel ItemWidth="320"
+                                                                    ItemHeight="92"
+                                                                    HorizontalSpacing="10"
+                                                                    VerticalSpacing="10"
+                                                                    OverscanRows="2" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
@@ -762,34 +771,39 @@
                                             BorderBrush="{Binding TileBorderBrush}"
                                             BorderThickness="1.5"
                                             CornerRadius="6"
-                                            Padding="14,10"
-                                            Width="320"
-                                            MinHeight="72"
-                                            Margin="0,0,10,10"
+                                            Padding="14,8"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
                                             ToolTip.Tip="{Binding AllValuesTooltipText}">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <TextBlock Grid.Column="0" Text="{Binding CategoryRune}" FontSize="18" VerticalAlignment="Top" Margin="0,2,10,0" />
                                             
                                             <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                                <SelectableTextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextWrapping="Wrap" />
+                                                <SelectableTextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Foreground="#F1F5F9" TextWrapping="Wrap" MaxLines="2" />
                                                 <Border Background="#16202E" CornerRadius="3" Padding="4,1" HorizontalAlignment="Left">
                                                     <SelectableTextBlock Text="{Binding Category}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
                                                 </Border>
                                             </StackPanel>
 
-                                            <!-- Multi-value breakdown: each value on its own line (up to top 3) -->
+                                            <!-- Multi-value breakdown: top 3 inline rows (no nested ItemsControl overhead) -->
                                             <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="8,0,0,0">
-                                                <ItemsControl ItemsSource="{Binding DisplayValues}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="m:DifficultyValueEntry">
-                                                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
-                                                                <TextBlock Text="{Binding DifficultyName}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                                                <TextBlock Text=":" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
-                                                                <SelectableTextBlock Text="{Binding FormattedValue}" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center" />
-                                                            </StackPanel>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
+                                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Entry0.DifficultyName}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text=":" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding Entry0.FormattedValue}" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="{Binding HasEntry1}">
+                                                    <TextBlock Text="{Binding Entry1.DifficultyName}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text=":" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding Entry1.FormattedValue}" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center" />
+                                                </StackPanel>
+
+                                                <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="{Binding HasEntry2}">
+                                                    <TextBlock Text="{Binding Entry2.DifficultyName}" FontSize="10" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                    <TextBlock Text=":" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding Entry2.FormattedValue}" FontSize="12" FontWeight="Bold" Foreground="#F1F5F9" VerticalAlignment="Center" />
+                                                </StackPanel>
 
                                                 <!-- Indicator if more than 3 values exist across difficulties -->
                                                 <Border IsVisible="{Binding HasMoreThanThree}" Background="#222E42" CornerRadius="3" Padding="5,1" HorizontalAlignment="Right" Margin="0,2,0,0">

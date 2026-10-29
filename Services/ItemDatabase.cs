@@ -3,13 +3,16 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Avalonia.Platform;
 using ValheimCharacterApp.Models;
 
 namespace ValheimCharacterApp.Services;
 
-public sealed class ItemDatabase
+public sealed partial class ItemDatabase
 {
+    [GeneratedRegex("<.*?>")]
+    private static partial Regex MarkupTagRegex();
     private static readonly Lazy<ItemDatabase> _instance = new(() => new ItemDatabase());
     public static ItemDatabase Instance => _instance.Value;
 
@@ -68,7 +71,7 @@ public sealed class ItemDatabase
                 {
                     foreach (var prop in doc.RootElement.EnumerateObject())
                     {
-                        _localization[prop.Name] = prop.Value.GetString() ?? string.Empty;
+                        _localization[prop.Name] = StripMarkupTags(prop.Value.GetString() ?? string.Empty);
                     }
                 }
             }
@@ -152,18 +155,18 @@ public sealed class ItemDatabase
     public string Localize(string key, string fallback = "")
     {
         if (string.IsNullOrEmpty(key)) return fallback;
-        string clean = key.Trim().TrimStart('$').ToLowerInvariant();
+        string clean = key.AsSpan().Trim().TrimStart('$').ToString();
         if (_localization.TryGetValue(clean, out var val) && !string.IsNullOrWhiteSpace(val))
         {
-            return StripMarkupTags(val);
+            return val;
         }
         return string.IsNullOrEmpty(fallback) ? StripMarkupTags(key) : StripMarkupTags(fallback);
     }
 
-    private static string StripMarkupTags(string text)
+    public static string StripMarkupTags(string text)
     {
         if (string.IsNullOrEmpty(text) || !text.Contains('<')) return text;
-        return System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", string.Empty).Trim();
+        return MarkupTagRegex().Replace(text, string.Empty).Trim();
     }
 
     public ItemEntry GetItemByHash(int hash)

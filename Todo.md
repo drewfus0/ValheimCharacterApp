@@ -360,3 +360,9 @@ To satisfy the strict constraints:
      - Compendium trophies: `TrophySkeletonHildir`, `TrophyCultist_Hildir`, `TrophyGoblinBruteBrosBrute`.
    - [x] Correctly evaluates Brenna, Geirrhafa, and Zil & Thungr as slain and unlocks `Odin is Pleased` (3/3).
 
+10. **Statistics Explorer UI Virtualization & Search Optimization**:
+   - [x] Implemented `VirtualizingWrapPanel` (`Controls/VirtualizingWrapPanel.cs`) with `EffectiveViewportChanged` tracking and warm container recycling (~21–30 realized containers instead of 1,450+ cards), cutting cold tab load from ~4s down to ~73ms (~27ms warm).
+   - [x] Flattened stat card template (inline top-3 difficulty rows instead of nested `ItemsControl`), cached `ImmutableSolidColorBrush` instances per category, and made multi-line tooltip generation lazy on hover.
+   - [x] Pre-computed and pre-sorted `AllDifficultyStats`, `StatsByDifficulty`, and composite `SearchText` indexes on the background thread in `FchParser`, with `[GeneratedRegex]` markup/word splitting.
+   - [x] Replaced per-item `ObservableCollection` thrashing with single-notification list swaps, 55ms debounced multi-word search, a built-in search clear button, and automatic scroll-to-top on filter changes.
+
