@@ -1082,40 +1082,69 @@ public static partial class FchParser
             string locName = ItemDatabase.Instance.Localize(raw, raw);
             if (locName.StartsWith("$")) locName = FormatStatName(raw.Replace("$piece_", "").Replace("$", ""));
 
-            string rune = raw switch
+            string key = raw.TrimStart('$').ToLowerInvariant();
+
+            string rune = key switch
             {
-                _ when raw.Contains("workbench") => "🪵",
-                _ when raw.Contains("forge") && !raw.Contains("black") => "🔥",
-                _ when raw.Contains("blackforge") => "⚡",
-                _ when raw.Contains("artisan") => "⚙️",
-                _ when raw.Contains("stonecutter") => "🪨",
-                _ when raw.Contains("cauldron") => "🍲",
-                _ when raw.Contains("mage") => "🔮",
-                _ when raw.Contains("spinning") => "🧵",
-                _ when raw.Contains("fermenter") => "🍺",
-                _ when raw.Contains("oven") => "🍞",
-                _ when raw.Contains("smelter") => "⛏️",
-                _ when raw.Contains("kiln") => "🪵",
-                _ when raw.Contains("incinerator") => "⚡",
+                "piece_workbench" => "🪵",
+                "piece_forge" => "🔥",
+                "piece_blackforge" => "⚡",
+                "piece_artisanstation" => "⚙️",
+                "piece_stonecutter" => "🪨",
+                "piece_meadcauldron" => "🍯",
+                "piece_cauldron" => "🍲",
+                "piece_preptable" => "🔪",
+                "piece_magetable" => "🔮",
+                "piece_upgradestation" => "✨",
+                _ when key.Contains("meadcauldron") => "🍯",
+                _ when key.Contains("blackforge") => "⚡",
+                _ when key.Contains("upgradestation") => "✨",
+                _ when key.Contains("workbench") => "🪵",
+                _ when key.Contains("forge") => "🔥",
+                _ when key.Contains("artisan") => "⚙️",
+                _ when key.Contains("stonecutter") => "🪨",
+                _ when key.Contains("cauldron") => "🍲",
+                _ when key.Contains("preptable") => "🔪",
+                _ when key.Contains("mage") => "🔮",
+                _ when key.Contains("spinning") => "🧵",
+                _ when key.Contains("fermenter") => "🍺",
+                _ when key.Contains("oven") => "🍞",
+                _ when key.Contains("smelter") => "⛏️",
+                _ when key.Contains("kiln") => "🪵",
+                _ when key.Contains("incinerator") => "⚡",
                 _ => "⚒️"
             };
 
             int currentLevel = kvp.Value;
-            int maxLevel = raw switch
+            int definedMaxLevel = key switch
             {
-                _ when raw.Contains("workbench") => 5,
-                _ when raw.Contains("forge") && !raw.Contains("black") => 7,
-                _ when raw.Contains("blackforge") => 4,
-                _ when raw.Contains("magetable") || raw.Contains("mage") => 3,
-                _ when raw.Contains("cauldron") => 5,
-                _ when raw.Contains("artisan") => 1,
-                _ when raw.Contains("stonecutter") => 1,
-                _ => Math.Max(1, currentLevel)
+                "piece_workbench" => 5,       // Base + Chopping Block, Tanning Rack, Adze, Tool Shelf
+                "piece_forge" => 7,           // Base + Bellows, Anvils, Grinding Wheel, Smith's Anvil, Cooler, Tool Rack
+                "piece_cauldron" => 7,        // Base + Spice Rack, Butcher's Table, Pots & Pans, Mortar & Pestle, Rolling Pins, Smoker
+                "piece_blackforge" => 6,      // Base + Cooler, Vice, Metal Cutter, Gem Cutter, Smith's Aprons
+                "piece_magetable" => 5,       // Base + Rune Table, Unfading Candles, Feathery Wreath, Standing Loom
+                "piece_artisanstation" => 2,  // Base + Artisan Press
+                "piece_meadcauldron" => 1,    // Mead Ketill (single tier)
+                "piece_preptable" => 1,       // Food Preparation Table (single tier)
+                "piece_stonecutter" => 1,     // Stonecutter (single tier)
+                "piece_upgradestation" => 1,  // Forge of Potential (single tier)
+                _ when key.Contains("meadcauldron") => 1,
+                _ when key.Contains("blackforge") => 6,
+                _ when key.Contains("upgradestation") => 1,
+                _ when key.Contains("workbench") => 5,
+                _ when key.Contains("forge") => 7,
+                _ when key.Contains("magetable") || key.Contains("mage") => 5,
+                _ when key.Contains("cauldron") => 7,
+                _ when key.Contains("artisan") => 2,
+                _ when key.Contains("preptable") => 1,
+                _ when key.Contains("stonecutter") => 1,
+                _ => 1
             };
 
-            var pips = new List<StationLevelPip>();
-            int totalPips = Math.Max(maxLevel, currentLevel);
-            for (int i = 1; i <= totalPips; i++)
+            int maxLevel = Math.Max(definedMaxLevel, currentLevel);
+
+            var pips = new List<StationLevelPip>(maxLevel);
+            for (int i = 1; i <= maxLevel; i++)
             {
                 pips.Add(new StationLevelPip
                 {

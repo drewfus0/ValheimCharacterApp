@@ -367,7 +367,7 @@
                                                                                 BorderThickness="1"
                                                                                 CornerRadius="3"
                                                                                 Width="18" Height="18"
-                                                                                ToolTip.Tip="{Binding LevelNumber, StringFormat='Level {0}'}">
+                                                                                ToolTip.Tip="{Binding PipTooltip}">
                                                                             <TextBlock Text="{Binding PipIcon}"
                                                                                        FontSize="10"
                                                                                        FontWeight="Bold"

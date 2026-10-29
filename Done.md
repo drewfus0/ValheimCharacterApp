@@ -372,4 +372,10 @@ To satisfy the strict constraints:
    - [x] Color-coded every category toggle chip (background, border, rune icon, and accent foreground) using shared cached `ImmutableSolidColorBrush` palettes matching the tile cards in each tab, and added matching category color-coding to `AchievementItem` cards and badges.
    - [x] Removed unused biome entries (`Meadows`, `Black Forest`, `Swamp`, `Mountains`, `Plains`, `Mistlands`, `Ashlands`, `Ocean & World`) and redundant `Hidden / Secret` dropdown entry from the Achievement category filters.
 
+12. **Valheim 1.0 Crafting Station Max Levels & Level Pips Fix**:
+   - [x] Fixed `$piece_meadcauldron` (*Mead Ketill*) falsely matching `cauldron` and showing `1 / 5` pips; gave it its own `🍯` icon and single-tier max level (`Level 1 / 1`).
+   - [x] Updated all crafting station max level caps to match Valheim 1.0 / Deep North game data: *Workbench* = 5, *Forge* = 7, *Cauldron* = 7 (incl. *Smoker*), *Black Forge* = 6 (incl. *Smith's Aprons*), *Galdr Table* = 5 (incl. *Standing Loom*), *Artisan Table* = 2 (incl. *Artisan Press*), and single-tier stations (*Mead Ketill*, *Food Preparation Table*, *Stonecutter*, *Forge of Potential*) = 1.
+   - [x] Standardized `CraftingStationItem.LevelDisplay` (`Level X / Max` with `EffectiveMaxLevel = Math.Max(MaxLevel, Level)`), cached `ImmutableSolidColorBrush` pip colors, and added unlocked/locked pip tooltips.
+
+
 
