@@ -1,0 +1,369 @@
+# Valheim Character Vault (Inspector) — Project Specification & Roadmap
+
+A standalone, zero-dependency, cross-platform (Windows & Linux) single-window desktop application to load, inspect, and visualize Valheim character save files (`.fch`).
+
+---
+
+## 1. Project Overview & Core Requirements
+
+- **Type**: Desktop GUI Application (Single-window).
+- **Mode**: **Read-Only / Inspector** — parse and present all character data clearly; **no save editing or writing** for the initial version to guarantee zero risk of save corruption.
+- **Packaging Constraint**: **Single standalone executable file** with **zero external runtime dependencies** (no installer, no separate runtime downloads, no shared library requirements on standard Windows or Linux desktops).
+- **Target OS**: **Windows (x64)** and **Linux (x64)**.
+- **Visuals**: Rich gaming aesthetic (Viking / Norse dark theme, clear typography, item icons, skill emblems, achievement badges, and status bars).
+- **Agent Workflow**: Always create a focused git commit upon completing a task for the code/doc changes relating to that task (see `AGENTS.md`). Clear completed items from `Todo.md` and record milestones here in `Done.md`.
+
+---
+
+## 2. Valheim Character Save File (`.fch`) Specification
+
+Valheim character saves are binary files located at:
+- **Windows (Steam Cloud)**: `<SteamPath>/userdata/<SteamID>/892970/remote/characters/<CharacterName>.fch`
+- **Windows (Local)**: `%USERPROFILE%/AppData/LocalLow/IronGate/Valheim/characters/<CharacterName>.fch`
+- **Linux (Local/Proton)**: `~/.config/unity3d/IronGate/Valheim/characters/<CharacterName>.fch`
+
+### 2.1 Binary Stream Layout
+1. **Outer Header**:
+   - `int32`: Payload byte length.
+   - `byte[]`: ZPackage payload stream.
+   - `int32`: Hash length (512-bit / 64 bytes).
+   - `byte[]`: SHA-512 integrity hash.
+2. **ZPackage Header & Global Metadata**:
+   - `int32`: Save format version (current: `47+`).
+   - `int32`: Number of stat types (e.g. `205`).
+   - `int32`: Number of difficulty slots (`10` slots: RawStats, Any, Hammer, Casual, VeryEasy, Easy, Default, Hard, VeryHard, Hardcore).
+   - `bool`: `firstSpawn` flag.
+   - `int32`: World data count.
+     - For each world: `int64` World ID, `bool` custom spawn, `Vector3` spawn, `bool` custom logout, `Vector3` logout, `bool` death point, `Vector3` death point, `Vector3` home point, `bool` has map data, `byte[]` map exploration bytes.
+   - `string`: Player name.
+   - `int64`: Player ID.
+   - `string`: Start seed.
+   - `bool`: `usedCheats` flag.
+   - `int64`: Date created (Unix timestamp).
+   - `bool`: `hasPlayerData` flag.
+3. **Player Statistics (per difficulty slot)**:
+   - `float[]`: 205+ numerical counters (Deaths, Kills, Crafts, Builds, Jumps, Distance Walked/Run/Sailed, Trees felled, Ore mined, Days survived, Max building height, Comfort, Fish caught, etc.).
+   - `Dictionary<string, float>`: Known worlds & play time.
+   - `Dictionary<string, float>`: Known world keys (global boss progression flags).
+   - `Dictionary<string, float>`: Known console commands.
+   - `Dictionary<string, float>[5]`: Specific enemy kills/hits/deaths tracking.
+   - `Dictionary<string, float>`: Item pickup statistics.
+   - `Dictionary<string, float>`: Item crafting statistics.
+   - `Dictionary<string, float>`: Foraged/pickables statistics.
+   - `Dictionary<string, float>`: Food eaten statistics.
+   - `Dictionary<string, float>`: Building pieces placed statistics.
+4. **Player Data Payload (`m_playerData`)**:
+   - `int32`: PlayerData version (current: `34+`).
+   - `float`: Current Health & Max Stamina.
+   - `float`: Time since death.
+   - `string`: Active Guardian Power (e.g. `GP_Eikthyr`, `GP_Elder`, `GP_Bonemass`, etc.) & cooldown timer.
+   - **Inventory (`Inventory.Load`)**:
+     - `int32`: Inventory format version (e.g. `110`).
+     - `uint16`: Item count.
+     - For each item:
+       - `int32`: Durability (scaled by 0.01).
+       - `byte`: Grid position X (0 to 7).
+       - `byte`: Grid position Y (0 to 3).
+       - `byte`: World level.
+       - `byte`: Bitmask flags (PickedUp = 1, Equipped = 2, Quality = 4, Stack = 8, Variant = 16, Crafter = 32, PrefabHash = 64, CustomData = 128).
+       - Conditional fields: Quality (`uint16`), Stack count (`uint16`), Variant index (`int32`), Crafter ID (`int64`), Crafter name (`string`), Prefab stable hash (`int32`), Custom data key-values (`Dictionary<string, string>`), Cheated item flag (`byte`).
+   - **Crafting & Recipes**:
+     - Known recipes (`List<string>`).
+     - Known crafting stations & station levels (`Dictionary<string, int>`).
+     - Known materials (`List<string>`).
+   - **Compendium & Lore**:
+     - Shown tutorials (`List<string>`).
+     - Discovered unique items (`List<string>`).
+     - Trophies collected (`List<string>`).
+     - Discovered biomes (`List<string>`).
+     - Known texts / Runestone lore (`Dictionary<string, string>`).
+   - **Appearance**:
+     - Beard style (`string`), Hair style (`string`).
+     - Skin color (`Vector3` RGB), Hair color (`Vector3` RGB).
+     - Player model / body type (`int32`).
+   - **Active Food**:
+     - Food item name (`string`), remaining duration (`float`), health bonus, stamina bonus, eitr bonus.
+   - **Skills (`Skills.Load`)**:
+     - Skills version (`int32`), count (`int32`).
+     - For each skill: Skill ID (`int32`), Level (`float` 1-100), Accumulator / Progress to next level (`float`).
+   - **Eitr & Stamina**:
+     - Current Stamina, Max Eitr, Current Eitr.
+     - Custom player key-value data.
+
+---
+
+## 3. Application Feature Roadmap
+
+### Phase 1: Core Binary Engine & Data Models
+- [x] Implement robust `ZPackage` / little-endian binary reader with variable-length 7-bit string and byte-array parsing.
+- [x] Implement SHA-512 file integrity hash check.
+- [x] Model all data structures:
+  - `CharacterProfile` (name, ID, creation date, cheats, seed).
+  - `CharacterStats` (205+ numerical stats mapped to human-readable names and categories).
+  - `InventoryItem` (name/prefab hash, grid pos, stack, quality, durability, equipped, crafter).
+  - `SkillEntry` (skill type enum, level, XP progress bar calculation).
+  - `FoodBuff` (active food, remaining time, health/stamina/eitr contributions).
+  - `WorldRecord` (world ID, spawn/logout/death coordinates, map markers).
+  - `Compendium` (lore texts, known stations, biomes, fish species, trophies).
+  - `Achievement` (all 30+ Valheim achievements evaluated from stats and world progression).
+- [x] Implement Valheim string stable hash algorithm (`djb2` variant) to match prefab hashes to item names.
+- [x] Build item database mapping (hash -> display name, icon path, category, max stack, base stats).
+
+### Phase 2: File Discovery & Shell
+- [x] Auto-detect Steam userdata and LocalLow Valheim character folders on both Windows and Linux.
+- [x] Dropdown / quick-picker to switch between detected characters with one click.
+- [x] "Open File..." file dialog + Drag-and-Drop support for custom `.fch` files.
+- [x] Quick reload button to refresh character data when a game session saves.
+- [x] Read-only safeguard: file is opened in read-sharing mode (`FileShare.ReadWrite`), allowing the app to inspect files even while Valheim is running.
+
+### Phase 3: Single-Window Dashboard Views
+- [x] **Overview / Hero Tab**:
+  - Viking portrait silhouette with customized hair/beard/skin color.
+  - Character vitals (HP, Stamina, Eitr) with styled game-accurate status bars.
+  - Active Guardian Power with icon and cooldown.
+  - Active Food buffs showing remaining time and bar boosts.
+  - Character metadata: Date created, days survived, total deaths, total play time, cheat status.
+- [x] **Equipment & Inventory Tab**:
+  - **Paper-Doll Equipment View**: Dedicated slots for Helmet, Chest, Legs, Shoulder/Cape, Utility (Megingjord/Wishbone), and Quick Hotbar (Slots 1–8).
+  - **Grid Inventory View**: 8x4 bag grid faithfully matching the in-game inventory layout.
+  - Item slots displaying item icon, quality star rating (★1–4), stack count, and durability bar.
+  - Hover tooltip with rich stats (damage types, armor, block power, crafter name, custom flags).
+- [x] **Skills & Progression Tab**:
+  - List of all skills (Swords, Bows, Clubs, Polearms, Knives, Axes, Jump, Run, Sneak, Swim, Fishing, Woodcutting, Pickaxes, Blood Magic, Elemental Magic, Crossbows).
+  - Skill level badge (1–100) and smooth progress bar showing percentage to next level.
+  - Filter by Weapon skills vs Utility / Movement skills.
+- [x] **In-Depth Statistics Explorer Tab**:
+  - Grouped player stats explorer with difficulty deduplication (matching values deduplicated to highest difficulty; non-zero values preserved; all zeros displayed).
+  - Multi-line stat card layout: displays top 3 difficulty values on individual lines (`Default: 42`, `Hard: 10`), with a `+X more...` indicator and comprehensive hover popup listing all 10 difficulty values.
+  - Detailed item-level game statistics parsed directly from save file dictionaries:
+    - *Items Crafted*: individual items crafted with exact counts (e.g. Iron Pickaxes, Bronze Axes, Flint Axes).
+    - *Harvested & Foraged*: individual crops and wild plants picked (e.g. Carrots, Turnips, Barley, Flax, Mushrooms).
+    - *Building Pieces Placed*: individual structures and crops planted (e.g. Carrot saplings planted, Wood floors, Portals).
+    - *Food Consumed*: individual food items eaten (e.g. Sausages, Onion Soup, Cooked Meat).
+    - *Enemy Kills by Type*: individual kills per enemy species (e.g. Greydwarfs, Skeletons, Trolls, Goblins).
+    - *Items Picked Up*: individual items collected from the world.
+  - Difficulty tier selector (view stats recorded under Default, Raw (All), Any, Casual, Easy, Very Easy, Hard, Very Hard, Hardcore, Hammer).
+  - Categorized breakdown: Combat, Enemy Kills, Mortality, Exploration & Travel, Crafting & Building, Items Crafted, Building Pieces, Gathering & Agriculture, Harvested & Foraged, Food Consumed, Items Picked Up, General.
+- [x] **Achievements & Lore Tab**:
+  - Complete 55 achievement list with completion status and component part breakdowns.
+  - Decoupled filter controls: Status selector (`All`, `In Progress`, `Completed`), Category / Biome selector, and `Show Hidden / Secret` toggle.
+  - Secret achievements blur spoiler protection with hover peek and click-to-lock reveal.
+  - Lore & Runestones: reader for all discovered text entries.
+  - Discovered trophies and crafting stations list.
+- [x] **Worlds & Map History Tab**:
+  - Table of visited worlds, time spent in each world.
+  - Known world keys (boss defeated flags: `defeated_eikthyr`, `defeated_gdking`, etc.).
+  - Coordinates for last logout, bed spawn, and grave/death points.
+
+### Phase 4: Search & Ergonomics
+- [x] Global search bar: instantly highlights or filters inventory items, skills, stats, achievements, and lore.
+- [ ] Copy character ID / seed to clipboard.
+- [ ] Export character summary to JSON or Markdown for sharing.
+
+### Phase 5: Build & Packaging Pipeline
+- [x] Single executable compilation for Windows (`.exe`) with embedded resources and icons.
+- [ ] Single executable compilation for Linux (ELF binary) with embedded resources.
+- [ ] Stripped binary optimization (trimming unused symbols, compression).
+- [ ] CI/CD GitHub Actions workflow for automated cross-platform builds.
+
+
+---
+
+## 4. Technology Stack Evaluation & Recommendations
+
+To satisfy the strict constraints:
+1. **Single executable file**
+2. **Zero external runtime dependencies**
+3. **Single window desktop application**
+4. **Compiles for both Windows and Linux**
+
+### Option A (Recommended): C# (.NET 9) + Avalonia UI
+- **Language**: C# (.NET 9 is already installed on the machine).
+- **GUI Framework**: [Avalonia UI](https://avaloniaui.net/) (v11+)
+  - 100% cross-platform (Windows Win32/DirectX, Linux X11/Wayland via Skia).
+  - Single-window desktop app architecture (`ClassicDesktopStyleApplicationLifetime`).
+  - Supports modern dark themes, custom styling, animations, and high-DPI scaling.
+- **Why it fits Valheim perfectly**:
+  - Valheim is written in C# (Unity). The binary serialization format (`ZPackage`, `PlayerProfile`, `Player`, `Inventory`, `Skills`) was designed in C#.
+  - Binary parsing logic can be ported with 100% fidelity directly from decompiled game assemblies with zero conversion friction.
+- **Single-File Packaging**:
+  - `dotnet publish -r win-x64 -c Release -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=true --self-contained true`
+  - `dotnet publish -r linux-x64 -c Release -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishTrimmed=true --self-contained true`
+  - Produces a single `.exe` on Windows (~35–45 MB trimmed) and a single binary on Linux with zero user installation requirements.
+- **Asset Bundling**:
+  - All icons, item images, fonts, and data tables embed directly into the assembly via `<EmbeddedResource>`.
+- **Key Libraries**:
+  - `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent`
+  - `CommunityToolkit.Mvvm` (clean MVVM reactive architecture)
+  - `System.Text.Json` (built-in)
+
+---
+
+### Option B (Strong Alternative — Ultra-compact & Fast): Rust + egui / Slint
+- **Language**: Rust (`cargo 1.100.0-nightly` is already installed).
+- **GUI Framework**:
+  - **`egui` + `eframe`**: Immediate-mode GUI. Compiles to a tiny native binary (~10–15 MB), runs with minimal RAM (<30 MB), renders via hardware acceleration (OpenGL / Vulkan / DirectX), zero system library dependencies.
+  - Or **`Slint`**: Declarative UI toolkit designed for desktop and embedded apps, with smooth CSS-like styling and native look.
+- **Single-File Packaging**:
+  - Rust naturally outputs a single statically linked binary (`cargo build --release`).
+  - Cross-compilation via `cross` or GitHub Actions produces native Windows `.exe` and Linux ELF binaries.
+- **Asset Bundling**:
+  - `include_bytes!` embeds all sprites and data tables directly into the binary at compile time.
+- **Trade-off**: Requires rewriting the binary parser in Rust (straightforward using `byteorder` or `binrw`, but requires manual struct definitions).
+
+---
+
+### Option C: Go + Fyne
+- **Language**: Go.
+- **GUI Framework**: Fyne (Canvas / OpenGL).
+- **Verdict**: Not recommended. Go is not currently installed on the host system; Fyne's default mobile-first layout engine makes custom dark Viking-themed gaming UIs difficult to build; Cgo requirements make cross-compilation between Windows and Linux more complex.
+
+---
+
+### Option D: Web Technologies (Tauri / Electron)
+- **Verdict**: **Fails constraint**.
+  - Tauri on Linux requires `webkit2gtk-4.0` / `webkit2gtk-4.1` packages installed on the host distribution, violating the "zero dependencies / standalone executable" rule.
+  - Electron generates large multi-file directories (150MB+) requiring an installer or zip extraction, not a true standalone single binary.
+
+---
+
+## 5. Decision Matrix
+
+| Criterion | C# + Avalonia UI (Recommended) | Rust + egui / Slint | Go + Fyne | C++ + Qt / ImGui |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zero Runtime Dependencies** | **Yes** (Self-contained single file) | **Yes** (Static native binary) | **Yes** (Static binary) | Needs static Qt build |
+| **Single Executable Output** | **Yes** (`PublishSingleFile=true`) | **Yes** (Default) | **Yes** (Default) | Complex linking |
+| **Windows & Linux Support** | **Yes** (Native backends) | **Yes** (Native backends) | **Yes** | Toolchain setup needed |
+| **Valheim Code Compatibility** | **100% (Direct C# port)** | High (Rewritten parser) | Medium | Medium |
+| **Installed Toolchains on Host**| **.NET 9.0.202 ready** | **Rust nightly ready** | Missing | C++ missing from PATH |
+| **UI Aesthetics & Styling** | **High** (XAML / Themes / Vector) | Medium / Game-like (`egui`) | Basic | Variable |
+| **Binary Size** | ~35–45 MB (Trimmed) | ~10–15 MB | ~20–30 MB | ~15–30 MB |
+
+---
+
+## 6. Implementation Status & Milestones
+
+- [x] **Stack Selected**: C# (.NET 9) + Avalonia UI 11.2 (MVVM).
+- [x] **Core Binary Engine**: `ZPackage`, `ValheimHash` (djb2 stable hash), `FchParser` (v47+ SHA-512, 10 difficulties, inventory, player stats).
+- [x] **Embedded Asset Database**: 6,049 localization keys and 2,365 prefab definitions compiled into standalone binary.
+- [x] **Single-File Self-Contained Binary**: Windows `x64` standalone executable with zero external dependencies verified.
+- [x] **6 UI Dashboard Tabs**: Overview, Equipment & Inventory, Skills & Progression, Statistics Explorer, Achievements & Lore, Visited Worlds & Map Markers.
+
+---
+
+## 7. Completed Feature Tweaks & Enhancements (From Todo.md Archive)
+
+1. **Overview Tab**:
+   - [x] Fixed top metric summary cards (Total Play Time, Days Survived, Enemies Slain, Deaths, Items Crafted, Pieces Built) displaying 0 by avoiding empty difficulty slot overwrites.
+   - [x] Crafting Stations display clean human-readable names as primary label (e.g. "Workbench", "Forge", "Galdr Table") and raw keys as secondary subtitle.
+   - [x] Added distinct Viking rune/category icons for every station type alongside their current level badges.
+
+2. **Equipment & Bag Tab**:
+   - [x] Implemented in-game visual **8×5 inventory matrix** (Row 0 = Hotbar slots 1–8 with gold badges; Rows 1–4 = Bag slots), with interactive slot selection.
+   - [x] Fixed durability progress bar overflow by applying fixed width and adding numeric percentage readouts (e.g. `100%`, `45%`).
+   - [x] Replaced raw boolean `"True"` equipped text with stylized item category icons, runes, and glowing gold `[E]` equipped badges.
+   - [x] Expanded Item Inspector detail pane to show quality stars, durability ratio, crafter name, cheated flag, custom data, and English flavor lore.
+
+3. **Skills & Progression Tab**:
+   - [x] Categorized skills into groups: *Weapons & Combat*, *Magic*, *Defense & Tactics*, *Tools & Gathering*, *Movement & Survival*, and *Crafting & Homestead*.
+   - [x] Added instant search filter for skills.
+
+4. **Statistics Explorer Tab**:
+   - [x] Added dedicated search input at the top to filter across all 205+ player statistics in real-time.
+   - [x] Filter by difficulty slot and statistic category.
+
+5. **Achievements & Compendium Tab**:
+   - [x] Added detailed part breakdowns for achievements showing completed components vs remaining tasks (e.g. which Forsaken bosses are slain vs left to conquer).
+   - [x] Filter achievements by *Completed*, *In Progress*, *Bosses & Biomes*, *Survival & Combat*, *Building & Crafting*, and *Exploration & Travel*.
+   - [x] Localized all Compendium Runestones, tutorials, and Vegvisir tablets to English (removed raw `$tutorial_...` and `$lore_...` tags) and stripped Unity markup tags.
+   - [x] Added instant search filter for lore runestones and tutorials.
+
+6. **Visited Worlds & Map Markers Tab**:
+   - [x] Fixed world play times displaying `0.0 hrs` by parsing `knownWorlds` play times and cross-referencing with discovered local/steam `.fwl` world headers.
+   - [x] Correlated world UIDs to actual world names (e.g. `TheOneWorld`, `Vermund2`).
+   - [x] Implemented map marker / pin parser from compressed minimap byte stream, extracting 370+ player pins with coordinates, pin types, localized names, and checked status.
+   - [x] Added map pin search and pin type filter (Portals, Bases, Crypts, Boss Altars, Deaths, Campfires).
+
+7. **General & UX Polish**:
+   - [x] Added file monitoring via `FileSystemWatcher` with debounced auto-reload when Valheim saves to disk.
+   - [x] Added character saves search with diacritic/accent normalization (e.g. fuzzy matching characters with accents).
+   - [x] Converted all readouts, labels, statistics, coordinates, and lore texts to `SelectableTextBlock` for easy copy/pasting.
+
+---
+
+## 8. Latest Feature Tweaks & Enhancements (From Todo.md Archive — Round 2)
+
+1. **Crafting Stations Visual Level Indicators**:
+   - [x] Implemented Station Level Pips: renders filled icons (`[★]`) for currently unlocked levels and empty outline placeholder icons (`[☆]`) for remaining levels up to the station's max level.
+   - [x] Accurately mapped Valheim station max tiers (Workbench = 5, Forge = 7, Cauldron = 5, Black Forge = 4, Galdr Table = 3, Artisan Table / Stonecutter = 1).
+   - [x] Clear textual indicator: `Level X / Max` badge for stations with upgrades, and `Level 1` / `Unlocked` for single-tier stations.
+
+2. **Equipment & Bag Tab**:
+   - [x] Resolved runtime crash (`InvalidCastException`) when clicking the Equipment tab caused by boolean converters bound to `BorderBrush` and `Background`.
+   - [x] Replaced with safe ViewModel color properties (`SlotBorderBrush`, `SlotBorderThickness`, `SlotBackground`).
+
+3. **Skills & Progression Tab Tile Grouping & Color Coding**:
+   - [x] Color-coded each skill card by skill type / category:
+     - *Weapons & Combat*: Crimson red theme (`#201215` bg, `#8B2222` border, `#EF4444` bar, `⚔️` rune).
+     - *Magic*: Arcane purple theme (`#1B1226` bg, `#7E22CE` border, `#A855F7` bar, `🔮` rune).
+     - *Defense & Tactics*: Cobalt blue theme (`#0F1A26` bg, `#0369A1` border, `#0EA5E9` bar, `🛡️` rune).
+     - *Tools & Gathering*: Bronze timber theme (`#221A0F` bg, `#B45309` border, `#F59E0B` bar, `⛏️` rune).
+     - *Movement & Survival*: Forest emerald theme (`#10221A` bg, `#047857` border, `#10B981` bar, `🏃` rune).
+     - *Crafting & Homestead*: Forge hearth theme (`#24160F` bg, `#C2410C` border, `#F97316` bar, `⚒️` rune).
+   - [x] Skills are grouped and ordered by skill category, then by level descending.
+
+4. **Statistics Explorer Tab Tile Grouping & Color Coding**:
+   - [x] Color-coded each stat card with custom background, border, category rune, and value color:
+     - *Combat*: Crimson theme (`⚔️`, `#FCA5A5` value).
+     - *Mortality*: Amethyst death theme (`💀`, `#F0ABFC` value).
+     - *Exploration & Travel*: Deep ocean blue theme (`🧭`, `#BAE6FD` value).
+     - *Crafting & Building*: Hearth orange theme (`🔨`, `#FED7AA` value).
+     - *Gathering & Agriculture*: Forest emerald theme (`🌾`, `#A7F3D0` value).
+     - *General*: Viking slate theme (`📜`, `#F7CA6D` value).
+   - [x] Stats are grouped and ordered by category sort order, then alphabetically.
+
+5. **Achievements with Detailed Green & Red Parts Breakdown**:
+   - [x] Color-coded parts breakdown: every completed component renders in a green badge with checkmark (`[✓]`), while incomplete components render in a red badge with cross (`[✗]`).
+   - [x] *Master Angler*: Explicitly checks and displays all 12 Valheim fish species (Perch, Pike, Tuna, Tetra, Trollfish, Giant Herring, Grouper, Coral Cod, Anglerfish, Northern Salmon, Magmafish, Pufferfish) with exact catch counts.
+   - [x] *Bane of Beasts (Enemy Slayer)*: Parsed enemy kill statistics from save payload; displays specific enemy species slain (Greydwarfs, Trolls, Skeletons, Draugr, Wolves, Fulings, Seekers, Gjall, etc.) with exact kill counts and green/red status.
+   - [x] *A Thousand Ways to Die (Mortality)*: Displays breakdown across all 13 mortality causes (falling tree, fall, drowning, freezing, burning, poison, smoke, world edge, incinerator, etc.) in green/red chips.
+   - [x] *Forsaken Slayer*: Displays all 7 Forsaken bosses with individual slain vs alive status chips.
+
+6. **Map Markers Metadata, Distance & Sorting**:
+   - [x] Added Creator Metadata: displays whether each map marker was placed by the local player (`"You (Local Player)"` / `"My Marker"` green badge) or was shared by another player (`"Shared by {Author}"` purple badge).
+   - [x] Distance Calculation: dynamically calculates horizontal Euclidean distance to each marker from a selectable reference point:
+     - *Player Logout Location* (Default)
+     - *Player Bed / Spawn Point*
+     - *World Origin (0,0,0)*
+   - [x] Multi-criteria Sorting: sort map markers by:
+     - *Distance: Closest First* (Default)
+     - *Distance: Farthest First*
+     - *Name (A - Z)*
+     - *Marker Type*
+     - *Checked Status*
+     - *Creator (My Pins First)*
+
+7. **Official In-Game Achievement Icons**:
+   - [x] Extracted and bundled official high-resolution (256×256) Valheim game achievement artwork for all 55 achievements into `Assets/Achievements/`.
+   - [x] Zero-dependency embedded assets: automatically included into standalone executable via `<AvaloniaResource Include="Assets\**" />`.
+   - [x] Memory-efficient caching via `AchievementIconService` with instant resource stream decoding and disk fallback.
+   - [x] Visual badge styling: 48×48 rounded game icon with gold border and 100% opacity for completed achievements; dimmed 72% opacity and muted border for in-progress achievements.
+   - [x] Seamless spoiler protection: secret achievements blur the icon with Gaussian `BlurEffect Radius="7"` until revealed or hovered, with fallback rune/symbol support.
+
+8. **Stats Name Markup Cleanup & Performance Optimization**:
+   - [x] Stripped raw Unity rich text formatting tags (such as `<color=orange>...</color>`) from localized enemy names and item statistics across `ItemDatabase`, `FchParser`, and `AchievementEvaluator`.
+   - [x] Performance optimization: cached 10-difficulty aggregated statistics (`_cachedAllDifficultyStats`), eliminating redundant LINQ groupings across 3,600+ stats during searching and filtering for snappy zero-lag search.
+
+9. **Odin is Pleased (Miniboss Achievement) Accurate Evaluation**:
+   - [x] Mapped all 3 Hildir minibosses (Brenna, Geirrhafa, Zil & Thungr) with multi-source fallback checking across:
+     - Direct kill counters: `$enemy_skeletonfire` (Brenna), `$enemy_fenringcultist_hildir` (Geirrhafa), `$enemy_goblinbrute_hildircombined` / `$enemy_goblin_hildir` (Zil & Thungr).
+     - Known world keys: `bosshildir1`, `bosshildir2`, `bosshildir3`.
+     - Compendium trophies: `TrophySkeletonHildir`, `TrophyCultist_Hildir`, `TrophyGoblinBruteBrosBrute`.
+   - [x] Correctly evaluates Brenna, Geirrhafa, and Zil & Thungr as slain and unlocks `Odin is Pleased` (3/3).
+
+10. **Statistics Explorer UI Virtualization & Search Optimization**:
+   - [x] Implemented `VirtualizingWrapPanel` (`Controls/VirtualizingWrapPanel.cs`) with `EffectiveViewportChanged` tracking and warm container recycling (~21–30 realized containers instead of 1,450+ cards), cutting cold tab load from ~4s down to ~73ms (~27ms warm).
+   - [x] Flattened stat card template (inline top-3 difficulty rows instead of nested `ItemsControl`), cached `ImmutableSolidColorBrush` instances per category, and made multi-line tooltip generation lazy on hover.
+   - [x] Pre-computed and pre-sorted `AllDifficultyStats`, `StatsByDifficulty`, and composite `SearchText` indexes on the background thread in `FchParser`, with `[GeneratedRegex]` markup/word splitting.
+   - [x] Replaced per-item `ObservableCollection` thrashing with single-notification list swaps, 55ms debounced multi-word search, a built-in search clear button, and automatic scroll-to-top on filter changes.
+

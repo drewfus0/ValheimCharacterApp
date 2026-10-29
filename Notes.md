@@ -1,1 +1,0 @@
-## Clear task from this file when done (not to remain here once done), where appropriate move to Todo.md. Always create a git commit on task completion for all code/doc changes relating to the task (see AGENTS.md). ##
