@@ -55,6 +55,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnProfileChanged(CharacterProfile? value)
     {
+        OnPropertyChanged(nameof(OpenSaveFolderTooltip));
         UpdateAllViews();
     }
 
@@ -411,6 +412,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnSelectedFileChanged(CharacterFileService.CharacterFileEntry? value)
     {
+        OnPropertyChanged(nameof(OpenSaveFolderTooltip));
         if (value != null)
         {
             SetupFileWatcher(value.Path);
@@ -483,6 +485,39 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (_fileWatcher != null)
         {
             _fileWatcher.EnableRaisingEvents = value;
+        }
+    }
+
+    public string? ActiveSaveFilePath =>
+        !string.IsNullOrEmpty(Profile?.FilePath) ? Profile.FilePath : SelectedFile?.Path;
+
+    public string OpenSaveFolderTooltip
+    {
+        get
+        {
+            string? filePath = ActiveSaveFilePath;
+            string? dir = !string.IsNullOrEmpty(filePath)
+                ? Path.GetDirectoryName(filePath)
+                : CharacterFileService.GetDefaultCharactersDirectory();
+
+            return !string.IsNullOrEmpty(dir)
+                ? $"Open character save folder ({dir})"
+                : "Open folder containing the character save file";
+        }
+    }
+
+    [RelayCommand]
+    public void OpenSaveFolder()
+    {
+        var (success, message) = CharacterFileService.OpenSaveFolder(ActiveSaveFilePath);
+        if (success)
+        {
+            ErrorMessage = null;
+            StatusMessage = message;
+        }
+        else
+        {
+            ErrorMessage = message;
         }
     }
 

@@ -113,6 +113,7 @@ Valheim character saves are binary files located at:
 - [x] Auto-detect Steam userdata and LocalLow Valheim character folders on both Windows and Linux.
 - [x] Dropdown / quick-picker to switch between detected characters with one click.
 - [x] "Open File..." file dialog + Drag-and-Drop support for custom `.fch` files.
+- [x] "Open Folder" button to open the directory containing the active `.fch` character save file (selecting/highlighting the file in Explorer on Windows and opening the directory via `xdg-open`/`open` on Linux/macOS).
 - [x] Quick reload button to refresh character data when a game session saves.
 - [x] Read-only safeguard: file is opened in read-sharing mode (`FileShare.ReadWrite`), allowing the app to inspect files even while Valheim is running.
 
@@ -382,6 +383,10 @@ To satisfy the strict constraints:
    - [x] **Forge of Potential Upgrade Oracle (Equipment & Bag Inspector)**: Parses `m_itemUpgradeSeeds` (`pVer >= 34`) and replays Valheim's exact Unity `xorshift128` PRNG (`seed + stable_hash(playerName)`) to display whether an item has a saved seed, its immediate next roll (`▲ UPGRADE +1 ★`, `● UNCHANGED`, or `✖ DESTROYED`), consecutive safe upgrades, next 12 deterministic attempts, and predicted peak quality (`★5`–`★10`) before breaking.
    - [x] **Valheim 1.0.21 Achievement Evaluator Overhaul**: Evaluates achievements strictly from Valheim's uncheated difficulty buckets (`Bucket 1 = Any`, `Bucket 6 = Default`, `Bucket 7 = Hard`, with `Bucket 0` fallback only for pre-v46 saves) and exact 1.0.21 checklists embedded in `Assets/achievement_lists.json`: all 8 bosses (incl. *Kall Fimbulbringer* `$enemy_frozenking_p3`), *The Pugilist* (`enemyStats[1]` unarmed kills), all 5 minibosses (incl. *Lord Reto*), *The Fisherman* (reeled-in `PickablesHarvested`), all 16 *Ways to Die*, all 10 *Tree-Variety Deaths* (`TreeFir`..`TreeSnowPine`), *The Artisan* (414), *The Blacksmith* (145), *The Master Chef* (82), *The Gourmet* (96), *The Carpenter* (394), *The Hunter* / *Master Hunter* (108), *The Trophy Collector* (69), capped *The Forager* (`min(berries,250) + min(mushrooms,250)`), and post-pass Milestones (*Child of Odin*, *Kings and Queens*, *The Most Worthy*), with missing-first biome-tagged parts and instant expand/collapse previews.
    - [x] **Binary & Discovery Fixes + Localization Enrichment**: Fixed `ZPackage.ReadNumItems()` to Valheim's 1-or-2-byte big-endian format, reclassified `StatNames[193..202]` as tree-variety deaths under *Mortality*, added Linux Debian Steam discovery path (`~/.steam/debian-installation/userdata`), enforced `FileShare.ReadWrite` stream opening on `.fwl` world headers, and enriched 543 Ashlands/Deep North display names & categories in `Assets/items.json` + `Assets/localization_en.json`.
+
+14. **Open Character Save Folder Button**:
+   - [x] Added **`📂 Open Folder`** button to the Top App Bar (`Views/MainWindow.axaml` / `OpenSaveFolderCommand`) with a dynamic tooltip showing the resolved save folder path.
+   - [x] Opens the active character's `.fch` folder in the OS file manager (`explorer.exe /select,"..."` on Windows to highlight the save file directly, `xdg-open` on Linux, and `open -R` on macOS), with fallback to discovered default Valheim character folders when no save is loaded.
 
 
 

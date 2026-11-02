@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using ValheimCharacterApp.Models;
@@ -195,5 +196,108 @@ public sealed class CharacterFileService
     public static CharacterProfile LoadCharacter(string path)
     {
         return FchParser.Parse(path);
+    }
+
+    public static string? GetDefaultCharactersDirectory()
+    {
+        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var candidates = new List<string>();
+
+        if (!string.IsNullOrEmpty(userProfile))
+        {
+            candidates.Add(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters_local"));
+            candidates.Add(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters"));
+            candidates.Add(Path.Combine(userProfile, ".config", "unity3d", "IronGate", "Valheim", "characters_local"));
+            candidates.Add(Path.Combine(userProfile, ".config", "unity3d", "IronGate", "Valheim", "characters"));
+        }
+
+        string[] steamBases =
+        {
+            @"C:\Program Files (x86)\Steam\userdata",
+            @"C:\Program Files\Steam\userdata",
+            @"D:\Steam\userdata",
+            @"E:\Steam\userdata",
+            !string.IsNullOrEmpty(userProfile) ? Path.Combine(userProfile, ".steam", "steam", "userdata") : string.Empty,
+            !string.IsNullOrEmpty(userProfile) ? Path.Combine(userProfile, ".steam", "debian-installation", "userdata") : string.Empty,
+            !string.IsNullOrEmpty(userProfile) ? Path.Combine(userProfile, ".local", "share", "Steam", "userdata") : string.Empty
+        };
+
+        foreach (var sBase in steamBases)
+        {
+            if (!string.IsNullOrEmpty(sBase) && Directory.Exists(sBase))
+            {
+                try
+                {
+                    foreach (var userDir in Directory.GetDirectories(sBase))
+                    {
+                        candidates.Add(Path.Combine(userDir, "892970", "remote", "characters"));
+                    }
+                }
+                catch { }
+            }
+        }
+
+        return candidates.FirstOrDefault(Directory.Exists);
+    }
+
+    public static (bool Success, string Message) OpenSaveFolder(string? filePath)
+    {
+        try
+        {
+            string? fullFilePath = !string.IsNullOrWhiteSpace(filePath) ? Path.GetFullPath(filePath) : null;
+            string? targetDir = !string.IsNullOrEmpty(fullFilePath) ? Path.GetDirectoryName(fullFilePath) : null;
+
+            if (string.IsNullOrEmpty(targetDir) || !Directory.Exists(targetDir))
+            {
+                targetDir = GetDefaultCharactersDirectory();
+            }
+
+            if (string.IsNullOrEmpty(targetDir) || !Directory.Exists(targetDir))
+            {
+                return (false, "No character save folder found on disk.");
+            }
+
+            bool fileExists = !string.IsNullOrEmpty(fullFilePath) && File.Exists(fullFilePath);
+
+            if (OperatingSystem.IsWindows())
+            {
+                string args = fileExists
+                    ? $"/select,\"{fullFilePath}\""
+                    : $"\"{Path.GetFullPath(targetDir)}\"";
+
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = args,
+                    UseShellExecute = false
+                });
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                var psi = new ProcessStartInfo("open") { UseShellExecute = false };
+                if (fileExists)
+                {
+                    psi.ArgumentList.Add("-R");
+                    psi.ArgumentList.Add(fullFilePath!);
+                }
+                else
+                {
+                    psi.ArgumentList.Add(targetDir);
+                }
+                Process.Start(psi);
+            }
+            else
+            {
+                var psi = new ProcessStartInfo("xdg-open") { UseShellExecute = false };
+                psi.ArgumentList.Add(targetDir);
+                Process.Start(psi);
+            }
+
+            return (true, $"Opened save folder: {targetDir}");
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to open save folder: {ex.Message}");
+        }
     }
 }
