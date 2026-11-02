@@ -1649,6 +1649,16 @@
                         <Setter Property="BorderBrush" Value="#881337" />
                         <Setter Property="Foreground" Value="#FDA4AF" />
                     </Style>
+                    <Style Selector="Button.qty-btn.upgrade">
+                        <Setter Property="Background" Value="#241935" />
+                        <Setter Property="BorderBrush" Value="#8B5CF6" />
+                        <Setter Property="Foreground" Value="#DDD6FE" />
+                    </Style>
+                    <Style Selector="Button.qty-btn.upgrade-active">
+                        <Setter Property="Background" Value="#132B20" />
+                        <Setter Property="BorderBrush" Value="#10B981" />
+                        <Setter Property="Foreground" Value="#6EE7B7" />
+                    </Style>
                 </TabItem.Styles>
 
                 <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
@@ -1680,8 +1690,14 @@
                         <!-- Required Stations Card -->
                         <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="7" Padding="12,8" Margin="0,0,8,0">
                             <StackPanel Spacing="2">
-                                <TextBlock Text="REQUIRED STATIONS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
-                                <SelectableTextBlock Text="{Binding BuildStationsSummary}" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" ToolTip.Tip="{Binding BuildStationsSummary}" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="REQUIRED STATIONS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                    <Border Grid.Column="1" Background="#361822" BorderBrush="#BE123C" BorderThickness="1" CornerRadius="3" Padding="5,1" IsVisible="{Binding HasMissingStations}">
+                                        <TextBlock Text="Missing ⚠️" FontSize="9" FontWeight="Bold" Foreground="#FDA4AF" />
+                                    </Border>
+                                </Grid>
+                                <SelectableTextBlock Text="{Binding BuildStationsSummary}" FontSize="12.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" ToolTip.Tip="{Binding BuildStationsSummary}" />
+                                <Button Classes="qty-btn primary" Content="+ Add Missing Stations" Command="{Binding AddAllMissingStationsCommand}" IsVisible="{Binding HasMissingStations}" Padding="6,2" FontSize="10" HorizontalAlignment="Left" Margin="0,2,0,0" ToolTip.Tip="Add 1x of all missing required crafting stations to your build list" />
                             </StackPanel>
                         </Border>
 
@@ -1851,7 +1867,7 @@
 
                         <!-- COLUMN 1: SELECTED BUILD PIECES -->
                         <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
-                            <Grid RowDefinitions="Auto,Auto,*">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
 
                                 <!-- Header & Clear Button -->
                                 <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
@@ -1919,8 +1935,88 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- MISSING REQUIRED STATIONS QUICK-ADD BANNER -->
+                                <Border Grid.Row="2" Background="#261A12" BorderBrush="#D97706" BorderThickness="1.5" CornerRadius="6" Padding="8,6" Margin="0,0,0,8" IsVisible="{Binding HasMissingStations}">
+                                    <Grid RowDefinitions="Auto,Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <TextBlock Text="⚠️" FontSize="12" VerticalAlignment="Center" />
+                                                <TextBlock Text="Required Stations Missing in Build:" FontSize="11" FontWeight="Bold" Foreground="#FBBF24" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Classes="qty-btn primary" Content="+ Add All" Command="{Binding AddAllMissingStationsCommand}" Padding="6,2" FontSize="10" ToolTip.Tip="Add 1x of each missing station to build list" />
+                                        </Grid>
+
+                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding MissingStations}" Margin="0,5,0,0">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:MissingStationItem">
+                                                    <Button Classes="qty-btn primary"
+                                                            Content="{Binding ButtonText}"
+                                                            Command="{Binding AddCommand}"
+                                                            ToolTip.Tip="{Binding ToolTipText}"
+                                                            FontSize="10.5"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,3" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Border>
+
+                                <!-- STATION UPGRADES AVAILABLE BANNER -->
+                                <Border Grid.Row="3" Background="#1D172A" BorderBrush="#8B5CF6" BorderThickness="1.5" CornerRadius="6" Padding="8,6" Margin="0,0,0,8" IsVisible="{Binding HasStationUpgradeGroups}">
+                                    <Grid RowDefinitions="Auto,Auto">
+                                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <TextBlock Text="⚡" FontSize="12" VerticalAlignment="Center" Foreground="#C084FC" />
+                                                <TextBlock Text="Crafting Station Upgrades Available:" FontSize="11" FontWeight="Bold" Foreground="#E9D5FF" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding ActiveStationUpgradeGroups}" Margin="0,5,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:StationUpgradeGroup">
+                                                    <Border Background="#13101C" BorderBrush="#3B2D54" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,0,0,4">
+                                                        <Grid RowDefinitions="Auto,Auto">
+                                                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,3">
+                                                                <TextBlock Grid.Column="0" Text="{Binding StationName, StringFormat='{}{0} Extensions:'}" FontWeight="Bold" FontSize="10.5" Foreground="#F3E8FF" VerticalAlignment="Center" />
+                                                                <Button Grid.Column="1" Classes="qty-btn upgrade" Content="+ Add All Missing" Command="{Binding AddAllMissingCommand}" Padding="5,1" FontSize="9.5" IsVisible="{Binding HasMissingUpgrades}" ToolTip.Tip="Add all unselected upgrades for this station" />
+                                                            </Grid>
+
+                                                            <ItemsControl Grid.Row="1" ItemsSource="{Binding Upgrades}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="m:StationUpgradeOption">
+                                                                        <Button Classes="qty-btn"
+                                                                                Classes.upgrade-active="{Binding IsInSelectedList}"
+                                                                                Classes.upgrade="{Binding !IsInSelectedList}"
+                                                                                Content="{Binding ButtonText}"
+                                                                                Command="{Binding AddCommand}"
+                                                                                ToolTip.Tip="{Binding ToolTipText}"
+                                                                                FontSize="10"
+                                                                                Padding="5,2"
+                                                                                Margin="0,0,4,3" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Border>
+
                                 <!-- Empty State -->
-                                <Border Grid.Row="2"
+                                <Border Grid.Row="4"
                                         Background="#131922"
                                         BorderBrush="#232D3D"
                                         BorderThickness="1"
@@ -1940,7 +2036,7 @@
                                 </Border>
 
                                 <!-- Selected Pieces List -->
-                                <ListBox Grid.Row="2"
+                                <ListBox Grid.Row="4"
                                          Classes="build-list"
                                          ItemsSource="{Binding SelectedBuildPieces}"
                                          IsVisible="{Binding HasSelectedBuildPieces}">
@@ -1991,6 +2087,48 @@
 
                                                     <!-- Bottom Row: Piece Subtotal Resources -->
                                                     <SelectableTextBlock Text="{Binding SubtotalSummary}" FontSize="11" Foreground="{StaticResource ValheimCyanBrush}" TextWrapping="Wrap" />
+
+                                                    <!-- Missing Required Station Prompt -->
+                                                    <Border Background="#2B1D12" BorderBrush="#B45309" BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="0,2,0,0" IsVisible="{Binding NeedsStationPiece}">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                                <TextBlock Text="⚠️" FontSize="10" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding MissingStationName, StringFormat='Requires {0} in build'}" FontSize="10" FontWeight="SemiBold" Foreground="#FCD34D" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                            <Button Grid.Column="1" Classes="qty-btn primary" Content="{Binding MissingStationName, StringFormat='+ {0}'}" Command="{Binding AddRequiredStationCommand}" FontSize="10" Padding="5,1" ToolTip.Tip="Add 1x required crafting station to build list" />
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <!-- Station Upgrades Prompt for Crafting Station pieces -->
+                                                    <Border Background="#1A1526" BorderBrush="#4C3575" BorderThickness="1" CornerRadius="4" Padding="6,4" Margin="0,2,0,0" IsVisible="{Binding HasUpgradeGroup}">
+                                                        <StackPanel Spacing="3">
+                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                <TextBlock Grid.Column="0" Text="{Binding UpgradeGroup.StatusSummary, StringFormat='⚡ Upgrades ({0})'}" FontSize="10" FontWeight="Bold" Foreground="#C084FC" VerticalAlignment="Center" />
+                                                                <Button Grid.Column="1" Classes="qty-btn upgrade" Content="+ Add All" Command="{Binding UpgradeGroup.AddAllMissingCommand}" FontSize="9.5" Padding="4,1" IsVisible="{Binding UpgradeGroup.HasMissingUpgrades}" ToolTip.Tip="Add all unselected upgrades for this station" />
+                                                            </Grid>
+
+                                                            <ItemsControl ItemsSource="{Binding UpgradeGroup.Upgrades}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="m:StationUpgradeOption">
+                                                                        <Button Classes="qty-btn"
+                                                                                Classes.upgrade-active="{Binding IsInSelectedList}"
+                                                                                Classes.upgrade="{Binding !IsInSelectedList}"
+                                                                                Content="{Binding ButtonText}"
+                                                                                Command="{Binding AddCommand}"
+                                                                                ToolTip.Tip="{Binding ToolTipText}"
+                                                                                FontSize="9.5"
+                                                                                Padding="4,2"
+                                                                                Margin="0,0,4,2" />
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Border>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>

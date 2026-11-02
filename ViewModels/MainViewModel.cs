@@ -291,6 +291,20 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _hasSavedPlans;
 
+    // Station Assistance & Upgrades State
+    public ObservableCollection<MissingStationItem> MissingStations { get; } = new();
+
+    [ObservableProperty]
+    private bool _hasMissingStations;
+
+    [ObservableProperty]
+    private string _missingStationsSummary = string.Empty;
+
+    public ObservableCollection<StationUpgradeGroup> ActiveStationUpgradeGroups { get; } = new();
+
+    [ObservableProperty]
+    private bool _hasStationUpgradeGroups;
+
     public bool HasSelectedBuildPieces => SelectedBuildPieces.Count > 0;
     public bool HasNoSelectedBuildPieces => SelectedBuildPieces.Count == 0;
     public bool HasBuildNoPortalItems => BuildNoPortalCount > 0;
@@ -1447,7 +1461,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 piece,
                 amount,
                 RecalculateBuildResources,
-                RemoveSelectedBuildEntry);
+                RemoveSelectedBuildEntry,
+                AddStationByName);
             _selectedBuildById[piece.Id] = entry;
             SelectedBuildPieces.Add(entry);
             OnPropertyChanged(nameof(HasSelectedBuildPieces));
@@ -1700,6 +1715,49 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
 
+    public void AddStationByName(string stationName)
+    {
+        if (string.IsNullOrEmpty(stationName)) return;
+        if (BuildStationRegistry.StationNameToPieceId.TryGetValue(stationName, out var pieceId))
+        {
+            var piece = _allBuildPieces.FirstOrDefault(p => p.Id.Equals(pieceId, StringComparison.OrdinalIgnoreCase));
+            if (piece != null)
+            {
+                AddBuildPieceByAmount(piece, 1);
+            }
+        }
+    }
+
+    [RelayCommand]
+    public void AddMissingStation(MissingStationItem? item)
+    {
+        if (item != null)
+        {
+            AddBuildPieceByAmount(item.StationPiece, 1);
+        }
+    }
+
+    [RelayCommand]
+    public void AddAllMissingStations()
+    {
+        var items = MissingStations.ToList();
+        foreach (var item in items)
+        {
+            AddBuildPieceByAmount(item.StationPiece, 1);
+        }
+    }
+
+    public void AddAllMissingUpgrades(StationUpgradeGroup group)
+    {
+        foreach (var upg in group.Upgrades)
+        {
+            if (!_selectedBuildById.ContainsKey(upg.UpgradePiece.Id))
+            {
+                AddBuildPieceByAmount(upg.UpgradePiece, 1);
+            }
+        }
+    }
+
     private sealed class ResourceAccumulator
     {
         public required BuildIngredientDef Def { get; init; }
@@ -1721,6 +1779,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             BuildBagCoverageSummary = Profile != null
                 ? $"Comparing with {Profile.Name}'s bag"
                 : "No character loaded";
+            MissingStations.Clear();
+            HasMissingStations = false;
+            MissingStationsSummary = string.Empty;
+            ActiveStationUpgradeGroups.Clear();
+            HasStationUpgradeGroups = false;
             TotalBuildResources = EmptyBuildResourceList;
             return;
         }
@@ -1729,12 +1792,76 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         var stations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var byToken = new Dictionary<string, ResourceAccumulator>(StringComparer.OrdinalIgnoreCase);
 
+        // Track missing required stations and station upgrades
+        MissingStations.Clear();
+        ActiveStationUpgradeGroups.Clear();
+
+        var stationPiecesInList = new HashSet<string>(_selectedBuildById.Keys, StringComparer.OrdinalIgnoreCase);
+        var requiredStationPieceCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var entry in SelectedBuildPieces)
         {
             totalPieces += entry.Quantity;
             if (entry.Piece.HasStation)
             {
-                stations.Add(entry.Piece.Station);
+                string stName = entry.Piece.Station;
+                stations.Add(stName);
+
+                if (BuildStationRegistry.StationNameToPieceId.TryGetValue(stName, out var stPieceId))
+                {
+                    bool isStationInList = stationPiecesInList.Contains(stPieceId);
+                    entry.NeedsStationPiece = !isStationInList;
+                    entry.MissingStationName = isStationInList ? string.Empty : stName;
+
+                    if (!isStationInList)
+                    {
+                        requiredStationPieceCounts[stName] = requiredStationPieceCounts.GetValueOrDefault(stName, 0) + 1;
+                    }
+                }
+                else
+                {
+                    entry.NeedsStationPiece = false;
+                    entry.MissingStationName = string.Empty;
+                }
+            }
+            else
+            {
+                entry.NeedsStationPiece = false;
+                entry.MissingStationName = string.Empty;
+            }
+
+            // Check if this piece is a crafting station that has upgrades
+            if (BuildStationRegistry.StationPieceIdToUpgradePieceIds.TryGetValue(entry.Piece.Id, out var upgIds))
+            {
+                if (entry.UpgradeGroup == null)
+                {
+                    var options = new List<StationUpgradeOption>(upgIds.Length);
+                    foreach (var upgId in upgIds)
+                    {
+                        var upgPiece = _allBuildPieces.FirstOrDefault(p => p.Id.Equals(upgId, StringComparison.OrdinalIgnoreCase));
+                        if (upgPiece != null)
+                        {
+                            bool isInList = stationPiecesInList.Contains(upgId);
+                            options.Add(new StationUpgradeOption(upgPiece, entry.Piece.Name, isInList, p => AddBuildPieceByAmount(p, 1)));
+                        }
+                    }
+
+                    entry.UpgradeGroup = new StationUpgradeGroup(entry.Piece, options, AddAllMissingUpgrades);
+                }
+                else
+                {
+                    foreach (var opt in entry.UpgradeGroup.Upgrades)
+                    {
+                        opt.IsInSelectedList = stationPiecesInList.Contains(opt.UpgradePiece.Id);
+                    }
+                    entry.UpgradeGroup.RefreshCounts();
+                }
+
+                ActiveStationUpgradeGroups.Add(entry.UpgradeGroup);
+            }
+            else
+            {
+                entry.UpgradeGroup = null;
             }
 
             foreach (var ing in entry.Piece.Resources)
@@ -1750,10 +1877,50 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             }
         }
 
+        foreach (var (stName, reqCount) in requiredStationPieceCounts)
+        {
+            if (BuildStationRegistry.StationNameToPieceId.TryGetValue(stName, out var stPieceId))
+            {
+                var stPiece = _allBuildPieces.FirstOrDefault(p => p.Id.Equals(stPieceId, StringComparison.OrdinalIgnoreCase));
+                if (stPiece != null)
+                {
+                    MissingStations.Add(new MissingStationItem
+                    {
+                        StationName = stName,
+                        StationPiece = stPiece,
+                        RequiredByPiecesCount = reqCount,
+                        OnAddRequested = piece => AddBuildPieceByAmount(piece, 1)
+                    });
+                }
+            }
+        }
+
+        HasMissingStations = MissingStations.Count > 0;
+        HasStationUpgradeGroups = ActiveStationUpgradeGroups.Any(g => g.HasMissingUpgrades);
+
+        if (HasMissingStations)
+        {
+            MissingStationsSummary = MissingStations.Count == 1
+                ? $"⚠️ Missing Station: {MissingStations[0].StationName} is required by your build"
+                : $"⚠️ Missing Stations: {string.Join(", ", MissingStations.Select(m => m.StationName))} are required by your build";
+        }
+        else
+        {
+            MissingStationsSummary = stations.Count > 0 ? "✓ All required stations included in build" : string.Empty;
+        }
+
         BuildTotalPiecesCount = totalPieces;
-        BuildStationsSummary = stations.Count > 0
-            ? string.Join(", ", stations.OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
-            : "No Station Required";
+        if (stations.Count > 0)
+        {
+            string listStr = string.Join(", ", stations.OrderBy(s => s, StringComparer.OrdinalIgnoreCase));
+            BuildStationsSummary = HasMissingStations
+                ? $"{listStr} ({MissingStations.Count} missing ⚠️)"
+                : $"{listStr} (All in list ✓)";
+        }
+        else
+        {
+            BuildStationsSummary = "No Station Required";
+        }
 
         // Build character inventory lookup if a character profile is loaded
         Dictionary<string, long>? invByPrefab = null;

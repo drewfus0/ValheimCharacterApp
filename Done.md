@@ -406,6 +406,18 @@ To satisfy the strict constraints:
      - **`✕`**: Deletes a saved plan with confirmation notice.
      - **`📤 Export` / `📥 Import`**: Save and load build plans to/from `.json` files via system file dialogs for backup and sharing.
 
+17. **Crafting Station Upgrades Quick-Add & Missing Station Requirements Assistance**:
+   - [x] **Missing Station Requirements Assistance**:
+     - Automatically scans all selected build pieces for required crafting stations (*Workbench*, *Stonecutter*, *Forge*, *Black Forge*, *Artisan Table*, *Galdr Table*).
+     - Highlights missing required station pieces with amber alert badges both in the **Required Stations** KPI card and in a dedicated **Missing Required Stations** quick-add banner above the selected pieces list.
+     - Provides one-click buttons (`[+1 StationName]` and `[+ Add All]`), plus inline alerts on every individual piece card requiring that station (e.g. `⚠️ Requires Stonecutter in build [+ Stonecutter]`).
+     - Fully handles chained dependencies (e.g. adding *Stone Wall* needs *Stonecutter*, and *Stonecutter* needs *Workbench*).
+   - [x] **Station Upgrades / Extensions Quick-Add**:
+     - Maps all 25 station extensions across *Workbench* (Chopping Block, Tanning Rack, Adze, Tool Shelf), *Forge* (6 extensions), *Cauldron* (6 extensions), *Black Forge* (5 extensions), *Galdr Table* (4 extensions), and *Artisan Table* (Artisan Press).
+     - When any crafting station is in the selected pieces list, reveals an interactive upgrades panel both on the station's card and in a dedicated **Station Upgrades Available** toolbar banner.
+     - Shows real-time inclusion status (`✓ Included` vs `+ UpgradeName`), tooltips with material costs, and a one-click **`+ Add All Missing`** button to instantly upgrade stations to maximum tier.
+
+
 
 
 

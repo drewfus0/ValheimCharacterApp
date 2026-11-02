@@ -216,21 +216,36 @@ public sealed partial class SelectedBuildPieceEntry : ObservableObject
     public BuildPieceItem Piece { get; }
     private readonly Action? _onChanged;
     private readonly Action<SelectedBuildPieceEntry>? _onRemoveRequested;
+    private readonly Action<string>? _onAddStationRequested;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuantityText))]
     [NotifyPropertyChangedFor(nameof(SubtotalSummary))]
     private int _quantity;
 
+    [ObservableProperty]
+    private bool _needsStationPiece;
+
+    [ObservableProperty]
+    private string _missingStationName = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpgradeGroup))]
+    private StationUpgradeGroup? _upgradeGroup;
+
+    public bool HasUpgradeGroup => UpgradeGroup != null;
+
     public SelectedBuildPieceEntry(
         BuildPieceItem piece,
         int initialQuantity,
         Action? onChanged,
-        Action<SelectedBuildPieceEntry>? onRemoveRequested)
+        Action<SelectedBuildPieceEntry>? onRemoveRequested,
+        Action<string>? onAddStationRequested = null)
     {
         Piece = piece;
         _onChanged = onChanged;
         _onRemoveRequested = onRemoveRequested;
+        _onAddStationRequested = onAddStationRequested;
         _quantity = Math.Clamp(initialQuantity, 1, 99999);
         Piece.SelectedQuantity = _quantity;
     }
@@ -314,6 +329,15 @@ public sealed partial class SelectedBuildPieceEntry : ObservableObject
     {
         _onRemoveRequested?.Invoke(this);
     }
+
+    [RelayCommand]
+    private void AddRequiredStation()
+    {
+        if (!string.IsNullOrEmpty(MissingStationName))
+        {
+            _onAddStationRequested?.Invoke(MissingStationName);
+        }
+    }
 }
 
 public sealed class BuildResourceTotalItem
@@ -374,6 +398,115 @@ public sealed class BuildResourceTotalItem
     public IBrush BagStatusForeground =>
         IsSatisfiedInBag ? ReadyBadgeFg : (InBagAmount > 0 ? PartialBadgeFg : MissingBadgeFg);
 }
+
+public static class BuildStationRegistry
+{
+    public static readonly IReadOnlyDictionary<string, string> StationNameToPieceId = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Workbench"] = "piece_workbench",
+        ["Stonecutter"] = "piece_stonecutter",
+        ["Forge"] = "forge",
+        ["Black Forge"] = "blackforge",
+        ["Artisan Table"] = "piece_artisanstation",
+        ["Galdr Table"] = "piece_magetable"
+    };
+
+    public static readonly IReadOnlyDictionary<string, string[]> StationPieceIdToUpgradePieceIds = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["piece_workbench"] = new[] { "piece_workbench_ext1", "piece_workbench_ext2", "piece_workbench_ext3", "piece_workbench_ext4" },
+        ["forge"] = new[] { "forge_ext2", "forge_ext5", "forge_ext1", "forge_ext6", "forge_ext3", "forge_ext4" },
+        ["piece_cauldron"] = new[] { "cauldron_ext1_spice", "cauldron_ext3_butchertable", "cauldron_ext4_pots", "cauldron_ext5_mortarandpestle", "cauldron_ext6_rollingpins", "cauldron_ext7_smoker" },
+        ["blackforge"] = new[] { "blackforge_ext1", "blackforge_ext2_vise", "blackforge_ext3_metalcutter", "blackforge_ext4_gemcutter", "blackforge_ext5_apron" },
+        ["piece_magetable"] = new[] { "piece_magetable_ext", "piece_magetable_ext2", "piece_magetable_ext3", "piece_magetable_ext4" },
+        ["piece_artisanstation"] = new[] { "artisan_ext1" }
+    };
+}
+
+public sealed partial class MissingStationItem : ObservableObject
+{
+    public string StationName { get; init; } = string.Empty;
+    public BuildPieceItem StationPiece { get; init; } = null!;
+    public int RequiredByPiecesCount { get; init; }
+    public Action<BuildPieceItem>? OnAddRequested { get; init; }
+
+    public string ButtonText => $"+1 {StationPiece.Name}";
+    public string ToolTipText => $"Add 1x {StationPiece.Name} ({StationPiece.RecipeSummary}) — required by {RequiredByPiecesCount} selected piece(s)";
+
+    [RelayCommand]
+    private void Add()
+    {
+        OnAddRequested?.Invoke(StationPiece);
+    }
+}
+
+public sealed partial class StationUpgradeOption : ObservableObject
+{
+    public BuildPieceItem UpgradePiece { get; }
+    public string StationName { get; }
+    private readonly Action<BuildPieceItem> _onAddRequested;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ButtonText))]
+    [NotifyPropertyChangedFor(nameof(ToolTipText))]
+    private bool _isInSelectedList;
+
+    public StationUpgradeOption(BuildPieceItem upgradePiece, string stationName, bool isInList, Action<BuildPieceItem> onAddRequested)
+    {
+        UpgradePiece = upgradePiece;
+        StationName = stationName;
+        _isInSelectedList = isInList;
+        _onAddRequested = onAddRequested;
+    }
+
+    public string ButtonText => IsInSelectedList ? $"✓ {UpgradePiece.Name}" : $"+ {UpgradePiece.Name}";
+    public string ToolTipText => IsInSelectedList
+        ? $"{UpgradePiece.Name} is in build list ({UpgradePiece.RecipeSummary})"
+        : $"Add {UpgradePiece.Name} ({UpgradePiece.RecipeSummary}) to build list";
+
+    [RelayCommand]
+    private void Add()
+    {
+        _onAddRequested(UpgradePiece);
+    }
+}
+
+public sealed partial class StationUpgradeGroup : ObservableObject
+{
+    public BuildPieceItem StationPiece { get; }
+    public string StationName => StationPiece.Name;
+    public IReadOnlyList<StationUpgradeOption> Upgrades { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusSummary))]
+    [NotifyPropertyChangedFor(nameof(HasMissingUpgrades))]
+    private int _includedUpgradesCount;
+
+    public int TotalUpgradesCount => Upgrades.Count;
+    public bool HasMissingUpgrades => IncludedUpgradesCount < TotalUpgradesCount;
+    public string StatusSummary => $"{IncludedUpgradesCount} of {TotalUpgradesCount} upgrades included";
+
+    private readonly Action<StationUpgradeGroup> _onAddAllRequested;
+
+    public StationUpgradeGroup(BuildPieceItem stationPiece, IReadOnlyList<StationUpgradeOption> upgrades, Action<StationUpgradeGroup> onAddAllRequested)
+    {
+        StationPiece = stationPiece;
+        Upgrades = upgrades;
+        _onAddAllRequested = onAddAllRequested;
+        _includedUpgradesCount = upgrades.Count(u => u.IsInSelectedList);
+    }
+
+    public void RefreshCounts()
+    {
+        IncludedUpgradesCount = Upgrades.Count(u => u.IsInSelectedList);
+    }
+
+    [RelayCommand]
+    private void AddAllMissing()
+    {
+        _onAddAllRequested(this);
+    }
+}
+
 
 public sealed class SavedBuildPieceRecord
 {
