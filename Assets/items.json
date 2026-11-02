@@ -157,8 +157,8 @@
   },
   "1479220028": {
     "prefab": "Raspberry",
-    "name": "Raspberry",
-    "desc": "",
+    "name": "Raspberries",
+    "desc": "Sweet and delicious.",
     "category": "Misc"
   },
   "-1663427654": {
@@ -193,8 +193,8 @@
   },
   "-1899504733": {
     "prefab": "Cloudberry",
-    "name": "Cloudberry",
-    "desc": "",
+    "name": "Cloudberries",
+    "desc": "The gold of the forest.",
     "category": "Misc"
   },
   "443137929": {
@@ -877,8 +877,8 @@
   },
   "-1474822598": {
     "prefab": "MushroomMagecap",
-    "name": "MushroomMagecap",
-    "desc": "",
+    "name": "Magecap",
+    "desc": "A mushroom commonly used in a sorcerer's diet.",
     "category": "Misc"
   },
   "1263128497": {
@@ -1417,8 +1417,8 @@
   },
   "948710046": {
     "prefab": "FeastMistlands_Material",
-    "name": "FeastMistlands_Material",
-    "desc": "",
+    "name": "Mushrooms Galore à la Mistlands",
+    "desc": "The time has come for mushroom enthusiasts to rejoice! Try different kinds of mushrooms, mushroom marinated seeker meat and mushroom-filled misthare, and don't miss out on the tasty sap dressing.",
     "category": "Material"
   },
   "-1562420736": {
@@ -1855,8 +1855,8 @@
   },
   "-921729736": {
     "prefab": "MeadHealthMajor",
-    "name": "MeadHealthMajor",
-    "desc": "",
+    "name": "Major Healing Mead",
+    "desc": "Restores health.",
     "category": "Consumable"
   },
   "-1719994617": {
@@ -2281,8 +2281,8 @@
   },
   "-335094221": {
     "prefab": "CookedBjornMeat",
-    "name": "CookedBjornMeat",
-    "desc": "",
+    "name": "Cooked Bear Meat",
+    "desc": "Tastes like victory.",
     "category": "Consumable"
   },
   "2014622831": {
@@ -2611,8 +2611,8 @@
   },
   "-1120477775": {
     "prefab": "FeastMountains_Material",
-    "name": "FeastMountains_Material",
-    "desc": "",
+    "name": "Hearty Mountain Logger's Stew",
+    "desc": "Gather around this steaming pot full of deliciousness and warm yourselves up again after a day out in the cold. The usually tough and chewey wolf meat has become tender enough to practically melt in your mouth, and the onions and carrots are made even tastier with exciting spices.",
     "category": "Material"
   },
   "-1599153329": {
@@ -3955,8 +3955,8 @@
   },
   "920031124": {
     "prefab": "MeadHealthMinor",
-    "name": "MeadHealthMinor",
-    "desc": "",
+    "name": "Minor Healing Mead",
+    "desc": "Restores health.",
     "category": "Consumable"
   },
   "730872782": {
@@ -4225,8 +4225,8 @@
   },
   "-153368080": {
     "prefab": "MeadHealthLingering",
-    "name": "MeadHealthLingering",
-    "desc": "",
+    "name": "Lingering Healing Mead",
+    "desc": "Increases health regeneration.",
     "category": "Consumable"
   },
   "1894764506": {
@@ -4351,8 +4351,8 @@
   },
   "-1559009424": {
     "prefab": "CookedDeerMeat",
-    "name": "CookedDeerMeat",
-    "desc": "",
+    "name": "Cooked Deer Meat",
+    "desc": "All that running paid off.",
     "category": "Consumable"
   },
   "1527524242": {
@@ -4477,8 +4477,8 @@
   },
   "949079627": {
     "prefab": "FeastMeadows_Material",
-    "name": "FeastMeadows_Material",
-    "desc": "",
+    "name": "Whole Roasted Meadow Boar",
+    "desc": "A boar that has been roasted to perfection, glazed and served atop a bed of greens, with additional cuts of meat on the side. A feast like this is sure to fill your stomach and brighten your day!",
     "category": "Consumable"
   },
   "-2011097161": {
@@ -4633,8 +4633,8 @@
   },
   "-2129772541": {
     "prefab": "FeastAshlands_Material",
-    "name": "FeastAshlands_Material",
-    "desc": "",
+    "name": "Ashlands Gourmet Bowl",
+    "desc": "It's hard to tell whether the steam coming off of this dish is because it's freshly cooked or because of the asksvin meat in it. Either way, the spiced meat together with the vineberries and fiddlehead sprouts is so delicious that it doesn't matter!",
     "category": "Material"
   },
   "802779077": {
@@ -4837,8 +4837,8 @@
   },
   "-1873543957": {
     "prefab": "FeastBlackforest_Material",
-    "name": "FeastBlackforest_Material",
-    "desc": "",
+    "name": "Black Forest Buffet Platter",
+    "desc": "You won't be able to resist this platter of delights from the Black Forest! Venison sirloin steaks are served together with spiced thistles and carrots, and the whole meal is tied together with delicious jams. Just have one more bite!",
     "category": "Material"
   },
   "-685185831": {
@@ -4927,8 +4927,8 @@
   },
   "1736129798": {
     "prefab": "MagicallyStuffedShroom",
-    "name": "MagicallyStuffedShroom",
-    "desc": "",
+    "name": "Stuffed Mushroom",
+    "desc": "Bursting with magical flavour.",
     "category": "Misc"
   },
   "-326315518": {
@@ -5599,8 +5599,8 @@
   },
   "-936973414": {
     "prefab": "FeastOceans_Material",
-    "name": "FeastOceans_Material",
-    "desc": "",
+    "name": "Sailor's Bounty",
+    "desc": "Fish, fish, and more fish! And also serpent meat, cut to look like fish! Explore the flavours of the Ocean, along with some grilled greens for those still practicing their sea legs.",
     "category": "Material"
   },
   "-530744255": {
@@ -5803,8 +5803,8 @@
   },
   "-1338285604": {
     "prefab": "CookedSealBlubber",
-    "name": "CookedSealBlubber",
-    "desc": "",
+    "name": "Cooked Seal Blubber",
+    "desc": "A chewy meat, with an aftertaste of remorse.",
     "category": "Misc"
   },
   "2114938157": {
@@ -5959,8 +5959,8 @@
   },
   "647021439": {
     "prefab": "MeadFrostResist",
-    "name": "MeadFrostResist",
-    "desc": "",
+    "name": "Frost Resistance Mead",
+    "desc": "Protects against the cold.",
     "category": "Consumable"
   },
   "1603155848": {
@@ -6559,8 +6559,8 @@
   },
   "1642727523": {
     "prefab": "CookedMooseMeat",
-    "name": "CookedMooseMeat",
-    "desc": "",
+    "name": "Cooked Moose Meat",
+    "desc": "This meat is lean yet full of flavour.",
     "category": "Consumable"
   },
   "812270783": {
@@ -6739,8 +6739,8 @@
   },
   "-1382234189": {
     "prefab": "MeadPoisonResist",
-    "name": "MeadPoisonResist",
-    "desc": "",
+    "name": "Poison Resistance Mead",
+    "desc": "Fortifies you against poison.",
     "category": "Consumable"
   },
   "-1764538796": {
@@ -6991,8 +6991,8 @@
   },
   "-1416734660": {
     "prefab": "MeadHealthMedium",
-    "name": "MeadHealthMedium",
-    "desc": "",
+    "name": "Medium Healing Mead",
+    "desc": "Restores health.",
     "category": "Consumable"
   },
   "-697259636": {
@@ -7009,8 +7009,8 @@
   },
   "111462848": {
     "prefab": "FeastSwamps_Material",
-    "name": "FeastSwamps_Material",
-    "desc": "",
+    "name": "Swamp Dweller's Delight",
+    "desc": "Who knew that leeches were edible? With the correct preparation (lots of cooking and lots of seasoning) you will be able to serve them in this feast for the culinary brave. For those who have a sensitive stomach, there are also tasty skewers of sausages and turnips on the side.",
     "category": "Material"
   },
   "-927843224": {
@@ -7039,8 +7039,8 @@
   },
   "501188774": {
     "prefab": "FirConeFrost",
-    "name": "FirConeFrost",
-    "desc": "",
+    "name": "Timberwood Cone",
+    "desc": "Plant it to grow a timberwood tree.",
     "category": "Material"
   },
   "248299036": {
@@ -7603,8 +7603,8 @@
   },
   "-1620577410": {
     "prefab": "MushroomJotunPuffs",
-    "name": "MushroomJotunPuffs",
-    "desc": "",
+    "name": "Jotun Puffs",
+    "desc": "An invigorating mushroom that can be used for cooking.",
     "category": "Misc"
   },
   "432248582": {
@@ -8185,8 +8185,8 @@
   },
   "264964714": {
     "prefab": "CookedHareMeat",
-    "name": "CookedHareMeat",
-    "desc": "",
+    "name": "Cooked Hare Meat",
+    "desc": "Stringy but flavorful.",
     "category": "Consumable"
   },
   "-887056399": {
@@ -8581,8 +8581,8 @@
   },
   "-1494080700": {
     "prefab": "FeastPlains_Material",
-    "name": "FeastPlains_Material",
-    "desc": "",
+    "name": "Plains Pie Picnic",
+    "desc": "There's nothing plain about this feast! Enjoy pies and loaves fresh from the oven, both sweet and savoury, and experience the culinary equivalent of a hug.",
     "category": "Material"
   },
   "-1819834831": {
@@ -8647,8 +8647,8 @@
   },
   "-90783900": {
     "prefab": "CookedMeat",
-    "name": "CookedMeat",
-    "desc": "",
+    "name": "Cooked Boar Meat",
+    "desc": "An earthly taste.",
     "category": "Consumable"
   },
   "-589925683": {
@@ -8719,8 +8719,8 @@
   },
   "-84633224": {
     "prefab": "CookedBoneMawSerpentMeat",
-    "name": "CookedBoneMawSerpentMeat",
-    "desc": "",
+    "name": "Cooked Bonemaw Meat",
+    "desc": "The boiling sea did nothing to this meat, but grilling it over the fire has given it a delightful crisp.",
     "category": "Consumable"
   },
   "1257287840": {
@@ -9007,8 +9007,8 @@
   },
   "-1653997440": {
     "prefab": "WolfMeatSkewer",
-    "name": "WolfMeatSkewer",
-    "desc": "",
+    "name": "Wolf Skewer",
+    "desc": "Dripping with taste.",
     "category": "Consumable"
   },
   "165964137": {
@@ -9067,8 +9067,8 @@
   },
   "-313067966": {
     "prefab": "FeastDeepNorth_Material",
-    "name": "FeastDeepNorth_Material",
-    "desc": "",
+    "name": "Grand Feast of the North",
+    "desc": "Warming and filling, this meal will sustain you even during the coldest of days. Porridge and pancakes pair well with jams and sausages, making it hard not to come back for a second helping!",
     "category": "Material"
   },
   "-349799969": {
@@ -9625,8 +9625,8 @@
   },
   "-1497409489": {
     "prefab": "CookedAsksvinMeat",
-    "name": "CookedAsksvinMeat",
-    "desc": "",
+    "name": "Cooked Asksvin Tail",
+    "desc": "This meat has a potent and mature flavour, but is very tasty when grilled right.",
     "category": "Consumable"
   },
   "622849921": {
@@ -11041,8 +11041,8 @@
   },
   "-68620523": {
     "prefab": "CookedChickenMeat",
-    "name": "CookedChickenMeat",
-    "desc": "",
+    "name": "Cooked Chicken Meat",
+    "desc": "It tastes like chicken.",
     "category": "Consumable"
   },
   "1538534145": {
@@ -11569,8 +11569,8 @@
   },
   "-1357090580": {
     "prefab": "CookedWolfMeat",
-    "name": "CookedWolfMeat",
-    "desc": "",
+    "name": "Cooked Wolf Meat",
+    "desc": "A wild taste.",
     "category": "Consumable"
   },
   "2072888774": {
@@ -11857,8 +11857,8 @@
   },
   "-687491193": {
     "prefab": "CookedLoxMeat",
-    "name": "CookedLoxMeat",
-    "desc": "",
+    "name": "Cooked Lox Meat",
+    "desc": "A great hunk of tender meat, food fit for Valhalla!",
     "category": "Consumable"
   },
   "1191680629": {
@@ -12037,8 +12037,8 @@
   },
   "694889784": {
     "prefab": "CookedEgg",
-    "name": "CookedEgg",
-    "desc": "",
+    "name": "Cooked Egg",
+    "desc": "Sunny side up!",
     "category": "Misc"
   },
   "463220889": {
@@ -12073,8 +12073,8 @@
   },
   "-1559844418": {
     "prefab": "MushroomSmokePuff",
-    "name": "MushroomSmokePuff",
-    "desc": "",
+    "name": "Smoke Puff",
+    "desc": "Hopefully it tastes better after cooking.",
     "category": "Misc"
   },
   "307453894": {
@@ -12907,14 +12907,14 @@
   },
   "-1228635177": {
     "prefab": "CookedVoltureMeat",
-    "name": "CookedVoltureMeat",
-    "desc": "",
+    "name": "Cooked Volture Meat",
+    "desc": "A chewy and somewhat dry meat. Some seasoning would probably make it taste better, but it'll fill your stomach regardless.",
     "category": "Consumable"
   },
   "-2047937207": {
     "prefab": "Acorn",
-    "name": "Acorn",
-    "desc": "",
+    "name": "Acorns",
+    "desc": "Plant them to grow an oak tree.",
     "category": "Material"
   },
   "1409301310": {
@@ -14095,8 +14095,8 @@
   },
   "-1431804988": {
     "prefab": "CookedBugMeat",
-    "name": "CookedBugMeat",
-    "desc": "",
+    "name": "Cooked Seeker Meat",
+    "desc": "Succulent white meat. A true delicacy.",
     "category": "Consumable"
   },
   "-332886724": {
@@ -14205,6 +14205,18 @@
     "prefab": "chest_hildir3",
     "name": "Hildir's Bronze Chest",
     "desc": "",
+    "category": "Material"
+  },
+  "-1914201124": {
+    "prefab": "VineberrySeeds",
+    "name": "Vineberry Seeds",
+    "desc": "Looks like they could crumble at any moment.",
+    "category": "Material"
+  },
+  "-1052907593": {
+    "prefab": "VineGreenSeeds",
+    "name": "Ivy Seeds",
+    "desc": "These unassuming seeds can grow into vines that might overtake entire buildings.",
     "category": "Material"
   }
 }

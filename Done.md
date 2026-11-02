@@ -388,6 +388,14 @@ To satisfy the strict constraints:
    - [x] Added **`📂 Open Folder`** button to the Top App Bar (`Views/MainWindow.axaml` / `OpenSaveFolderCommand`) with a dynamic tooltip showing the resolved save folder path.
    - [x] Opens the active character's `.fch` folder in the OS file manager (`explorer.exe /select,"..."` on Windows to highlight the save file directly, `xdg-open` on Linux, and `open -R` on macOS), with fallback to discovered default Valheim character folders when no save is loaded.
 
+15. **Build Resources Planner Tab (`🧱 Build Resources`)**:
+   - [x] Bundled all **540** Valheim 1.0.21 buildable pieces with resource costs into `Assets/build_pieces.json` (*Hammer*: 394 incl. 7 seasonal pieces, *Cultivator*: 22, *Hoe*: 5, *Serving Tray*: 119) with localized & disambiguated names, authentic categories (*Building*, *Heavy Build*, *Crafting*, *Furniture*, *Misc*, *Farming & Terrain*, *Feasts & Platters*), crafting stations, progression biomes, non-teleportable flags, and exact inventory prefab mappings (plus enriched 40 food/seed/feast-material entries in `Assets/items.json`).
+   - [x] Added **3-column `🧱 Build Resources` tab** (`Views/MainWindow.axaml`, `Models/BuildPlannerModels.cs`, `ViewModels/MainViewModel.cs`):
+     - **Find & Add Build Pieces**: Multi-word diacritic-insensitive search across piece names, prefabs, stations, biomes, and ingredient names; Tool, Station, Biome, and Sort dropdowns; color-coded `CategoryFilterChip` pills; live `[×N in list]` badges; and `+1` / `+5` / `+10` quick-add buttons.
+     - **Selected Pieces**: Editable quantity input with `-10`, `-1`, `+1`, `+10`, remove (`✕`), `🗑 Clear All`, and live per-piece resource subtotals.
+     - **Total Resources**: Automatically sums shared materials across all selected pieces, highlights `🚫 No Portal` metals/ores, compares live against the loaded character's bag (`✓ In Bag` vs `Missing N`), shows per-piece breakdown tooltips, and provides one-click **`📋 Copy List`** clipboard export.
+
+
 
 
 

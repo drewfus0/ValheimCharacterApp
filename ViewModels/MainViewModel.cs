@@ -215,6 +215,96 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<MapPinRecord> FilteredWorldPins { get; } = new();
 
+    // Build Planner State
+    private static readonly List<BuildPieceItem> EmptyBuildPieceList = new(0);
+    private static readonly List<BuildResourceTotalItem> EmptyBuildResourceList = new(0);
+    private readonly List<BuildPieceItem> _allBuildPieces = new();
+    private readonly Dictionary<string, SelectedBuildPieceEntry> _selectedBuildById = new(StringComparer.OrdinalIgnoreCase);
+
+    [ObservableProperty]
+    private string _buildSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedBuildTool = "All Tools";
+
+    [ObservableProperty]
+    private string _selectedBuildStation = "All Stations";
+
+    [ObservableProperty]
+    private string _selectedBuildBiome = "All Biomes";
+
+    [ObservableProperty]
+    private string _selectedBuildSort = "Category & Biome";
+
+    [ObservableProperty]
+    private string _selectedBuildResourceSort = "Highest Quantity";
+
+    public IReadOnlyList<CategoryFilterChip> BuildCategoryChips { get; }
+
+    [ObservableProperty]
+    private List<BuildPieceItem> _filteredBuildPieces = EmptyBuildPieceList;
+
+    public ObservableCollection<SelectedBuildPieceEntry> SelectedBuildPieces { get; } = new();
+
+    [ObservableProperty]
+    private List<BuildResourceTotalItem> _totalBuildResources = EmptyBuildResourceList;
+
+    [ObservableProperty]
+    private string _buildCatalogSummary = string.Empty;
+
+    [ObservableProperty]
+    private long _buildTotalPiecesCount;
+
+    [ObservableProperty]
+    private int _buildSelectedTypesCount;
+
+    [ObservableProperty]
+    private int _buildUniqueResourcesCount;
+
+    [ObservableProperty]
+    private long _buildTotalResourceUnitsCount;
+
+    [ObservableProperty]
+    private string _buildStationsSummary = "None";
+
+    [ObservableProperty]
+    private string _buildBagCoverageSummary = "Select pieces to check bag";
+
+    [ObservableProperty]
+    private int _buildNoPortalCount;
+
+    [ObservableProperty]
+    private string _copyBuildListNotice = string.Empty;
+
+    public bool HasSelectedBuildPieces => SelectedBuildPieces.Count > 0;
+    public bool HasNoSelectedBuildPieces => SelectedBuildPieces.Count == 0;
+    public bool HasBuildNoPortalItems => BuildNoPortalCount > 0;
+
+    public List<string> BuildToolFilters { get; } = new()
+    {
+        "All Tools", "Hammer", "Cultivator", "Hoe", "Serving Tray"
+    };
+
+    public List<string> BuildStationFilters { get; } = new()
+    {
+        "All Stations", "Workbench", "Stonecutter", "Forge", "Black Forge", "Artisan Table", "Galdr Table", "No Station"
+    };
+
+    public List<string> BuildBiomeFilters { get; } = new()
+    {
+        "All Biomes", "Meadows", "Black Forest", "Ocean", "Swamp", "Mountain", "Plains", "Mistlands", "Ashlands", "Deep North"
+    };
+
+    public List<string> BuildSortOptions { get; } = new()
+    {
+        "Category & Biome", "Name (A - Z)", "Biome Progression", "Selected First"
+    };
+
+    public List<string> BuildResourceSortOptions { get; } = new()
+    {
+        "Highest Quantity", "Missing First", "Biome Progression", "Name (A - Z)"
+    };
+
     // Food Buffs
     public ObservableCollection<FoodBuff> ActiveFoods { get; } = new();
 
@@ -314,6 +404,17 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "Milestone"
     };
 
+    private static readonly string[] BuildCategoryNames =
+    {
+        "Building",
+        "Heavy Build",
+        "Crafting",
+        "Furniture",
+        "Misc",
+        "Farming & Terrain",
+        "Feasts & Platters"
+    };
+
     public MainViewModel()
     {
         SkillCategoryChips = SkillCategoryNames
@@ -332,6 +433,20 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             .Select(cat => new CategoryFilterChip(cat, AchievementItem.GetCategoryPalette(cat), FilterAchievements))
             .ToArray();
 
+        BuildCategoryChips = BuildCategoryNames
+            .Select(cat =>
+            {
+                var chip = new CategoryFilterChip(cat, BuildPieceItem.GetCategoryPalette(cat), FilterBuildPieces);
+                if (cat == "Feasts & Platters")
+                {
+                    chip.SetSelectedSilent(false);
+                }
+                return chip;
+            })
+            .ToArray();
+
+        InitializeBuildCatalog();
+
         // Pre-populate 40 grid slots (8 columns x 5 rows)
         for (int i = 0; i < 40; i++)
         {
@@ -344,6 +459,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             });
         }
 
+        FilterBuildPieces();
+        RecalculateBuildResources();
         RefreshCharacterList();
     }
 
@@ -622,6 +739,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FilterAchievements();
         FilterCompendium();
         FilterWorldPins();
+        RecalculateBuildResources();
     }
 
     [RelayCommand]
@@ -709,6 +827,41 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void ClearAllAchievementCategories() => SetAllChips(AchievementCategoryChips, false, FilterAchievements);
+
+    [RelayCommand]
+    private void SelectAllBuildCategories() => SetAllChips(BuildCategoryChips, true, FilterBuildPieces);
+
+    [RelayCommand]
+    private void ClearAllBuildCategories() => SetAllChips(BuildCategoryChips, false, FilterBuildPieces);
+
+    partial void OnBuildSearchQueryChanged(string value) => FilterBuildPieces();
+
+    partial void OnSelectedBuildToolChanged(string value)
+    {
+        if (value == "Serving Tray")
+        {
+            var feastChip = BuildCategoryChips.FirstOrDefault(c => c.Category == "Feasts & Platters");
+            if (feastChip is { IsSelected: false })
+            {
+                feastChip.SetSelectedSilent(true);
+            }
+        }
+        else if (value is "Cultivator" or "Hoe")
+        {
+            var farmChip = BuildCategoryChips.FirstOrDefault(c => c.Category == "Farming & Terrain");
+            if (farmChip is { IsSelected: false })
+            {
+                farmChip.SetSelectedSilent(true);
+            }
+        }
+
+        FilterBuildPieces();
+    }
+
+    partial void OnSelectedBuildStationChanged(string value) => FilterBuildPieces();
+    partial void OnSelectedBuildBiomeChanged(string value) => FilterBuildPieces();
+    partial void OnSelectedBuildSortChanged(string value) => FilterBuildPieces();
+    partial void OnSelectedBuildResourceSortChanged(string value) => RecalculateBuildResources();
 
     private static void SetAllChips(IReadOnlyList<CategoryFilterChip> chips, bool selected, Action refreshAction)
     {
@@ -1156,6 +1309,379 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             FilteredWorldPins.Add(pin);
         }
+    }
+
+    private void InitializeBuildCatalog()
+    {
+        _allBuildPieces.Clear();
+        foreach (var raw in ValheimGameData.Instance.BuildPieces)
+        {
+            var ingredients = raw.Resources
+                .Select(r => new BuildIngredientDef(r.Token, r.Name, r.Amount, r.Biome, r.NonTeleportable, r.Prefabs))
+                .ToArray();
+
+            _allBuildPieces.Add(new BuildPieceItem(
+                raw.Id,
+                raw.Token,
+                raw.Name,
+                raw.Tool,
+                raw.Category,
+                raw.Station,
+                raw.Biome,
+                raw.IsSeasonal,
+                ingredients,
+                AddBuildPieceByAmount));
+        }
+    }
+
+    private static int GetBuildCategorySortOrder(string cat) => cat switch
+    {
+        "Building" => 1,
+        "Heavy Build" => 2,
+        "Crafting" => 3,
+        "Furniture" => 4,
+        "Misc" => 5,
+        "Farming & Terrain" => 6,
+        "Feasts & Platters" => 7,
+        _ => 8
+    };
+
+    private void FilterBuildPieces()
+    {
+        var activeCategories = BuildActiveCategorySet(BuildCategoryChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            FilteredBuildPieces = EmptyBuildPieceList;
+            BuildCatalogSummary = $"0 of {_allBuildPieces.Count} pieces shown";
+            return;
+        }
+
+        IEnumerable<BuildPieceItem> queryItems = _allBuildPieces;
+
+        if (activeCategories != null)
+        {
+            queryItems = queryItems.Where(p => activeCategories.Contains(p.Category));
+        }
+
+        if (SelectedBuildTool != "All Tools")
+        {
+            queryItems = queryItems.Where(p => p.Tool.Equals(SelectedBuildTool, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (SelectedBuildStation != "All Stations")
+        {
+            queryItems = queryItems.Where(p => p.StationDisplay.Equals(SelectedBuildStation, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (SelectedBuildBiome != "All Biomes")
+        {
+            queryItems = queryItems.Where(p => p.Biome.Equals(SelectedBuildBiome, StringComparison.OrdinalIgnoreCase));
+        }
+
+        string normQuery = BuildPieceItem.NormalizeSearch(BuildSearchQuery);
+        if (normQuery.Length > 0)
+        {
+            string[]? tokens = normQuery.Contains(' ')
+                ? normQuery.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                : null;
+            if (tokens is { Length: <= 1 })
+            {
+                tokens = null;
+            }
+
+            queryItems = queryItems.Where(p => p.MatchesQuery(normQuery, tokens));
+        }
+
+        var gameData = ValheimGameData.Instance;
+        queryItems = SelectedBuildSort switch
+        {
+            "Name (A - Z)" => queryItems.OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            "Biome Progression" => queryItems
+                .OrderBy(p => gameData.GetBiomeRank(p.Biome))
+                .ThenBy(p => GetBuildCategorySortOrder(p.Category))
+                .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            "Selected First" => queryItems
+                .OrderByDescending(p => p.IsSelectedInList)
+                .ThenByDescending(p => p.SelectedQuantity)
+                .ThenBy(p => GetBuildCategorySortOrder(p.Category))
+                .ThenBy(p => gameData.GetBiomeRank(p.Biome))
+                .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase),
+            _ => queryItems
+                .OrderBy(p => GetBuildCategorySortOrder(p.Category))
+                .ThenBy(p => gameData.GetBiomeRank(p.Biome))
+                .ThenBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
+        };
+
+        var result = queryItems.ToList();
+        FilteredBuildPieces = result;
+        BuildCatalogSummary = $"{result.Count} of {_allBuildPieces.Count} pieces";
+    }
+
+    public void AddBuildPieceByAmount(BuildPieceItem piece, int amount)
+    {
+        if (amount <= 0) return;
+
+        if (_selectedBuildById.TryGetValue(piece.Id, out var existing))
+        {
+            existing.Quantity = Math.Min(99999, existing.Quantity + amount);
+        }
+        else
+        {
+            var entry = new SelectedBuildPieceEntry(
+                piece,
+                amount,
+                RecalculateBuildResources,
+                RemoveSelectedBuildEntry);
+            _selectedBuildById[piece.Id] = entry;
+            SelectedBuildPieces.Add(entry);
+            OnPropertyChanged(nameof(HasSelectedBuildPieces));
+            OnPropertyChanged(nameof(HasNoSelectedBuildPieces));
+            RecalculateBuildResources();
+        }
+
+        if (SelectedBuildSort == "Selected First")
+        {
+            FilterBuildPieces();
+        }
+    }
+
+    public void RemoveSelectedBuildEntry(SelectedBuildPieceEntry entry)
+    {
+        entry.Piece.SelectedQuantity = 0;
+        _selectedBuildById.Remove(entry.Piece.Id);
+        SelectedBuildPieces.Remove(entry);
+        OnPropertyChanged(nameof(HasSelectedBuildPieces));
+        OnPropertyChanged(nameof(HasNoSelectedBuildPieces));
+        RecalculateBuildResources();
+
+        if (SelectedBuildSort == "Selected First")
+        {
+            FilterBuildPieces();
+        }
+    }
+
+    [RelayCommand]
+    public void ClearSelectedBuildPieces()
+    {
+        if (SelectedBuildPieces.Count == 0) return;
+
+        foreach (var entry in SelectedBuildPieces)
+        {
+            entry.Piece.SelectedQuantity = 0;
+        }
+
+        _selectedBuildById.Clear();
+        SelectedBuildPieces.Clear();
+        CopyBuildListNotice = string.Empty;
+        OnPropertyChanged(nameof(HasSelectedBuildPieces));
+        OnPropertyChanged(nameof(HasNoSelectedBuildPieces));
+        RecalculateBuildResources();
+
+        if (SelectedBuildSort == "Selected First")
+        {
+            FilterBuildPieces();
+        }
+    }
+
+    private sealed class ResourceAccumulator
+    {
+        public required BuildIngredientDef Def { get; init; }
+        public long TotalAmount { get; set; }
+        public List<(string PieceName, int PieceQty, long Amount)> Contributors { get; } = new();
+    }
+
+    private void RecalculateBuildResources()
+    {
+        BuildSelectedTypesCount = SelectedBuildPieces.Count;
+        if (SelectedBuildPieces.Count == 0)
+        {
+            BuildTotalPiecesCount = 0;
+            BuildUniqueResourcesCount = 0;
+            BuildTotalResourceUnitsCount = 0;
+            BuildNoPortalCount = 0;
+            OnPropertyChanged(nameof(HasBuildNoPortalItems));
+            BuildStationsSummary = "None";
+            BuildBagCoverageSummary = Profile != null
+                ? $"Comparing with {Profile.Name}'s bag"
+                : "No character loaded";
+            TotalBuildResources = EmptyBuildResourceList;
+            return;
+        }
+
+        long totalPieces = 0;
+        var stations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var byToken = new Dictionary<string, ResourceAccumulator>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var entry in SelectedBuildPieces)
+        {
+            totalPieces += entry.Quantity;
+            if (entry.Piece.HasStation)
+            {
+                stations.Add(entry.Piece.Station);
+            }
+
+            foreach (var ing in entry.Piece.Resources)
+            {
+                long subtotal = (long)ing.Amount * entry.Quantity;
+                if (!byToken.TryGetValue(ing.Token, out var acc))
+                {
+                    acc = new ResourceAccumulator { Def = ing };
+                    byToken[ing.Token] = acc;
+                }
+                acc.TotalAmount += subtotal;
+                acc.Contributors.Add((entry.Piece.Name, entry.Quantity, subtotal));
+            }
+        }
+
+        BuildTotalPiecesCount = totalPieces;
+        BuildStationsSummary = stations.Count > 0
+            ? string.Join(", ", stations.OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
+            : "No Station Required";
+
+        // Build character inventory lookup if a character profile is loaded
+        Dictionary<string, long>? invByPrefab = null;
+        bool hasProfile = Profile != null;
+        if (Profile != null)
+        {
+            invByPrefab = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+            foreach (var invItem in Profile.Inventory)
+            {
+                if (string.IsNullOrEmpty(invItem.PrefabName)) continue;
+                invByPrefab.TryGetValue(invItem.PrefabName, out long cur);
+                invByPrefab[invItem.PrefabName] = cur + invItem.Stack;
+            }
+        }
+
+        var totals = new List<BuildResourceTotalItem>(byToken.Count);
+        long totalUnits = 0;
+        int noPortalCount = 0;
+        int readyInBagCount = 0;
+
+        foreach (var acc in byToken.Values)
+        {
+            totalUnits += acc.TotalAmount;
+            if (acc.Def.NonTeleportable)
+            {
+                noPortalCount++;
+            }
+
+            long inBag = 0;
+            if (invByPrefab != null)
+            {
+                for (int i = 0; i < acc.Def.Prefabs.Count; i++)
+                {
+                    if (invByPrefab.TryGetValue(acc.Def.Prefabs[i], out long stackSum))
+                    {
+                        inBag += stackSum;
+                    }
+                }
+            }
+
+            if (hasProfile && inBag >= acc.TotalAmount)
+            {
+                readyInBagCount++;
+            }
+
+            var orderedContrib = acc.Contributors
+                .OrderByDescending(c => c.Amount)
+                .ThenBy(c => c.PieceName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            string contribSummary = orderedContrib.Count == 1
+                ? $"{orderedContrib[0].PieceName} (×{orderedContrib[0].PieceQty:N0})"
+                : $"{orderedContrib.Count} pieces • Top: {orderedContrib[0].PieceName} ({orderedContrib[0].Amount:N0})";
+
+            var tipSb = new StringBuilder();
+            tipSb.AppendLine($"{acc.Def.Name} — Total: {acc.TotalAmount:N0}");
+            if (!string.IsNullOrEmpty(acc.Def.Biome))
+            {
+                tipSb.AppendLine($"Biome: {acc.Def.Biome}{(acc.Def.NonTeleportable ? "  •  🚫 Cannot Teleport" : "")}");
+            }
+            if (hasProfile)
+            {
+                long missing = Math.Max(0, acc.TotalAmount - inBag);
+                tipSb.AppendLine($"In {Profile!.Name}'s Bag: {inBag:N0}  •  Still Needed: {missing:N0}");
+            }
+            tipSb.AppendLine();
+            tipSb.AppendLine("Breakdown by selected piece:");
+            foreach (var c in orderedContrib)
+            {
+                tipSb.AppendLine($"  • {c.PieceName} (×{c.PieceQty:N0}): {c.Amount:N0}");
+            }
+
+            totals.Add(new BuildResourceTotalItem
+            {
+                Token = acc.Def.Token,
+                Name = acc.Def.Name,
+                Biome = acc.Def.Biome,
+                NonTeleportable = acc.Def.NonTeleportable,
+                TotalAmount = acc.TotalAmount,
+                HasProfileLoaded = hasProfile,
+                InBagAmount = inBag,
+                ContributorsSummary = contribSummary,
+                ContributorsTooltip = tipSb.ToString().TrimEnd()
+            });
+        }
+
+        var gameData = ValheimGameData.Instance;
+        IEnumerable<BuildResourceTotalItem> sorted = SelectedBuildResourceSort switch
+        {
+            "Missing First" => totals
+                .OrderByDescending(r => r.MissingAmount)
+                .ThenByDescending(r => r.TotalAmount)
+                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase),
+            "Biome Progression" => totals
+                .OrderBy(r => gameData.GetBiomeRank(r.Biome))
+                .ThenByDescending(r => r.TotalAmount)
+                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase),
+            "Name (A - Z)" => totals
+                .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase),
+            _ => totals
+                .OrderByDescending(r => r.TotalAmount)
+                .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
+        };
+
+        var sortedList = sorted.ToList();
+        TotalBuildResources = sortedList;
+        BuildUniqueResourcesCount = sortedList.Count;
+        BuildTotalResourceUnitsCount = totalUnits;
+        BuildNoPortalCount = noPortalCount;
+        OnPropertyChanged(nameof(HasBuildNoPortalItems));
+
+        BuildBagCoverageSummary = hasProfile
+            ? $"{readyInBagCount} / {sortedList.Count} ready in bag"
+            : "Load character to compare";
+    }
+
+    public string BuildShoppingListText()
+    {
+        if (SelectedBuildPieces.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== VALHEIM BUILD RESOURCE LIST ===");
+        sb.AppendLine($"Selected Pieces ({BuildSelectedTypesCount} types, {BuildTotalPiecesCount:N0} total):");
+        foreach (var entry in SelectedBuildPieces)
+        {
+            sb.AppendLine($"  - {entry.Piece.Name} x{entry.Quantity:N0}");
+        }
+
+        sb.AppendLine();
+        sb.AppendLine($"Required Stations: {BuildStationsSummary}");
+        sb.AppendLine();
+        sb.AppendLine($"Total Resources ({BuildUniqueResourcesCount} materials, {BuildTotalResourceUnitsCount:N0} items):");
+        foreach (var res in TotalBuildResources)
+        {
+            string portalTag = res.NonTeleportable ? " [No Portal]" : "";
+            string bagTag = res.HasProfileLoaded
+                ? (res.IsSatisfiedInBag ? $" (Have {res.InBagAmount:N0} in bag)" : $" (Have {res.InBagAmount:N0}, Need {res.MissingAmount:N0})")
+                : "";
+            sb.AppendLine($"  - {res.Name}: {res.TotalAmount:N0}{portalTag}{bagTag}");
+        }
+
+        return sb.ToString().TrimEnd();
     }
 
     public static string RemoveDiacritics(string text)

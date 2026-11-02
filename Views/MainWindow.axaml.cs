@@ -52,6 +52,25 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void CopyBuildList_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        string text = vm.BuildShoppingListText();
+        if (string.IsNullOrEmpty(text)) return;
+
+        var topLevel = GetTopLevel(this);
+        if (topLevel?.Clipboard != null)
+        {
+            await topLevel.Clipboard.SetTextAsync(text);
+            vm.CopyBuildListNotice = "✓ Copied!";
+            await System.Threading.Tasks.Task.Delay(2500);
+            if (vm.CopyBuildListNotice == "✓ Copied!")
+            {
+                vm.CopyBuildListNotice = string.Empty;
+            }
+        }
+    }
+
     private async void BrowseFile_Click(object? sender, RoutedEventArgs e)
     {
         var topLevel = GetTopLevel(this);

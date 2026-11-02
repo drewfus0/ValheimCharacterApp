@@ -15,11 +15,14 @@ public sealed class ValheimGameData
     public record CreatureDropsDef(string Prefab, string DisplayName, int MaxStars, string Biome, List<DropEntryDef> Drops);
     public record TokenEntry(string Token, string Name, string Biome);
     public record StatIndexEntry(string Key, int StatIndex, string Name, string Biome);
+    public record BuildPieceResourceRaw(string Token, string Name, int Amount, string Biome, bool NonTeleportable, List<string> Prefabs);
+    public record BuildPieceRaw(string Id, string Token, string Name, string Tool, string Category, string Station, string Biome, bool IsSeasonal, List<BuildPieceResourceRaw> Resources);
 
     public IReadOnlyList<string> BiomeOrder => _biomeOrder;
     public IReadOnlyDictionary<string, string> DropItemNames => _dropItemNames;
     public IReadOnlyList<CreatureDropsDef> CreatureDrops => _creatureDrops;
     public IReadOnlyDictionary<string, CreatureDropsDef> CreatureDropsByPrefab => _creatureDropsByPrefab;
+    public IReadOnlyList<BuildPieceRaw> BuildPieces => _buildPieces;
 
     public IReadOnlyList<TokenEntry> Craftable => _craftable;
     public IReadOnlyList<TokenEntry> CraftableWeapons => _craftableWeapons;
@@ -55,11 +58,13 @@ public sealed class ValheimGameData
     private readonly List<StatIndexEntry> _deathKinds = new();
     private readonly List<StatIndexEntry> _treeVarieties = new();
     private readonly Dictionary<string, string> _upgradableItems = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<BuildPieceRaw> _buildPieces = new();
 
     private ValheimGameData()
     {
         LoadDropCounters();
         LoadAchievementLists();
+        LoadBuildPieces();
     }
 
     public int GetBiomeRank(string biome)
@@ -230,6 +235,66 @@ public sealed class ValheimGameData
             string name = el.GetProperty("name").GetString() ?? key;
             string biome = el.TryGetProperty("biome", out var bEl) ? (bEl.GetString() ?? "") : "";
             target.Add(new StatIndexEntry(key, idx, name, biome));
+        }
+    }
+
+    private void LoadBuildPieces()
+    {
+        try
+        {
+            using var stream = OpenAssetStream("build_pieces.json");
+            if (stream == null) return;
+
+            using var doc = JsonDocument.Parse(stream);
+            var root = doc.RootElement;
+
+            if (!root.TryGetProperty("pieces", out var piecesEl)) return;
+
+            foreach (var p in piecesEl.EnumerateArray())
+            {
+                string id = p.GetProperty("id").GetString() ?? "";
+                string token = p.GetProperty("token").GetString() ?? "";
+                string name = p.GetProperty("name").GetString() ?? id;
+                string tool = p.GetProperty("tool").GetString() ?? "Hammer";
+                string category = p.GetProperty("category").GetString() ?? "Building";
+                string station = p.TryGetProperty("station", out var stEl) ? (stEl.GetString() ?? "") : "";
+                string biome = p.TryGetProperty("biome", out var bEl) ? (bEl.GetString() ?? "") : "";
+                bool seasonal = p.TryGetProperty("seasonal", out var sEl) && sEl.GetBoolean();
+
+                var resources = new List<BuildPieceResourceRaw>();
+                if (p.TryGetProperty("resources", out var resArr))
+                {
+                    foreach (var r in resArr.EnumerateArray())
+                    {
+                        string rToken = r.GetProperty("token").GetString() ?? "";
+                        string rName = r.GetProperty("name").GetString() ?? rToken;
+                        int rAmount = r.GetProperty("amount").GetInt32();
+                        string rBiome = r.TryGetProperty("biome", out var rbEl) ? (rbEl.GetString() ?? "") : "";
+                        bool noPortal = r.TryGetProperty("noPortal", out var npEl) && npEl.GetBoolean();
+
+                        var prefabs = new List<string>();
+                        if (r.TryGetProperty("prefabs", out var pfArr))
+                        {
+                            foreach (var pf in pfArr.EnumerateArray())
+                            {
+                                string pfName = pf.GetString() ?? "";
+                                if (!string.IsNullOrEmpty(pfName))
+                                {
+                                    prefabs.Add(pfName);
+                                }
+                            }
+                        }
+
+                        resources.Add(new BuildPieceResourceRaw(rToken, rName, rAmount, rBiome, noPortal, prefabs));
+                    }
+                }
+
+                _buildPieces.Add(new BuildPieceRaw(id, token, name, tool, category, station, biome, seasonal, resources));
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading build_pieces.json: {ex.Message}");
         }
     }
 }

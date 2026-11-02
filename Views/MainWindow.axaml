@@ -1614,6 +1614,474 @@
                 </Grid>
             </TabItem>
 
+            <!-- TAB 8: BUILD RESOURCES PLANNER -->
+            <TabItem Header="🧱 Build Resources">
+                <TabItem.Styles>
+                    <Style Selector="ListBox.build-list ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,4,0" />
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="ListBox.build-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="ListBox.build-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="Button.qty-btn">
+                        <Setter Property="Background" Value="#1E293B" />
+                        <Setter Property="BorderBrush" Value="#334155" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Foreground" Value="#E2E8F0" />
+                        <Setter Property="FontSize" Value="11" />
+                        <Setter Property="FontWeight" Value="Bold" />
+                        <Setter Property="CornerRadius" Value="4" />
+                        <Setter Property="Padding" Value="7,3" />
+                        <Setter Property="Cursor" Value="Hand" />
+                    </Style>
+                    <Style Selector="Button.qty-btn.primary">
+                        <Setter Property="Background" Value="#2A2212" />
+                        <Setter Property="BorderBrush" Value="{StaticResource VikingGoldBrush}" />
+                        <Setter Property="Foreground" Value="{StaticResource VikingGoldLightBrush}" />
+                    </Style>
+                    <Style Selector="Button.qty-btn.danger">
+                        <Setter Property="Background" Value="#2B161E" />
+                        <Setter Property="BorderBrush" Value="#881337" />
+                        <Setter Property="Foreground" Value="#FDA4AF" />
+                    </Style>
+                </TabItem.Styles>
+
+                <Grid RowDefinitions="Auto,*" Margin="0,12,0,0">
+
+                    <!-- Row 0: KPI Summary Strip -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,*,*,*" Margin="0,0,0,10">
+                        <!-- Selected Pieces Card -->
+                        <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="7" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="SELECTED BUILD PIECES" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <SelectableTextBlock Text="{Binding BuildTotalPiecesCount, StringFormat='{}{0:N0}'}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                    <SelectableTextBlock Text="{Binding BuildSelectedTypesCount, StringFormat='({0} piece types)'}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Total Resources Card -->
+                        <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="7" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="TOTAL RESOURCES NEEDED" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <SelectableTextBlock Text="{Binding BuildTotalResourceUnitsCount, StringFormat='{}{0:N0}'}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                    <SelectableTextBlock Text="{Binding BuildUniqueResourcesCount, StringFormat='({0} materials)'}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Required Stations Card -->
+                        <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="7" Padding="12,8" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="REQUIRED STATIONS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                <SelectableTextBlock Text="{Binding BuildStationsSummary}" FontSize="13" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" ToolTip.Tip="{Binding BuildStationsSummary}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Character Bag & Portal Status Card -->
+                        <Border Grid.Column="3" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="7" Padding="12,8">
+                            <StackPanel Spacing="2">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="BAG &amp; PORTAL CHECK" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                    <Border Grid.Column="1" Background="#361822" BorderBrush="#BE123C" BorderThickness="1" CornerRadius="3" Padding="5,1" IsVisible="{Binding HasBuildNoPortalItems}">
+                                        <SelectableTextBlock Text="{Binding BuildNoPortalCount, StringFormat='🚫 {0} No Portal'}" FontSize="9" FontWeight="Bold" Foreground="#FDA4AF" />
+                                    </Border>
+                                </Grid>
+                                <SelectableTextBlock Text="{Binding BuildBagCoverageSummary}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SuccessGreenBrush}" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Row 1: 3-Column Workspace (Catalog | Selected Pieces | Total Resources) -->
+                    <Grid Grid.Row="1" ColumnDefinitions="1.3*,1.05*,0.95*">
+
+                        <!-- COLUMN 0: FIND & ADD BUILD PIECES -->
+                        <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+
+                                <!-- Header -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <StackPanel Grid.Column="0" Spacing="1">
+                                        <SelectableTextBlock Text="FIND &amp; ADD BUILD PIECES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                        <SelectableTextBlock Text="Search by piece name, station, biome, or material cost" FontSize="11" Foreground="#64748B" />
+                                    </StackPanel>
+                                    <SelectableTextBlock Grid.Column="1" Text="{Binding BuildCatalogSummary}" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                </Grid>
+
+                                <!-- Search Box -->
+                                <TextBox Grid.Row="1"
+                                         Classes="clearButton"
+                                         Text="{Binding BuildSearchQuery}"
+                                         Watermark="🔍 Search pieces or materials (e.g. stone wall, tar, iron, portal, chest)..."
+                                         Background="#1A222F"
+                                         BorderBrush="{StaticResource BorderMutedBrush}"
+                                         Margin="0,0,0,8" />
+
+                                <!-- Tool, Station, Biome & Sort Dropdowns -->
+                                <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" Margin="0,0,0,8">
+                                    <ComboBox Grid.Column="0"
+                                              ItemsSource="{Binding BuildToolFilters}"
+                                              SelectedItem="{Binding SelectedBuildTool}"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}"
+                                              FontSize="11"
+                                              Margin="0,0,6,0"
+                                              ToolTip.Tip="Filter by build tool (Hammer, Cultivator, Hoe, Serving Tray)" />
+
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding BuildStationFilters}"
+                                              SelectedItem="{Binding SelectedBuildStation}"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}"
+                                              FontSize="11"
+                                              Margin="0,0,6,0"
+                                              ToolTip.Tip="Filter by required crafting station" />
+
+                                    <ComboBox Grid.Column="2"
+                                              ItemsSource="{Binding BuildBiomeFilters}"
+                                              SelectedItem="{Binding SelectedBuildBiome}"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}"
+                                              FontSize="11"
+                                              Margin="0,0,6,0"
+                                              ToolTip.Tip="Filter by progression biome" />
+
+                                    <ComboBox Grid.Column="3"
+                                              ItemsSource="{Binding BuildSortOptions}"
+                                              SelectedItem="{Binding SelectedBuildSort}"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}"
+                                              FontSize="11"
+                                              ToolTip.Tip="Sort build catalog" />
+                                </Grid>
+
+                                <!-- Category Filter Chips -->
+                                <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,2,0">
+                                        <Button Classes="chip-action" Content="All" Command="{Binding SelectAllBuildCategoriesCommand}" ToolTip.Tip="Show all build categories (including Feasts &amp; Platters)" />
+                                        <Button Classes="chip-action" Content="None" Command="{Binding ClearAllBuildCategoriesCommand}" ToolTip.Tip="Hide all build categories" />
+                                    </StackPanel>
+
+                                    <ItemsControl Grid.Column="1"
+                                                  ItemsSource="{Binding BuildCategoryChips}"
+                                                  ItemTemplate="{StaticResource CategoryChipTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <WrapPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </Grid>
+
+                                <!-- Virtualized Build Pieces Catalog List -->
+                                <ListBox Grid.Row="4"
+                                         Classes="build-list"
+                                         ItemsSource="{Binding FilteredBuildPieces}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:BuildPieceItem">
+                                            <Border Background="{Binding TileBackground}"
+                                                    BorderBrush="{Binding TileBorderBrush}"
+                                                    BorderThickness="1.5"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,0,0,6"
+                                                    ToolTip.Tip="{Binding FullTooltip}">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <!-- Left: Piece Info & Recipe Preview -->
+                                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                        <WrapPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding CategoryRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                            <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,6,0" />
+
+                                                            <!-- In-List Quantity Badge -->
+                                                            <Border Background="#382A10" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" IsVisible="{Binding IsSelectedInList}">
+                                                                <TextBlock Text="{Binding SelectedBadgeText}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            </Border>
+
+                                                            <!-- Seasonal Badge -->
+                                                            <Border Background="#1B2E28" BorderBrush="#10B981" BorderThickness="1" CornerRadius="3" Padding="4,1" Margin="0,0,5,0" VerticalAlignment="Center" IsVisible="{Binding IsSeasonal}">
+                                                                <TextBlock Text="Seasonal" FontSize="9" FontWeight="SemiBold" Foreground="#6EE7B7" />
+                                                            </Border>
+                                                        </WrapPanel>
+
+                                                        <!-- Metadata Pills: Category, Tool, Station, Biome -->
+                                                        <WrapPanel Orientation="Horizontal">
+                                                            <Border Background="#16202E" CornerRadius="3" Padding="4,1" Margin="0,0,5,2">
+                                                                <TextBlock Text="{Binding Category}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
+                                                            </Border>
+                                                            <Border Background="#1E293B" CornerRadius="3" Padding="4,1" Margin="0,0,5,2" IsVisible="{Binding ShowToolBadge}">
+                                                                <TextBlock Text="{Binding Tool}" FontSize="9.5" Foreground="#CBD5E1" />
+                                                            </Border>
+                                                            <Border Background="#1A2433" CornerRadius="3" Padding="4,1" Margin="0,0,5,2">
+                                                                <TextBlock Text="{Binding StationDisplay}" FontSize="9.5" Foreground="#94A3B8" />
+                                                            </Border>
+                                                            <Border Background="#182230" CornerRadius="3" Padding="4,1" Margin="0,0,5,2">
+                                                                <TextBlock Text="{Binding Biome}" FontSize="9.5" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                            </Border>
+                                                        </WrapPanel>
+
+                                                        <!-- Recipe Summary -->
+                                                        <SelectableTextBlock Text="{Binding RecipeSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                    </StackPanel>
+
+                                                    <!-- Right: Quick-Add Buttons (+1, +5, +10) -->
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                        <Button Classes="qty-btn primary" Content="+1" Command="{Binding AddOneCommand}" ToolTip.Tip="Add 1 to build list" />
+                                                        <Button Classes="qty-btn" Content="+5" Command="{Binding AddFiveCommand}" ToolTip.Tip="Add 5 to build list" />
+                                                        <Button Classes="qty-btn" Content="+10" Command="{Binding AddTenCommand}" ToolTip.Tip="Add 10 to build list" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+
+                        <!-- COLUMN 1: SELECTED BUILD PIECES -->
+                        <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
+                            <Grid RowDefinitions="Auto,*">
+
+                                <!-- Header & Clear Button -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                    <StackPanel Grid.Column="0" Spacing="1">
+                                        <SelectableTextBlock Text="SELECTED PIECES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                        <SelectableTextBlock Text="Adjust piece quantities or remove items" FontSize="11" Foreground="#64748B" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Classes="qty-btn danger"
+                                            Content="🗑 Clear All"
+                                            Command="{Binding ClearSelectedBuildPiecesCommand}"
+                                            IsVisible="{Binding HasSelectedBuildPieces}"
+                                            VerticalAlignment="Center"
+                                            ToolTip.Tip="Remove all selected build pieces" />
+                                </Grid>
+
+                                <!-- Empty State -->
+                                <Border Grid.Row="1"
+                                        Background="#131922"
+                                        BorderBrush="#232D3D"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="20"
+                                        IsVisible="{Binding HasNoSelectedBuildPieces}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                        <TextBlock Text="🧱" FontSize="30" HorizontalAlignment="Center" />
+                                        <TextBlock Text="No build pieces selected yet" FontSize="14" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Use +1, +5, or +10 on any build piece on the left to add it to your project and calculate total resources."
+                                                   FontSize="11.5"
+                                                   Foreground="#64748B"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   MaxWidth="260" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Selected Pieces List -->
+                                <ListBox Grid.Row="1"
+                                         Classes="build-list"
+                                         ItemsSource="{Binding SelectedBuildPieces}"
+                                         IsVisible="{Binding HasSelectedBuildPieces}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:SelectedBuildPieceEntry">
+                                            <Border Background="#161F2C"
+                                                    BorderBrush="{StaticResource BorderMutedBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,0,0,6">
+                                                <StackPanel Spacing="6">
+                                                    <!-- Top Row: Piece Name & Remove Button -->
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <TextBlock Grid.Column="0" Text="{Binding Piece.CategoryRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <SelectableTextBlock Text="{Binding Piece.Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                            <SelectableTextBlock Text="{Binding Piece.StationDisplay}" FontSize="10" Foreground="#94A3B8" />
+                                                        </StackPanel>
+                                                        <Button Grid.Column="2"
+                                                                Classes="qty-btn danger"
+                                                                Content="✕"
+                                                                Command="{Binding RemoveCommand}"
+                                                                VerticalAlignment="Top"
+                                                                ToolTip.Tip="Remove from build list" />
+                                                    </Grid>
+
+                                                    <!-- Middle Row: Quantity Stepper Controls & Subtotal -->
+                                                    <Grid ColumnDefinitions="Auto,*">
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                            <Button Classes="qty-btn" Content="-10" Command="{Binding DecrementTenCommand}" ToolTip.Tip="Decrease by 10" />
+                                                            <Button Classes="qty-btn" Content="-1" Command="{Binding DecrementCommand}" ToolTip.Tip="Decrease by 1 (removes at 0)" />
+                                                            <TextBox Text="{Binding QuantityText}"
+                                                                     Width="54"
+                                                                     MinHeight="24"
+                                                                     Padding="4,2"
+                                                                     FontSize="12"
+                                                                     FontWeight="Bold"
+                                                                     TextAlignment="Center"
+                                                                     VerticalContentAlignment="Center"
+                                                                     Background="#0F151E"
+                                                                     BorderBrush="{StaticResource VikingGoldBrush}"
+                                                                     Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            <Button Classes="qty-btn" Content="+1" Command="{Binding IncrementCommand}" ToolTip.Tip="Increase by 1" />
+                                                            <Button Classes="qty-btn" Content="+10" Command="{Binding IncrementTenCommand}" ToolTip.Tip="Increase by 10" />
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <!-- Bottom Row: Piece Subtotal Resources -->
+                                                    <SelectableTextBlock Text="{Binding SubtotalSummary}" FontSize="11" Foreground="{StaticResource ValheimCyanBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+
+                        <!-- COLUMN 2: TOTAL REQUIRED RESOURCES -->
+                        <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                            <Grid RowDefinitions="Auto,Auto,*">
+
+                                <!-- Header & Copy Shopping List Button -->
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <StackPanel Grid.Column="0" Spacing="1">
+                                        <SelectableTextBlock Text="TOTAL RESOURCES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                        <SelectableTextBlock Text="Combined material shopping list" FontSize="11" Foreground="#64748B" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding CopyBuildListNotice}"
+                                                   FontSize="11"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource SuccessGreenBrush}"
+                                                   VerticalAlignment="Center"
+                                                   IsVisible="{Binding CopyBuildListNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                        <Button Classes="qty-btn primary"
+                                                Content="📋 Copy List"
+                                                Click="CopyBuildList_Click"
+                                                IsVisible="{Binding HasSelectedBuildPieces}"
+                                                ToolTip.Tip="Copy selected build pieces and resource totals to clipboard" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Sort Bar -->
+                                <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,8" IsVisible="{Binding HasSelectedBuildPieces}">
+                                    <TextBlock Grid.Column="0" Text="Sort totals:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <ComboBox Grid.Column="1"
+                                              ItemsSource="{Binding BuildResourceSortOptions}"
+                                              SelectedItem="{Binding SelectedBuildResourceSort}"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#1E2532"
+                                              BorderBrush="{StaticResource BorderMutedBrush}"
+                                              FontSize="11" />
+                                </Grid>
+
+                                <!-- Empty State -->
+                                <Border Grid.Row="2"
+                                        Background="#131922"
+                                        BorderBrush="#232D3D"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="20"
+                                        IsVisible="{Binding HasNoSelectedBuildPieces}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                                        <TextBlock Text="📦" FontSize="30" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Resource totals appear here" FontSize="14" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Totals automatically combine shared ingredients across all selected pieces and check your loaded character's bag."
+                                                   FontSize="11.5"
+                                                   Foreground="#64748B"
+                                                   TextAlignment="Center"
+                                                   TextWrapping="Wrap"
+                                                   MaxWidth="250" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Aggregated Resources List -->
+                                <ListBox Grid.Row="2"
+                                         Classes="build-list"
+                                         ItemsSource="{Binding TotalBuildResources}"
+                                         IsVisible="{Binding HasSelectedBuildPieces}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:BuildResourceTotalItem">
+                                            <Border Background="{Binding RowBackground}"
+                                                    BorderBrush="{Binding RowBorderBrush}"
+                                                    BorderThickness="1.5"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Margin="0,0,0,6"
+                                                    ToolTip.Tip="{Binding ContributorsTooltip}">
+                                                <StackPanel Spacing="4">
+                                                    <!-- Top Row: Material Name + Badges | Total Quantity -->
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                            <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13.5" Foreground="#F8FAFC" Margin="0,0,6,0" VerticalAlignment="Center" />
+
+                                                            <Border Background="#361822" BorderBrush="#BE123C" BorderThickness="1" CornerRadius="3" Padding="4,1" Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{Binding NonTeleportable}">
+                                                                <TextBlock Text="🚫 No Portal" FontSize="9" FontWeight="Bold" Foreground="#FDA4AF" />
+                                                            </Border>
+
+                                                            <Border Background="#182230" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" IsVisible="{Binding HasBiome}">
+                                                                <TextBlock Text="{Binding Biome}" FontSize="9" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                            </Border>
+                                                        </WrapPanel>
+
+                                                        <Border Grid.Column="1"
+                                                                Background="#241E12"
+                                                                BorderBrush="{StaticResource VikingGoldBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                Padding="8,3"
+                                                                VerticalAlignment="Top">
+                                                            <SelectableTextBlock Text="{Binding TotalAmountDisplay}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                        </Border>
+                                                    </Grid>
+
+                                                    <!-- Bottom Row: Contributor Summary & Character Bag Status -->
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <SelectableTextBlock Grid.Column="0"
+                                                                             Text="{Binding ContributorsSummary}"
+                                                                             FontSize="10"
+                                                                             Foreground="#94A3B8"
+                                                                             TextTrimming="CharacterEllipsis"
+                                                                             VerticalAlignment="Center"
+                                                                             Margin="0,0,6,0" />
+
+                                                        <Border Grid.Column="1"
+                                                                Background="{Binding BagStatusBackground}"
+                                                                BorderBrush="{Binding BagStatusBorderBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="4"
+                                                                Padding="6,2"
+                                                                IsVisible="{Binding HasProfileLoaded}">
+                                                            <SelectableTextBlock Text="{Binding BagStatusText}"
+                                                                                 FontSize="10"
+                                                                                 FontWeight="Bold"
+                                                                                 Foreground="{Binding BagStatusForeground}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+
+                    </Grid>
+                </Grid>
+            </TabItem>
+
         </TabControl>
 
         <!-- ================= BOTTOM STATUS BAR ================= -->
