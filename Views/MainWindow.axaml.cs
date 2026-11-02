@@ -71,6 +71,68 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void ExportPlan_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+        string json = vm.ExportCurrentPlanJson();
+        if (string.IsNullOrEmpty(json)) return;
+
+        var topLevel = GetTopLevel(this);
+        if (topLevel?.StorageProvider == null) return;
+
+        string planName = !string.IsNullOrWhiteSpace(vm.NewPlanName)
+            ? vm.NewPlanName
+            : (vm.SelectedBuildPlan?.Name ?? "ValheimBuildPlan");
+        string safeName = string.Join("_", planName.Split(System.IO.Path.GetInvalidFileNameChars())).Trim();
+        if (string.IsNullOrEmpty(safeName)) safeName = "ValheimBuildPlan";
+
+        var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export Build Plan (.json)",
+            DefaultExtension = "json",
+            SuggestedFileName = $"{safeName}.json",
+            FileTypeChoices = new List<FilePickerFileType>
+            {
+                new("JSON Build Plan (*.json)") { Patterns = new[] { "*.json" } }
+            }
+        });
+
+        if (file != null)
+        {
+            await using var stream = await file.OpenWriteAsync();
+            await using var writer = new System.IO.StreamWriter(stream);
+            await writer.WriteAsync(json);
+            vm.SavedPlanStatusNotice = $"✓ Exported \"{safeName}.json\"";
+        }
+    }
+
+    private async void ImportPlan_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm) return;
+
+        var topLevel = GetTopLevel(this);
+        if (topLevel?.StorageProvider == null) return;
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Import Build Plan (.json)",
+            AllowMultiple = false,
+            FileTypeFilter = new List<FilePickerFileType>
+            {
+                new("JSON Build Plan (*.json)") { Patterns = new[] { "*.json" } },
+                new("All Files (*.*)") { Patterns = new[] { "*.*" } }
+            }
+        });
+
+        if (files.Count > 0)
+        {
+            await using var stream = await files[0].OpenReadAsync();
+            using var reader = new System.IO.StreamReader(stream);
+            string json = await reader.ReadToEndAsync();
+            vm.ImportPlanFromJson(json);
+        }
+    }
+
     private async void BrowseFile_Click(object? sender, RoutedEventArgs e)
     {
         var topLevel = GetTopLevel(this);

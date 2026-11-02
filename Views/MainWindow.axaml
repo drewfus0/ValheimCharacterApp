@@ -1851,13 +1851,13 @@
 
                         <!-- COLUMN 1: SELECTED BUILD PIECES -->
                         <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,8,0">
-                            <Grid RowDefinitions="Auto,*">
+                            <Grid RowDefinitions="Auto,Auto,*">
 
                                 <!-- Header & Clear Button -->
-                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
                                     <StackPanel Grid.Column="0" Spacing="1">
                                         <SelectableTextBlock Text="SELECTED PIECES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
-                                        <SelectableTextBlock Text="Adjust piece quantities or remove items" FontSize="11" Foreground="#64748B" />
+                                        <SelectableTextBlock Text="Adjust piece quantities or manage saved plans" FontSize="11" Foreground="#64748B" />
                                     </StackPanel>
 
                                     <Button Grid.Column="1"
@@ -1869,8 +1869,58 @@
                                             ToolTip.Tip="Remove all selected build pieces" />
                                 </Grid>
 
+                                <!-- SAVED PLANS TOOLBAR -->
+                                <Border Grid.Row="1" Background="#141B24" BorderBrush="#253245" BorderThickness="1" CornerRadius="6" Padding="8,7" Margin="0,0,0,8">
+                                    <Grid RowDefinitions="Auto,Auto,Auto">
+                                        <!-- Row 0: Saved Plan Selector + Load / + Add / Delete -->
+                                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,0,0,6">
+                                            <ComboBox Grid.Column="0"
+                                                      ItemsSource="{Binding SavedBuildPlans}"
+                                                      SelectedItem="{Binding SelectedBuildPlan}"
+                                                      HorizontalAlignment="Stretch"
+                                                      Background="#1E2532"
+                                                      BorderBrush="{StaticResource BorderMutedBrush}"
+                                                      FontSize="11"
+                                                      Margin="0,0,6,0"
+                                                      ToolTip.Tip="Select a saved build plan to load or manage">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock Text="{Binding DisplayTitle}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                            <Button Grid.Column="1" Classes="qty-btn primary" Content="Load" Command="{Binding LoadSelectedPlanCommand}" Margin="0,0,4,0" ToolTip.Tip="Load this plan (replaces current selection)" />
+                                            <Button Grid.Column="2" Classes="qty-btn" Content="+ Add" Command="{Binding AppendSelectedPlanCommand}" Margin="0,0,4,0" ToolTip.Tip="Append this plan's pieces to current selection" />
+                                            <Button Grid.Column="3" Classes="qty-btn danger" Content="✕" Command="{Binding DeleteSelectedPlanCommand}" ToolTip.Tip="Delete this saved plan" />
+                                        </Grid>
+
+                                        <!-- Row 1: Plan Name Input + Save Button + Import + Export -->
+                                        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto">
+                                            <TextBox Grid.Column="0"
+                                                     Text="{Binding NewPlanName}"
+                                                     Watermark="Plan name to save..."
+                                                     Background="#0F151E"
+                                                     BorderBrush="{StaticResource BorderMutedBrush}"
+                                                     FontSize="11"
+                                                     Margin="0,0,6,0" />
+                                            <Button Grid.Column="1" Classes="qty-btn primary" Content="💾 Save" Command="{Binding SaveCurrentPlanCommand}" Margin="0,0,4,0" ToolTip.Tip="Save current selected pieces to this plan name" />
+                                            <Button Grid.Column="2" Classes="qty-btn" Content="📥" Click="ImportPlan_Click" Margin="0,0,4,0" ToolTip.Tip="Import build plan from JSON file" />
+                                            <Button Grid.Column="3" Classes="qty-btn" Content="📤" Click="ExportPlan_Click" ToolTip.Tip="Export current plan to JSON file" />
+                                        </Grid>
+
+                                        <!-- Row 2: Status Notice (e.g. Saved / Loaded / Error) -->
+                                        <TextBlock Grid.Row="2"
+                                                   Text="{Binding SavedPlanStatusNotice}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessGreenBrush}"
+                                                   Margin="2,4,0,0"
+                                                   IsVisible="{Binding SavedPlanStatusNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    </Grid>
+                                </Border>
+
                                 <!-- Empty State -->
-                                <Border Grid.Row="1"
+                                <Border Grid.Row="2"
                                         Background="#131922"
                                         BorderBrush="#232D3D"
                                         BorderThickness="1"
@@ -1880,7 +1930,7 @@
                                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
                                         <TextBlock Text="🧱" FontSize="30" HorizontalAlignment="Center" />
                                         <TextBlock Text="No build pieces selected yet" FontSize="14" FontWeight="Bold" Foreground="#CBD5E1" HorizontalAlignment="Center" />
-                                        <TextBlock Text="Use +1, +5, or +10 on any build piece on the left to add it to your project and calculate total resources."
+                                        <TextBlock Text="Use +1, +5, or +10 on any build piece on the left, or choose a saved plan above and click Load."
                                                    FontSize="11.5"
                                                    Foreground="#64748B"
                                                    TextAlignment="Center"
@@ -1890,7 +1940,7 @@
                                 </Border>
 
                                 <!-- Selected Pieces List -->
-                                <ListBox Grid.Row="1"
+                                <ListBox Grid.Row="2"
                                          Classes="build-list"
                                          ItemsSource="{Binding SelectedBuildPieces}"
                                          IsVisible="{Binding HasSelectedBuildPieces}">

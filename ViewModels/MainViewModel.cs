@@ -276,6 +276,21 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _copyBuildListNotice = string.Empty;
 
+    // Saved Build Plans State
+    public ObservableCollection<SavedBuildPlan> SavedBuildPlans { get; } = new();
+
+    [ObservableProperty]
+    private SavedBuildPlan? _selectedBuildPlan;
+
+    [ObservableProperty]
+    private string _newPlanName = string.Empty;
+
+    [ObservableProperty]
+    private string _savedPlanStatusNotice = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasSavedPlans;
+
     public bool HasSelectedBuildPieces => SelectedBuildPieces.Count > 0;
     public bool HasNoSelectedBuildPieces => SelectedBuildPieces.Count == 0;
     public bool HasBuildNoPortalItems => BuildNoPortalCount > 0;
@@ -446,6 +461,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             .ToArray();
 
         InitializeBuildCatalog();
+        InitializeSavedBuildPlans();
 
         // Pre-populate 40 grid slots (8 columns x 5 rows)
         for (int i = 0; i < 40; i++)
@@ -1482,6 +1498,207 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             FilterBuildPieces();
         }
     }
+
+    private void InitializeSavedBuildPlans()
+    {
+        SavedBuildPlans.Clear();
+        var loaded = BuildPlanStorageService.Instance.LoadSavedPlans();
+        foreach (var p in loaded)
+        {
+            SavedBuildPlans.Add(p);
+        }
+        SelectedBuildPlan = SavedBuildPlans.FirstOrDefault();
+        HasSavedPlans = SavedBuildPlans.Count > 0;
+        if (SelectedBuildPlan != null)
+        {
+            NewPlanName = SelectedBuildPlan.Name;
+        }
+    }
+
+    partial void OnSelectedBuildPlanChanged(SavedBuildPlan? value)
+    {
+        if (value != null && !string.IsNullOrWhiteSpace(value.Name))
+        {
+            NewPlanName = value.Name;
+        }
+    }
+
+    [RelayCommand]
+    public void SaveCurrentPlan()
+    {
+        if (SelectedBuildPieces.Count == 0)
+        {
+            FlashSavedPlanNotice("⚠ Select pieces before saving");
+            return;
+        }
+
+        string name = NewPlanName.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            name = SelectedBuildPlan != null && !string.IsNullOrWhiteSpace(SelectedBuildPlan.Name)
+                ? SelectedBuildPlan.Name
+                : $"Build Plan {DateTime.Now:yyyy-MM-dd HH:mm}";
+            NewPlanName = name;
+        }
+
+        var items = SelectedBuildPieces
+            .Select(e => new SavedBuildPieceRecord
+            {
+                PieceId = e.Piece.Id,
+                Quantity = e.Quantity
+            })
+            .ToList();
+
+        var existing = SavedBuildPlans.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            existing.Items = items;
+            existing.LastModified = DateTime.Now;
+            existing.NotifyItemsChanged();
+            SelectedBuildPlan = existing;
+            FlashSavedPlanNotice($"✓ Updated \"{existing.Name}\" ({existing.TotalPieces:N0} pcs)");
+        }
+        else
+        {
+            var newPlan = new SavedBuildPlan
+            {
+                Name = name,
+                CreatedAt = DateTime.Now,
+                LastModified = DateTime.Now,
+                Items = items
+            };
+            SavedBuildPlans.Insert(0, newPlan);
+            SelectedBuildPlan = newPlan;
+            HasSavedPlans = true;
+            FlashSavedPlanNotice($"✓ Saved \"{newPlan.Name}\" ({newPlan.TotalPieces:N0} pcs)");
+        }
+
+        BuildPlanStorageService.Instance.SavePlans(SavedBuildPlans);
+    }
+
+    [RelayCommand]
+    public void LoadSelectedPlan()
+    {
+        if (SelectedBuildPlan == null)
+        {
+            FlashSavedPlanNotice("⚠ No plan selected");
+            return;
+        }
+
+        LoadPlanInternal(SelectedBuildPlan, append: false);
+        FlashSavedPlanNotice($"✓ Loaded \"{SelectedBuildPlan.Name}\" ({SelectedBuildPlan.TotalPieces:N0} pcs)");
+    }
+
+    [RelayCommand]
+    public void AppendSelectedPlan()
+    {
+        if (SelectedBuildPlan == null)
+        {
+            FlashSavedPlanNotice("⚠ No plan selected");
+            return;
+        }
+
+        LoadPlanInternal(SelectedBuildPlan, append: true);
+        FlashSavedPlanNotice($"✓ Added \"{SelectedBuildPlan.Name}\"");
+    }
+
+    private void LoadPlanInternal(SavedBuildPlan plan, bool append)
+    {
+        if (!append)
+        {
+            ClearSelectedBuildPieces();
+        }
+
+        foreach (var item in plan.Items)
+        {
+            var piece = _allBuildPieces.FirstOrDefault(p => p.Id.Equals(item.PieceId, StringComparison.OrdinalIgnoreCase));
+            if (piece != null)
+            {
+                AddBuildPieceByAmount(piece, item.Quantity);
+            }
+        }
+
+        NewPlanName = plan.Name;
+    }
+
+    [RelayCommand]
+    public void DeleteSelectedPlan()
+    {
+        if (SelectedBuildPlan == null) return;
+
+        string name = SelectedBuildPlan.Name;
+        SavedBuildPlans.Remove(SelectedBuildPlan);
+        SelectedBuildPlan = SavedBuildPlans.FirstOrDefault();
+        HasSavedPlans = SavedBuildPlans.Count > 0;
+        BuildPlanStorageService.Instance.SavePlans(SavedBuildPlans);
+        FlashSavedPlanNotice($"✓ Deleted \"{name}\"");
+    }
+
+    public string ExportCurrentPlanJson()
+    {
+        var planToExport = SelectedBuildPlan;
+        if (planToExport == null || SelectedBuildPieces.Count > 0)
+        {
+            string name = !string.IsNullOrWhiteSpace(NewPlanName)
+                ? NewPlanName.Trim()
+                : (planToExport?.Name ?? "Valheim Build Plan");
+
+            planToExport = new SavedBuildPlan
+            {
+                Name = name,
+                CreatedAt = DateTime.Now,
+                LastModified = DateTime.Now,
+                Items = SelectedBuildPieces.Select(e => new SavedBuildPieceRecord
+                {
+                    PieceId = e.Piece.Id,
+                    Quantity = e.Quantity
+                }).ToList()
+            };
+        }
+
+        return BuildPlanStorageService.SerializePlan(planToExport);
+    }
+
+    public bool ImportPlanFromJson(string json)
+    {
+        var plan = BuildPlanStorageService.DeserializePlan(json);
+        if (plan == null || plan.Items == null || plan.Items.Count == 0)
+        {
+            FlashSavedPlanNotice("⚠ Invalid build plan JSON");
+            return false;
+        }
+
+        var existing = SavedBuildPlans.FirstOrDefault(p => p.Name.Equals(plan.Name, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            existing.Items = plan.Items;
+            existing.LastModified = DateTime.Now;
+            existing.NotifyItemsChanged();
+            SelectedBuildPlan = existing;
+        }
+        else
+        {
+            SavedBuildPlans.Insert(0, plan);
+            SelectedBuildPlan = plan;
+            HasSavedPlans = true;
+        }
+
+        BuildPlanStorageService.Instance.SavePlans(SavedBuildPlans);
+        LoadPlanInternal(plan, append: false);
+        FlashSavedPlanNotice($"✓ Imported \"{plan.Name}\" ({plan.TotalPieces:N0} pcs)");
+        return true;
+    }
+
+    private async void FlashSavedPlanNotice(string message)
+    {
+        SavedPlanStatusNotice = message;
+        await Task.Delay(3000);
+        if (SavedPlanStatusNotice == message)
+        {
+            SavedPlanStatusNotice = string.Empty;
+        }
+    }
+
 
     private sealed class ResourceAccumulator
     {

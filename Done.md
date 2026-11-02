@@ -395,6 +395,18 @@ To satisfy the strict constraints:
      - **Selected Pieces**: Editable quantity input with `-10`, `-1`, `+1`, `+10`, remove (`✕`), `🗑 Clear All`, and live per-piece resource subtotals.
      - **Total Resources**: Automatically sums shared materials across all selected pieces, highlights `🚫 No Portal` metals/ores, compares live against the loaded character's bag (`✓ In Bag` vs `Missing N`), shows per-piece breakdown tooltips, and provides one-click **`📋 Copy List`** clipboard export.
 
+16. **Saved Build Plans & Presets (Reuse, Append, Export & Import)**:
+   - [x] Created `Services/BuildPlanStorageService.cs` and `Models/BuildPlannerModels.cs` (`SavedBuildPlan`, `SavedBuildPieceRecord`) with local persistence in `%LOCALAPPDATA%/ValheimCharacterApp/saved_build_plans.json`.
+   - [x] Built-in starter templates: *Portal Outpost*, *Viking Longhouse*, *Smelting Hub*, and *Comfort 17 Quarters*.
+   - [x] Added Saved Plans Toolbar to the Build Resources tab:
+     - Dropdown selector displaying plan titles, total piece counts, and type counts.
+     - **`Load`**: Replaces current selection with the saved plan and immediately calculates total resources and bag coverage.
+     - **`+ Add`**: Appends the saved plan's pieces to the existing selection.
+     - **`💾 Save`**: Saves current pieces under a custom plan name or updates an existing plan.
+     - **`✕`**: Deletes a saved plan with confirmation notice.
+     - **`📤 Export` / `📥 Import`**: Save and load build plans to/from `.json` files via system file dialogs for backup and sharing.
+
+
 
 
 

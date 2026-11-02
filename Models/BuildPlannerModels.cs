@@ -374,3 +374,49 @@ public sealed class BuildResourceTotalItem
     public IBrush BagStatusForeground =>
         IsSatisfiedInBag ? ReadyBadgeFg : (InBagAmount > 0 ? PartialBadgeFg : MissingBadgeFg);
 }
+
+public sealed class SavedBuildPieceRecord
+{
+    public string PieceId { get; set; } = string.Empty;
+    public int Quantity { get; set; } = 1;
+}
+
+public sealed partial class SavedBuildPlan : ObservableObject
+{
+    [ObservableProperty]
+    private string _id = Guid.NewGuid().ToString("N");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
+    [NotifyPropertyChangedFor(nameof(FullSummary))]
+    private string _name = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FullSummary))]
+    private DateTime _createdAt = DateTime.Now;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FullSummary))]
+    private DateTime _lastModified = DateTime.Now;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TotalPieces))]
+    [NotifyPropertyChangedFor(nameof(TotalPieceTypes))]
+    [NotifyPropertyChangedFor(nameof(DisplayTitle))]
+    [NotifyPropertyChangedFor(nameof(FullSummary))]
+    private List<SavedBuildPieceRecord> _items = new();
+
+    public int TotalPieces => Items?.Sum(i => i.Quantity) ?? 0;
+    public int TotalPieceTypes => Items?.Count ?? 0;
+    public string DisplayTitle => $"{Name} ({TotalPieces:N0} pcs, {TotalPieceTypes} types)";
+    public string FullSummary => $"{Name}\n{TotalPieces:N0} pieces across {TotalPieceTypes} types\nSaved: {LastModified:yyyy-MM-dd HH:mm}";
+
+    public void NotifyItemsChanged()
+    {
+        OnPropertyChanged(nameof(TotalPieces));
+        OnPropertyChanged(nameof(TotalPieceTypes));
+        OnPropertyChanged(nameof(DisplayTitle));
+        OnPropertyChanged(nameof(FullSummary));
+    }
+}
+
