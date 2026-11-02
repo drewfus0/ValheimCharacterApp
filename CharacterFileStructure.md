@@ -140,15 +140,16 @@ Each of the 10 buckets serializes:
    - 88–95: SetPower (Eikthyr, Elder, Bonemass, Moder, Yagluth, Queen, Ashlands, DeepNorth)
    - 96: UseGuardianPower
    - 97–104: UsePower (Eikthyr, Elder, Bonemass, Moder, Yagluth, Queen, Ashlands, DeepNorth)
+   - 193–202: Tree-Variety Deaths (`TreeFir`, `TreePine`, `TreeBirch`, `TreeOak`, `TreeAncient`, `TreeBeech`, `TreeYggaShoot`, `TreeAshlands`, `TreeSwamp`, `TreeSnowPine` — tracks player deaths crushed by each tree species for *Timber!*, **not** trees felled)
 2. `knownWorlds`: Dictionary<string, float> (World names visited + seconds played in each).
 3. `knownWorldKeys`: Dictionary<string, float> (e.g. `defeated_eikthyr`, `defeated_goblinking`, `nobossportals default`).
 4. `knownCommands`: Dictionary<string, float> (Console commands executed).
-5. `enemyStats[5]`: 5 sub-dictionaries of killed creatures split by kill modifiers:
-   - Index 0: Total / Unmodified kills
-   - Index 1: Tamed creatures
-   - Index 2: Star / Elite variants
-   - Index 3: Spawners destroyed
-   - Index 4: Level modifiers
+5. `enemyStats[5]`: 5 sub-dictionaries of killed creatures split by combat style (`PlayerStatEnemyType`):
+   - Index 0: `Total` — All kills per creature localization token (e.g. `$enemy_troll`)
+   - Index 1: `Unarmed` — Kills with bare fists / claws (used by *The Pugilist* / `ach_allbossesunarmed`)
+   - Index 2: `Magic` — Kills with elemental / blood magic weapons
+   - Index 3: `Ranged` — Kills with bows, crossbows, or thrown weapons
+   - Index 4: `Melee` — Kills with melee weapons
 6. `itemPickupStats`: Dictionary<string, float>
 7. `itemCraftStats`: Dictionary<string, float>
 8. `pickableStats`: Dictionary<string, float>
@@ -192,11 +193,23 @@ The `m_playerData` byte array is read by `Player.Load(pkg)` (save version 34):
 | Current Stamina                   | float                             |
 | Max Eitr                          | float                             |
 | Current Eitr                      | float                             |
-| Build UI State                    | byte[] (length-prefixed)          |
-| Pseudo Drop Counters              | int32 count + (int32, int32)[]    |
-| Item Upgrade Seeds                | int32 count + (int32, int32)[]    |
+| Build UI State (`pVer >= 33`)     | byte[] (int32 length + bytes)     |
+| Pseudo Drop Counters (`pVer >= 34`)| int32 count + (int32, int32)[]   |
+| Item Upgrade Seeds (`pVer >= 34`) | int32 count + (int32, int32)[]    |
 +-----------------------------------+-----------------------------------+
 ```
+
+> **Note on `ZPackage.ReadNumItems()`**: Unlike `.NET BinaryReader.Read7BitEncodedInt()`, Valheim's `ZPackage.ReadNumItems()` uses a **1-or-2-byte big-endian** variable length encoding: if `(b0 & 0x80) == 0`, count is `b0` (`0..127`); otherwise a single second byte `b1` is read and count is `((b0 & 0x7F) << 8) | b1` (`128..32767`).
+
+### Rare Creature Drop Counters (`m_pseudoDropCounters`, `pVer >= 34` / Valheim 1.0.20+)
+
+Valheim 1.0.20+ tracks anti-dry-streak counters for creature drops where `0 < finalChance <= 0.1` (`≤ 10%`) and the world modifier `NoPseudoDrops` is not active:
+- **Counter Key**: `unchecked(itemPrefab.GetStableHashCode() + (int)((double)finalChance * 1000.0))` (note Mono's `float -> double` promotion before `* 1000.0`, e.g., `0.03f` truncates to `+29`). Drops sharing both the item prefab and effective drop rate share the same counter key.
+- **First-Drop Guarantee (`K`)**: `K = (int)(1.0 / (double)finalChance * 2.0)`. If a drop misses, the counter increments (`+1`). Once `savedValue >= K`, the next eligible kill forces `chance = 100%` and resets the counter to **`-1`** (meaning subsequent dry-streak guarantees can take at most `K + 1` kills).
+
+### Forge of Potential Seeds (`m_itemUpgradeSeeds`, `pVer >= 34` / Valheim 1.0.20+)
+
+Maps `itemPrefab.GetStableHashCode()` to a 32-bit seed (`UnityEngine.Random.Range(int.MinValue, int.MaxValue)` on first roll). Each attempt at the Forge of Potential advances the stored seed via `unchecked(seed + m_playerName.GetStableHashCode())` and initializes Unity's 4-state `xorshift128` PRNG (`state[i] = 1812433253u * state[i - 1] + 1u`, float scale `0x34000001` / `5.9604648e-8f`) to draw two floats: `r1 < 0.70f` upgrades (`+1 ★`), else `r2 < 0.85f` stays unchanged, else the item breaks (`35%` material refund).
 
 ### Inventory Item Structure (`Inventory.Save`)
 
@@ -247,6 +260,7 @@ Valheim uses internal prefab names for bosses that differ from their public name
 | **Yagluth** | Plains | **`GoblinKing`** | **`$enemy_goblinking`** | **`TrophyGoblinKing`** | **`defeated_goblinking`** |
 | **The Queen** | Mistlands | `SeekerQueen` | `$enemy_seekerqueen` | `TrophySeekerQueen` | `defeated_queen` |
 | **Fader** | Ashlands | `Fader` | `$enemy_fader` | `TrophyFader` | `defeated_fader` |
+| **Kall Fimbulbringer** | Deep North | `FrozenKing` | `$enemy_frozenking_p3` | `TrophyFrozenKing` | `defeated_frozenking` |
 
 ### Why Did the App Show Yagluth as Alive?
 

@@ -245,9 +245,9 @@ To satisfy the strict constraints:
 
 - [x] **Stack Selected**: C# (.NET 9) + Avalonia UI 11.2 (MVVM).
 - [x] **Core Binary Engine**: `ZPackage`, `ValheimHash` (djb2 stable hash), `FchParser` (v47+ SHA-512, 10 difficulties, inventory, player stats).
-- [x] **Embedded Asset Database**: 6,049 localization keys and 2,365 prefab definitions compiled into standalone binary.
+- [x] **Embedded Asset Database**: 6,064 localization keys, 2,368 prefab definitions, 245 rare creature drop rows, and full Valheim 1.0.21 achievement & upgrade tables compiled into standalone binary.
 - [x] **Single-File Self-Contained Binary**: Windows `x64` standalone executable with zero external dependencies verified.
-- [x] **6 UI Dashboard Tabs**: Overview, Equipment & Inventory, Skills & Progression, Statistics Explorer, Achievements & Lore, Visited Worlds & Map Markers.
+- [x] **7 UI Dashboard Tabs**: Overview, Equipment & Inventory (with Forge of Potential Oracle), Skills & Progression, Rare Drop Counters, Statistics Explorer, Achievements & Lore, Visited Worlds & Map Markers.
 
 ---
 
@@ -376,6 +376,13 @@ To satisfy the strict constraints:
    - [x] Fixed `$piece_meadcauldron` (*Mead Ketill*) falsely matching `cauldron` and showing `1 / 5` pips; gave it its own `🍯` icon and single-tier max level (`Level 1 / 1`).
    - [x] Updated all crafting station max level caps to match Valheim 1.0 / Deep North game data: *Workbench* = 5, *Forge* = 7, *Cauldron* = 7 (incl. *Smoker*), *Black Forge* = 6 (incl. *Smith's Aprons*), *Galdr Table* = 5 (incl. *Standing Loom*), *Artisan Table* = 2 (incl. *Artisan Press*), and single-tier stations (*Mead Ketill*, *Food Preparation Table*, *Stonecutter*, *Forge of Potential*) = 1.
    - [x] Standardized `CraftingStationItem.LevelDisplay` (`Level X / Max` with `EffectiveMaxLevel = Math.Max(MaxLevel, Level)`), cached `ImmutableSolidColorBrush` pip colors, and added unlocked/locked pip tooltips.
+
+13. **Rare Creature Drop Counters Tab, Forge of Potential Oracle & Valheim 1.0.21 Save Parser / Achievement Upgrades**:
+   - [x] **New `🎲 Drop Counters` Tab**: Parses `m_pseudoDropCounters` (`pVer >= 34` / Valheim 1.0.20+) and computes exact 32-bit Mono counter keys (`stable_hash(item) + (int)((double)finalChance * 1000.0)`) and first-drop guarantees (`K = (int)(1.0 / finalChance * 2.0)`) across all 129 creatures and 245 counter-eligible rare drop rows (`≤ 10%` rate). Includes KPI cards (*Saved Counters*, *Next Kill Guaranteed*, *Imminent ≤ 5 Kills*), legacy save / `NoPseudoDrops` world-key warning banner, Scope / Stars / Biome / Sort selectors, color-coded category chips (*Trophies*, *Moulds & Keys*, *Gems & Treasure*, *Materials & Food*), shared-counter peer tooltips, and both free-text and dot-filter syntax (`greyd.troph`, `Wolf.1`, `krigen.1.mold`, `.coins`, wildcards `*`) rendered via `VirtualizingWrapPanel`.
+   - [x] **Forge of Potential Upgrade Oracle (Equipment & Bag Inspector)**: Parses `m_itemUpgradeSeeds` (`pVer >= 34`) and replays Valheim's exact Unity `xorshift128` PRNG (`seed + stable_hash(playerName)`) to display whether an item has a saved seed, its immediate next roll (`▲ UPGRADE +1 ★`, `● UNCHANGED`, or `✖ DESTROYED`), consecutive safe upgrades, next 12 deterministic attempts, and predicted peak quality (`★5`–`★10`) before breaking.
+   - [x] **Valheim 1.0.21 Achievement Evaluator Overhaul**: Evaluates achievements strictly from Valheim's uncheated difficulty buckets (`Bucket 1 = Any`, `Bucket 6 = Default`, `Bucket 7 = Hard`, with `Bucket 0` fallback only for pre-v46 saves) and exact 1.0.21 checklists embedded in `Assets/achievement_lists.json`: all 8 bosses (incl. *Kall Fimbulbringer* `$enemy_frozenking_p3`), *The Pugilist* (`enemyStats[1]` unarmed kills), all 5 minibosses (incl. *Lord Reto*), *The Fisherman* (reeled-in `PickablesHarvested`), all 16 *Ways to Die*, all 10 *Tree-Variety Deaths* (`TreeFir`..`TreeSnowPine`), *The Artisan* (414), *The Blacksmith* (145), *The Master Chef* (82), *The Gourmet* (96), *The Carpenter* (394), *The Hunter* / *Master Hunter* (108), *The Trophy Collector* (69), capped *The Forager* (`min(berries,250) + min(mushrooms,250)`), and post-pass Milestones (*Child of Odin*, *Kings and Queens*, *The Most Worthy*), with missing-first biome-tagged parts and instant expand/collapse previews.
+   - [x] **Binary & Discovery Fixes + Localization Enrichment**: Fixed `ZPackage.ReadNumItems()` to Valheim's 1-or-2-byte big-endian format, reclassified `StatNames[193..202]` as tree-variety deaths under *Mortality*, added Linux Debian Steam discovery path (`~/.steam/debian-installation/userdata`), enforced `FileShare.ReadWrite` stream opening on `.fwl` world headers, and enriched 543 Ashlands/Deep North display names & categories in `Assets/items.json` + `Assets/localization_en.json`.
+
 
 
 

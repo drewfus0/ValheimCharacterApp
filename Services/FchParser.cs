@@ -62,6 +62,21 @@ public static partial class FchParser
         "TreeBirch", "TreeSnowFir", "TreeSnowPine", "DeathByDrawBridge", "DeathByAshlandsLava"
     };
 
+    private static readonly Dictionary<string, int> StatIndexMap = BuildStatIndexMap();
+
+    private static Dictionary<string, int> BuildStatIndexMap()
+    {
+        var map = new Dictionary<string, int>(StatNames.Length, StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < StatNames.Length; i++)
+        {
+            map[StatNames[i]] = i;
+        }
+        return map;
+    }
+
+    public static int GetStatIndex(string statName) =>
+        StatIndexMap.TryGetValue(statName, out int idx) ? idx : -1;
+
     public static CharacterProfile Parse(string filePath)
     {
         var fileInfo = new FileInfo(filePath);
@@ -144,9 +159,13 @@ public static partial class FchParser
                 // Known commands
                 ReadFloatDict(pkg);
 
-                // Enemy stats (5 dicts)
+                // Enemy stats (5 dicts: 0=Total, 1=Unarmed, 2=Magic, 3=Ranged, 4=Melee)
                 int enemyGroups = pkg.ReadInt();
-                Dictionary<string, float> mainEnemyKills = new();
+                Dictionary<string, float> mainEnemyKills = new(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, float> unarmedKills = new(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, float> magicKills = new(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, float> rangedKills = new(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, float> meleeKills = new(StringComparer.OrdinalIgnoreCase);
                 for (int g = 0; g < enemyGroups; g++)
                 {
                     var ed = ReadFloatDict(pkg);
@@ -161,6 +180,10 @@ public static partial class FchParser
                             }
                         }
                     }
+                    else if (g == 1) unarmedKills = ed;
+                    else if (g == 2) magicKills = ed;
+                    else if (g == 3) rangedKills = ed;
+                    else if (g == 4) meleeKills = ed;
                 }
                 diffEnemyKills.Add(mainEnemyKills);
 
@@ -218,6 +241,25 @@ public static partial class FchParser
                         profile.PiecesPlaced[kvp.Key] = kvp.Value;
                     }
                 }
+
+                profile.DifficultySets.Add(new DifficultyStatSet
+                {
+                    DifficultyIndex = i,
+                    DifficultyName = i < DifficultyNames.Length ? DifficultyNames[i] : $"Difficulty {i}",
+                    Stats = stats,
+                    KnownWorlds = worldsDict,
+                    KnownWorldKeys = worldKeys,
+                    EnemyKillsTotal = mainEnemyKills,
+                    EnemyKillsUnarmed = unarmedKills,
+                    EnemyKillsMagic = magicKills,
+                    EnemyKillsRanged = rangedKills,
+                    EnemyKillsMelee = meleeKills,
+                    ItemsPickedUp = pickups,
+                    ItemsCrafted = crafts,
+                    PickablesHarvested = pickables,
+                    FoodsEaten = foods,
+                    PiecesBuilt = pieces
+                });
             }
         }
         else if (profile.SaveVersion >= 38) // Stats2
@@ -329,8 +371,30 @@ public static partial class FchParser
                         }
                     }
 
-                    ReadFloatDict(pkg); // itemCraftStats
+                    var crafts = ReadFloatDict(pkg); // itemCraftStats
+                    foreach (var kvp in crafts)
+                    {
+                        if (!profile.ItemsCrafted.ContainsKey(kvp.Key) || kvp.Value > profile.ItemsCrafted[kvp.Key])
+                        {
+                            profile.ItemsCrafted[kvp.Key] = kvp.Value;
+                        }
+                    }
                 }
+            }
+
+            if (profile.SaveVersion < 46 && diffStatsList.Count > 0)
+            {
+                profile.DifficultySets.Add(new DifficultyStatSet
+                {
+                    DifficultyIndex = 0,
+                    DifficultyName = DifficultyNames[0],
+                    Stats = diffStatsList[0],
+                    KnownWorlds = diffKnownWorlds.LastOrDefault() ?? new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase),
+                    KnownWorldKeys = new Dictionary<string, float>(profile.KnownWorldKeys, StringComparer.OrdinalIgnoreCase),
+                    EnemyKillsTotal = new Dictionary<string, float>(profile.EnemyKillsByType, StringComparer.OrdinalIgnoreCase),
+                    ItemsPickedUp = new Dictionary<string, float>(profile.ItemPickups, StringComparer.OrdinalIgnoreCase),
+                    ItemsCrafted = new Dictionary<string, float>(profile.ItemsCrafted, StringComparer.OrdinalIgnoreCase)
+                });
             }
         }
 
@@ -346,6 +410,9 @@ public static partial class FchParser
 
         // Populate stations, runestones, and tutorials
         PopulateCompendiumAndStations(profile);
+
+        // Populate rare creature drop counters (Valheim 1.0.20+)
+        DropCounterService.PopulateDropCounters(profile);
 
         // Evaluate achievements
         AchievementEvaluator.Evaluate(profile);
@@ -370,6 +437,7 @@ public static partial class FchParser
     {
         using var pkg = new ZPackage(data);
         int pVer = pkg.ReadInt();
+        profile.PlayerDataVersion = pVer;
 
         if (pVer >= 7) // MaxHealth
         {
@@ -665,6 +733,41 @@ public static partial class FchParser
             profile.CurrentStamina = pkg.ReadSingle();
             profile.MaxEitr = pkg.ReadSingle();
             profile.CurrentEitr = pkg.ReadSingle();
+        }
+
+        // Build menu UI state (PlayerData v33+)
+        if (pVer >= 33 && pkg.HasMoreBytes)
+        {
+            profile.BuildMenuState = pkg.ReadByteArray();
+        }
+
+        // Persistent rare drop counters & Forge of Potential upgrade seeds (PlayerData v34+, Valheim 1.0.20+)
+        if (pVer >= 34 && pkg.HasMoreBytes)
+        {
+            int counterCount = pkg.ReadInt();
+            if (counterCount > 0 && counterCount <= 100000)
+            {
+                for (int i = 0; i < counterCount && pkg.HasMoreBytes; i++)
+                {
+                    int key = pkg.ReadInt();
+                    int val = pkg.ReadInt();
+                    profile.PseudoDropCounters[key] = val;
+                }
+            }
+
+            if (pkg.HasMoreBytes)
+            {
+                int seedCount = pkg.ReadInt();
+                if (seedCount > 0 && seedCount <= 100000)
+                {
+                    for (int i = 0; i < seedCount && pkg.HasMoreBytes; i++)
+                    {
+                        int key = pkg.ReadInt();
+                        int val = pkg.ReadInt();
+                        profile.ItemUpgradeSeeds[key] = val;
+                    }
+                }
+            }
         }
     }
 
@@ -1349,10 +1452,14 @@ public static partial class FchParser
         _ => "📍"
     };
 
+    private static bool IsTreeDeathStat(string stat) => stat is
+        "TreeFir" or "TreeOak" or "TreePine" or "TreeAshlands" or "TreeYggdrasilShoot" or
+        "TreeSwamp" or "TreeBeech" or "TreeBirch" or "TreeSnowFir" or "TreeSnowPine";
+
     private static string CategorizeStat(string stat)
     {
         if (stat.Contains("Kill") || stat.Contains("Hit") || stat.Contains("Boss") || stat.Contains("Arrow")) return "Combat";
-        if (stat.Contains("Death")) return "Mortality";
+        if (stat.Contains("Death") || IsTreeDeathStat(stat)) return "Mortality";
         if (stat.Contains("Distance") || stat.Contains("Explore") || stat.Contains("Time") || stat.Contains("World") || stat.Contains("Sleep")) return "Exploration & Travel";
         if (stat.Contains("Craft") || stat.Contains("Upgrade") || stat.Contains("Build") || stat.Contains("Pieces")) return "Crafting & Building";
         if (stat.Contains("Harvest") || stat.Contains("Tree") || stat.Contains("Mine") || stat.Contains("Log") || stat.Contains("Fish") || stat.Contains("Food") || stat.Contains("Bees")) return "Gathering & Agriculture";
@@ -1362,6 +1469,21 @@ public static partial class FchParser
     private static string FormatStatName(string stat)
     {
         if (string.IsNullOrEmpty(stat)) return string.Empty;
+        switch (stat)
+        {
+            case "TreeFir": return "Death By Tree: Fir";
+            case "TreeOak": return "Death By Tree: Oak";
+            case "TreePine": return "Death By Tree: Pine";
+            case "TreeAshlands": return "Death By Tree: Scorched (Ashlands)";
+            case "TreeYggdrasilShoot": return "Death By Tree: Yggdrasil Shoot";
+            case "TreeSwamp": return "Death By Tree: Ancient (Swamp)";
+            case "TreeBeech": return "Death By Tree: Beech";
+            case "TreeBirch": return "Death By Tree: Birch";
+            case "TreeSnowFir": return "Death By Tree: Snow Fir (Timber)";
+            case "TreeSnowPine": return "Death By Tree: Snow Pine (Timber)";
+            case "DeathByIncinerator": return "Death By Obliterator";
+            case "DeathByStalagtite": return "Death By Falling Stalactite";
+        }
         string cleaned = ItemDatabase.StripMarkupTags(stat);
         return PascalCaseWordSplitRegex().Replace(cleaned, " $1");
     }

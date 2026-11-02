@@ -24,6 +24,7 @@ public partial class MainWindow : Window
         if (_subscribedVm != null)
         {
             _subscribedVm.StatsFilterResetRequested -= OnStatsFilterResetRequested;
+            _subscribedVm.DropCountersFilterResetRequested -= OnDropCountersFilterResetRequested;
             _subscribedVm = null;
         }
 
@@ -31,6 +32,7 @@ public partial class MainWindow : Window
         {
             _subscribedVm = vm;
             vm.StatsFilterResetRequested += OnStatsFilterResetRequested;
+            vm.DropCountersFilterResetRequested += OnDropCountersFilterResetRequested;
         }
     }
 
@@ -39,6 +41,14 @@ public partial class MainWindow : Window
         if (StatsScrollViewer != null && StatsScrollViewer.Offset.Y > 0)
         {
             StatsScrollViewer.Offset = default;
+        }
+    }
+
+    private void OnDropCountersFilterResetRequested()
+    {
+        if (DropCountersScrollViewer != null && DropCountersScrollViewer.Offset.Y > 0)
+        {
+            DropCountersScrollViewer.Offset = default;
         }
     }
 

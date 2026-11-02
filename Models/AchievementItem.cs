@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -11,10 +12,13 @@ public sealed class AchievementPartItem
 {
     public string Name { get; set; } = string.Empty;
     public string DisplayText { get; set; } = string.Empty;
+    public string Biome { get; set; } = string.Empty;
+    public string TooltipText { get; set; } = string.Empty;
     public float Current { get; set; }
     public float Target { get; set; }
     public bool IsComplete { get; set; }
 
+    public bool HasTooltip => !string.IsNullOrEmpty(TooltipText);
     public string BadgeIcon => IsComplete ? "✓" : "✗";
     public string BadgeBackground => IsComplete ? "#143825" : "#381717";
     public string BadgeBorderBrush => IsComplete ? "#22C55E" : "#EF4444";
@@ -23,6 +27,8 @@ public sealed class AchievementPartItem
 
 public sealed partial class AchievementItem : ObservableObject
 {
+    public const int InlinePartPreviewLimit = 24;
+
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
@@ -45,6 +51,17 @@ public sealed partial class AchievementItem : ObservableObject
         IsLockedRevealed = !IsLockedRevealed;
     }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DisplayedParts))]
+    [NotifyPropertyChangedFor(nameof(ExpandPartsButtonText))]
+    private bool _isPartsExpanded;
+
+    [RelayCommand]
+    private void TogglePartsExpanded()
+    {
+        IsPartsExpanded = !IsPartsExpanded;
+    }
+
     public float CurrentProgress { get; set; }
     public float TargetProgress { get; set; } = 1f;
     public bool IsCompleted => CurrentProgress >= TargetProgress;
@@ -63,13 +80,41 @@ public sealed partial class AchievementItem : ObservableObject
 
     public List<string> CompletedParts { get; set; } = new();
     public List<string> RemainingParts { get; set; } = new();
-    public List<AchievementPartItem> Parts { get; set; } = new();
-    public bool HasParts => Parts.Count > 0;
+
+    private List<AchievementPartItem> _parts = new();
+    private List<AchievementPartItem>? _collapsedPreviewParts;
+
+    public List<AchievementPartItem> Parts
+    {
+        get => _parts;
+        set
+        {
+            _parts = value;
+            _collapsedPreviewParts = value.Count > InlinePartPreviewLimit
+                ? value.Take(InlinePartPreviewLimit).ToList()
+                : value;
+        }
+    }
+
+    public IReadOnlyList<AchievementPartItem> DisplayedParts =>
+        (!HasExpandableParts || IsPartsExpanded)
+            ? _parts
+            : (_collapsedPreviewParts ?? _parts);
+
+    public bool HasParts => _parts.Count > 0;
+    public bool HasExpandableParts => _parts.Count > InlinePartPreviewLimit;
+
+    public string ExpandPartsButtonText => IsPartsExpanded
+        ? $"▲ Collapse checklist ({_parts.Count} total)"
+        : $"▼ Show all {_parts.Count} items ({RemainingParts.Count} missing, {CompletedParts.Count} done)";
+
     public bool HasBreakdown => CompletedParts.Count > 0 || RemainingParts.Count > 0;
 
     public string BreakdownSummary => HasBreakdown
         ? $"Done: {(CompletedParts.Count > 0 ? string.Join(", ", CompletedParts) : "None")} | Left: {(RemainingParts.Count > 0 ? string.Join(", ", RemainingParts) : "None")}"
         : string.Empty;
+
+    public string SearchBlob { get; set; } = string.Empty;
 
     public int ProgressPercent => TargetProgress > 0
         ? (int)Math.Clamp(Math.Round(CurrentProgress / TargetProgress * 100), 0, 100)

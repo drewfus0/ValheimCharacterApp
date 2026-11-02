@@ -72,6 +72,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private InventoryItem? _selectedItem;
 
     [ObservableProperty]
+    private ForgeUpgradePrediction? _selectedItemForgePrediction;
+
+    partial void OnSelectedItemChanged(InventoryItem? value)
+    {
+        SelectedItemForgePrediction = ForgeUpgradePredictor.Predict(value, Profile);
+    }
+
+    [ObservableProperty]
     private bool _isGridView = true;
 
     public ObservableCollection<InventorySlotViewModel> InventoryGridSlots { get; } = new();
@@ -113,6 +121,43 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     private List<StatItem> _filteredStats = EmptyStatList;
+
+    // Drop Counters State
+    private static readonly List<DropCounterItem> EmptyDropList = new(0);
+
+    public event Action? DropCountersFilterResetRequested;
+
+    [ObservableProperty]
+    private string _dropSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedDropScope = "All Rare Drops";
+
+    [ObservableProperty]
+    private string _selectedDropStarFilter = "All Stars";
+
+    [ObservableProperty]
+    private string _selectedDropBiomeFilter = "All Biomes";
+
+    [ObservableProperty]
+    private string _selectedDropSort = "Active & Soonest First";
+
+    public IReadOnlyList<CategoryFilterChip> DropCategoryChips { get; }
+
+    [ObservableProperty]
+    private List<DropCounterItem> _filteredDropCounters = EmptyDropList;
+
+    [ObservableProperty]
+    private string _dropCountersSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _dropCountersBannerMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasDropCountersBanner;
+
+    [ObservableProperty]
+    private int _imminentDropsCount;
 
     // Achievements State
     [ObservableProperty]
@@ -188,6 +233,37 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "All", "In Progress", "Completed"
     };
 
+    public List<string> DropScopeFilters { get; } = new()
+    {
+        "All Rare Drops",
+        "Active Counters (Unique)",
+        "Active Counters (All Creatures)",
+        "Guaranteed Next Kill",
+        "Imminent (≤ 5 Kills)",
+        "Unstarted Only"
+    };
+
+    public List<string> DropStarFilters { get; } = new()
+    {
+        "All Stars", "0★ Base", "1★", "2★"
+    };
+
+    public List<string> DropBiomeFilters { get; } = new()
+    {
+        "All Biomes", "Meadows", "Black Forest", "Ocean", "Swamp", "Mountain", "Plains", "Mistlands", "Ashlands", "Deep North"
+    };
+
+    public List<string> DropSortOptions { get; } = new()
+    {
+        "Active & Soonest First",
+        "Drop Chance: Lowest First",
+        "Drop Chance: Highest First",
+        "Longest Max Gap",
+        "Biome Progression",
+        "Item Name (A - Z)",
+        "Creature Name (A - Z)"
+    };
+
     public List<string> PinTypeFilters { get; } = new()
     {
         "All", "Portal", "Base / House", "Death / Tombstone", "Boss Altar", "Point of Interest", "Campfire", "Rune Marker"
@@ -219,6 +295,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "General"
     };
 
+    private static readonly string[] DropCategoryNames =
+    {
+        "Trophies",
+        "Moulds & Keys",
+        "Gems & Treasure",
+        "Materials & Food"
+    };
+
     private static readonly string[] AchievementCategoryNames =
     {
         "Bosses & Biomes",
@@ -237,6 +321,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         StatCategoryChips = StatCategoryNames
             .Select(cat => new CategoryFilterChip(cat, StatItem.GetCategoryPalette(cat), FilterStats))
+            .ToArray();
+
+        DropCategoryChips = DropCategoryNames
+            .Select(cat => new CategoryFilterChip(cat, DropCounterItem.GetCategoryPalette(cat), FilterDropCounters))
             .ToArray();
 
         AchievementCategoryChips = AchievementCategoryNames
@@ -476,6 +564,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             if (item != null) HotbarItems.Add(item);
         }
 
+        // Reset item selection if it does not belong to current profile
+        if (SelectedItem != null && !Profile.Inventory.Contains(SelectedItem))
+        {
+            SelectedItem = null;
+        }
+
         // Update 8x5 Inventory Grid Slots
         for (int i = 0; i < InventoryGridSlots.Count; i++)
         {
@@ -486,8 +580,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         FilterInventory();
+        SelectedItemForgePrediction = ForgeUpgradePredictor.Predict(SelectedItem, Profile);
         FilterSkills();
         FilterStats();
+        FilterDropCounters();
         FilterAchievements();
         FilterCompendium();
         FilterWorldPins();
@@ -545,6 +641,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnSelectedStatDifficultyChanged(string value) => FilterStats();
 
+    partial void OnDropSearchQueryChanged(string value) => FilterDropCounters();
+    partial void OnSelectedDropScopeChanged(string value) => FilterDropCounters();
+    partial void OnSelectedDropStarFilterChanged(string value) => FilterDropCounters();
+    partial void OnSelectedDropBiomeFilterChanged(string value) => FilterDropCounters();
+    partial void OnSelectedDropSortChanged(string value) => FilterDropCounters();
+
     partial void OnAchievementSearchQueryChanged(string value) => FilterAchievements();
     partial void OnSelectedAchievementStatusChanged(string value) => FilterAchievements();
     partial void OnShowHiddenAchievementsChanged(bool value) => FilterAchievements();
@@ -560,6 +662,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     [RelayCommand]
     private void ClearAllStatCategories() => SetAllChips(StatCategoryChips, false, FilterStats);
+
+    [RelayCommand]
+    private void SelectAllDropCategories() => SetAllChips(DropCategoryChips, true, FilterDropCounters);
+
+    [RelayCommand]
+    private void ClearAllDropCategories() => SetAllChips(DropCategoryChips, false, FilterDropCounters);
 
     [RelayCommand]
     private void SelectAllAchievementCategories() => SetAllChips(AchievementCategoryChips, true, FilterAchievements);
@@ -815,15 +923,114 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (!string.IsNullOrEmpty(query))
         {
             achs = achs.Where(a =>
-                a.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                a.Description.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                a.Category.Contains(query, StringComparison.OrdinalIgnoreCase));
+                a.SearchBlob.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
         foreach (var a in achs.OrderByDescending(a => a.IsCompleted).ThenByDescending(a => a.ProgressPercent))
         {
             FilteredAchievements.Add(a);
         }
+    }
+
+    private void FilterDropCounters()
+    {
+        if (Profile == null)
+        {
+            FilteredDropCounters = EmptyDropList;
+            DropCountersSummary = string.Empty;
+            HasDropCountersBanner = false;
+            DropCountersBannerMessage = string.Empty;
+            ImminentDropsCount = 0;
+            return;
+        }
+
+        ImminentDropsCount = Profile.DropCounters.Count(d => d.IsPrimaryForCounterKey && d.IsImminent);
+
+        // Status banner for legacy player data or NoPseudoDrops modifier
+        var notices = new List<string>(3);
+        if (Profile.PlayerDataVersion > 0 && Profile.PlayerDataVersion < 34)
+        {
+            notices.Add($"⚠ Character saved by an older Valheim version (PlayerData v{Profile.PlayerDataVersion} < v34). Load & save in Valheim 1.0.20+ to persist active drop counters.");
+        }
+        if (Profile.HasNoPseudoDropsWorldKey)
+        {
+            notices.Add("⚠ World modifier 'NoPseudoDrops' recorded in world keys — deterministic drop counters are disabled while playing on worlds with that modifier.");
+        }
+        if (Profile.UnknownDropCountersCount > 0)
+        {
+            notices.Add($"ℹ {Profile.UnknownDropCountersCount} custom/modded counter key(s) present in save file.");
+        }
+
+        DropCountersBannerMessage = string.Join("  •  ", notices);
+        HasDropCountersBanner = notices.Count > 0;
+
+        var activeCategories = BuildActiveCategorySet(DropCategoryChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            FilteredDropCounters = EmptyDropList;
+            DropCountersSummary = $"0 shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} guaranteed next kill";
+            DropCountersFilterResetRequested?.Invoke();
+            return;
+        }
+
+        IEnumerable<DropCounterItem> items = Profile.DropCounters;
+
+        // Scope filter
+        items = SelectedDropScope switch
+        {
+            "Active Counters (Unique)" => items.Where(d => d.IsStarted && d.IsPrimaryForCounterKey),
+            "Active Counters (All Creatures)" => items.Where(d => d.IsStarted),
+            "Guaranteed Next Kill" => items.Where(d => d.IsNextKillGuaranteed),
+            "Imminent (≤ 5 Kills)" => items.Where(d => d.IsImminent),
+            "Unstarted Only" => items.Where(d => !d.IsStarted),
+            _ => items
+        };
+
+        // Star filter
+        if (SelectedDropStarFilter == "0★ Base") items = items.Where(d => d.Stars == 0);
+        else if (SelectedDropStarFilter == "1★") items = items.Where(d => d.Stars == 1);
+        else if (SelectedDropStarFilter == "2★") items = items.Where(d => d.Stars == 2);
+
+        // Biome filter
+        if (SelectedDropBiomeFilter != "All Biomes")
+        {
+            items = items.Where(d => d.Biome.Equals(SelectedDropBiomeFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // Category chip filter
+        if (activeCategories != null)
+        {
+            items = items.Where(d => activeCategories.Contains(d.Category));
+        }
+
+        // Search & dot-notation filter
+        string query = DropSearchQuery.Trim();
+        if (query.Length > 0)
+        {
+            items = items.Where(d => DropCounterService.MatchesQuery(d, query));
+        }
+
+        // Sorting
+        items = SelectedDropSort switch
+        {
+            "Drop Chance: Lowest First" => items.OrderBy(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+            "Drop Chance: Highest First" => items.OrderByDescending(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+            "Longest Max Gap" => items.OrderByDescending(d => d.LongestGap).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+            "Biome Progression" => items.OrderBy(d => d.BiomeOrder).ThenByDescending(d => d.IsStarted).ThenBy(d => d.KillsRemaining).ThenBy(d => d.CreatureName),
+            "Item Name (A - Z)" => items.OrderBy(d => d.ItemName).ThenBy(d => d.CreatureName).ThenBy(d => d.Stars),
+            "Creature Name (A - Z)" => items.OrderBy(d => d.CreatureName).ThenBy(d => d.Stars).ThenBy(d => d.ItemName),
+            _ => items
+                .OrderByDescending(d => d.IsStarted)
+                .ThenBy(d => d.KillsRemaining)
+                .ThenBy(d => d.BiomeOrder)
+                .ThenBy(d => d.ItemName)
+                .ThenBy(d => d.CreatureName)
+        };
+
+        var resultList = items.ToList();
+        FilteredDropCounters = resultList;
+        DropCountersSummary = $"{resultList.Count} shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} next-kill guaranteed";
+        DropCountersFilterResetRequested?.Invoke();
     }
 
     private void FilterCompendium()

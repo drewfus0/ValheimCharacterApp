@@ -657,6 +657,58 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- Forge of Potential Upgrade Oracle (Valheim 1.0.20+ Deterministic PRNG Replay) -->
+                                <Border Background="#161E2B"
+                                        BorderBrush="#B45309"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="12"
+                                        IsVisible="{Binding SelectedItemForgePrediction, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <StackPanel Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="✨" FontSize="12" VerticalAlignment="Center" />
+                                            <SelectableTextBlock Text="FORGE OF POTENTIAL ORACLE" FontSize="11" FontWeight="Bold" LetterSpacing="0.8" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+
+                                        <SelectableTextBlock Text="{Binding SelectedItemForgePrediction.Headline}"
+                                                             FontSize="12"
+                                                             FontWeight="Bold"
+                                                             Foreground="{Binding SelectedItemForgePrediction.HeadlineBrush}"
+                                                             TextWrapping="Wrap" />
+
+                                        <ItemsControl ItemsSource="{Binding SelectedItemForgePrediction.Steps}"
+                                                      IsVisible="{Binding SelectedItemForgePrediction.IsSupportedSaveVersion}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:ForgeUpgradeStep">
+                                                    <Border Background="{Binding BadgeBg}"
+                                                            BorderBrush="{Binding BadgeBorder}"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,5"
+                                                            ToolTip.Tip="{Binding SeedOriginTooltip}">
+                                                        <SelectableTextBlock Text="{Binding StepBadge}"
+                                                                             FontSize="10"
+                                                                             FontWeight="SemiBold"
+                                                                             Foreground="{Binding BadgeFg}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+
+                                        <SelectableTextBlock Text="{Binding SelectedItemForgePrediction.SeedSourceNote}"
+                                                             FontSize="10"
+                                                             Foreground="#64748B"
+                                                             TextWrapping="Wrap"
+                                                             IsVisible="{Binding SelectedItemForgePrediction.IsSupportedSaveVersion}" />
+                                    </StackPanel>
+                                </Border>
+
                                 <!-- Custom Properties -->
                                 <StackPanel Spacing="6" IsVisible="{Binding SelectedItem.HasCustomData}">
                                     <SelectableTextBlock Text="CUSTOM DATA ATTRIBUTES" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" />
@@ -894,6 +946,239 @@
                 </Grid>
             </TabItem>
 
+            <!-- TAB 5: RARE CREATURE DROP COUNTERS -->
+            <TabItem Header="🎲 Drop Counters">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="0,12,0,0">
+
+                    <!-- Row 0: KPI Summary Cards -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,*,*,1.35*" Margin="0,0,0,10">
+                        <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="SAVED COUNTERS" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                <SelectableTextBlock Text="{Binding Profile.ActiveDropCountersCount, FallbackValue='0'}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                <SelectableTextBlock Text="Active countdowns in .fch" FontSize="10" Foreground="#64748B" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="1" Background="#10251A" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="⚡ NEXT KILL GUARANTEED" FontSize="10" FontWeight="Bold" Foreground="#4ADE80" />
+                                <SelectableTextBlock Text="{Binding Profile.GuaranteedNextKillDropsCount, FallbackValue='0'}" FontSize="18" FontWeight="Bold" Foreground="#4ADE80" />
+                                <SelectableTextBlock Text="Drops on the very next kill" FontSize="10" Foreground="#86EFAC" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,8,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="IMMINENT (≤ 5 KILLS)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                <SelectableTextBlock Text="{Binding ImminentDropsCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                <SelectableTextBlock Text="Close to guaranteed drop" FontSize="10" Foreground="#64748B" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="3" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Text="HOW PITY COUNTERS WORK (VALHEIM 1.0.20+)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
+                                <SelectableTextBlock Text="Rare creature drops ≤ 30% use per-character countdowns instead of pure RNG. Drops > 30% roll independently. In co-op, only creatures owned by your client advance your counters."
+                                                     FontSize="10"
+                                                     Foreground="#94A3B8"
+                                                     TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Row 1: Version / World Key Warning Banner -->
+                    <Border Grid.Row="1"
+                            IsVisible="{Binding HasDropCountersBanner}"
+                            Background="#2C2010"
+                            BorderBrush="#D97706"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12,8"
+                            Margin="0,0,0,10">
+                        <SelectableTextBlock Text="{Binding DropCountersBannerMessage}" FontSize="11" Foreground="#FCD34D" TextWrapping="Wrap" />
+                    </Border>
+
+                    <!-- Row 2: Scope, Stars, Biome, Sort & Smart Search -->
+                    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,Auto,*" Margin="0,0,0,10">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
+                            <TextBlock Text="Scope:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding DropScopeFilters}"
+                                      SelectedItem="{Binding SelectedDropScope}"
+                                      Width="195"
+                                      FontSize="11"
+                                      Background="#1E2532"
+                                      BorderBrush="{StaticResource BorderMutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
+                            <TextBlock Text="Stars:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding DropStarFilters}"
+                                      SelectedItem="{Binding SelectedDropStarFilter}"
+                                      Width="105"
+                                      FontSize="11"
+                                      Background="#1E2532"
+                                      BorderBrush="{StaticResource BorderMutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
+                            <TextBlock Text="Biome:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding DropBiomeFilters}"
+                                      SelectedItem="{Binding SelectedDropBiomeFilter}"
+                                      Width="130"
+                                      FontSize="11"
+                                      Background="#1E2532"
+                                      BorderBrush="{StaticResource BorderMutedBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" Margin="0,0,10,0">
+                            <TextBlock Text="Sort:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center" />
+                            <ComboBox ItemsSource="{Binding DropSortOptions}"
+                                      SelectedItem="{Binding SelectedDropSort}"
+                                      Width="175"
+                                      FontSize="11"
+                                      Background="#1E2532"
+                                      BorderBrush="{StaticResource BorderMutedBrush}" />
+                        </StackPanel>
+
+                        <TextBox Grid.Column="4"
+                                 Classes="clearButton"
+                                 Text="{Binding DropSearchQuery}"
+                                 Watermark="🔍 Search or dot-filter (e.g. trophy, greyd.troph, Wolf.1, .coins)..."
+                                 FontSize="11"
+                                 Background="#1A222F"
+                                 BorderBrush="{StaticResource BorderMutedBrush}" />
+                    </Grid>
+
+                    <!-- Row 3: Category Filter Chips & Match Count -->
+                    <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,4,0">
+                            <TextBlock Text="Categories:" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center" Margin="0,0,8,6" />
+                            <Button Classes="chip-action" Content="All" Command="{Binding SelectAllDropCategoriesCommand}" ToolTip.Tip="Show all drop categories" />
+                            <Button Classes="chip-action" Content="None" Command="{Binding ClearAllDropCategoriesCommand}" ToolTip.Tip="Hide all drop categories" />
+                        </StackPanel>
+
+                        <ItemsControl Grid.Column="1"
+                                      ItemsSource="{Binding DropCategoryChips}"
+                                      ItemTemplate="{StaticResource CategoryChipTemplate}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding DropCountersSummary}" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" Margin="8,0,0,6" />
+                    </Grid>
+
+                    <!-- Row 4: Virtualized Drop Counter Cards -->
+                    <ScrollViewer Grid.Row="4"
+                                  x:Name="DropCountersScrollViewer"
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding FilteredDropCounters}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:VirtualizingWrapPanel ItemWidth="375"
+                                                                    ItemHeight="130"
+                                                                    HorizontalSpacing="10"
+                                                                    VerticalSpacing="10"
+                                                                    OverscanRows="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="m:DropCounterItem">
+                                    <Border Background="{Binding TileBackground}"
+                                            BorderBrush="{Binding TileBorderBrush}"
+                                            BorderThickness="1.5"
+                                            CornerRadius="7"
+                                            Padding="12,10"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            ToolTip.Tip="{Binding FullTooltip}">
+                                        <Grid RowDefinitions="Auto,Auto,Auto,*">
+                                            <!-- Top Row: Item Name & Countdown Badge -->
+                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                                                <TextBlock Grid.Column="0" Text="{Binding CategoryRune}" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <SelectableTextBlock Grid.Column="1"
+                                                                     Text="{Binding ItemName}"
+                                                                     FontSize="13"
+                                                                     FontWeight="Bold"
+                                                                     Foreground="#F8FAFC"
+                                                                     TextTrimming="CharacterEllipsis"
+                                                                     VerticalAlignment="Center" />
+
+                                                <Border Grid.Column="2"
+                                                        Background="{Binding CountdownBackground}"
+                                                        BorderBrush="{Binding CountdownBorderBrush}"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="8,3"
+                                                        Margin="8,0,0,0">
+                                                    <SelectableTextBlock Text="{Binding CountdownBadgeText}"
+                                                                         FontSize="11"
+                                                                         FontWeight="Bold"
+                                                                         Foreground="{Binding CountdownForeground}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Second Row: Creature, Star Level, Biome & Drop Chance -->
+                                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,5,0,0">
+                                                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding CreatureName}" FontSize="11" FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                                                    <Border Background="#1B2636" BorderBrush="#334155" BorderThickness="1" CornerRadius="3" Padding="4,1" VerticalAlignment="Center">
+                                                        <SelectableTextBlock Text="{Binding StarDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                    </Border>
+                                                    <Border Background="#16202E" CornerRadius="3" Padding="4,1" VerticalAlignment="Center">
+                                                        <SelectableTextBlock Text="{Binding Biome}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding CategoryAccentColor}" />
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding ChanceDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding ScalingDisplay}" FontSize="9" Foreground="#64748B" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- Third Row: Active Countdown Progress Bar -->
+                                            <ProgressBar Grid.Row="2"
+                                                         Value="{Binding CountdownProgressPercent}"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Height="5"
+                                                         Background="#131B26"
+                                                         Foreground="{Binding ProgressBrush}"
+                                                         CornerRadius="2"
+                                                         Margin="0,7,0,5" />
+
+                                            <!-- Bottom Row: Longest Gap & Shared Counter Peers -->
+                                            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" VerticalAlignment="Bottom">
+                                                <SelectableTextBlock Grid.Column="0"
+                                                                     Text="{Binding CountdownSubText}"
+                                                                     FontSize="10"
+                                                                     Foreground="#94A3B8"
+                                                                     VerticalAlignment="Center" />
+
+                                                <SelectableTextBlock Grid.Column="1"
+                                                                     Text="{Binding SharedWithSummary, StringFormat='• Shared: {0}'}"
+                                                                     IsVisible="{Binding HasSharedCounters}"
+                                                                     FontSize="9.5"
+                                                                     Foreground="#64748B"
+                                                                     TextTrimming="CharacterEllipsis"
+                                                                     HorizontalAlignment="Right"
+                                                                     VerticalAlignment="Center"
+                                                                     Margin="8,0,0,0"
+                                                                     ToolTip.Tip="{Binding SharedWithTooltip}" />
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
             <TabItem Header="🏆 Achievements &amp; Lore">
                 <TabItem.Styles>
                     <Style Selector="Border.spoiler-target.blurred">
@@ -1059,7 +1344,7 @@
                                                 <!-- Bottom: Structured Breakdown of Component Parts -->
                                                 <Border Grid.Row="2" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
                                                     <StackPanel Margin="0,4,0,0">
-                                                        <ItemsControl ItemsSource="{Binding Parts}" IsVisible="{Binding HasParts}">
+                                                        <ItemsControl ItemsSource="{Binding DisplayedParts}" IsVisible="{Binding HasParts}">
                                                             <ItemsControl.ItemsPanel>
                                                                 <ItemsPanelTemplate>
                                                                     <WrapPanel Orientation="Horizontal" />
@@ -1072,7 +1357,8 @@
                                                                             BorderThickness="1"
                                                                             CornerRadius="4"
                                                                             Padding="6,3"
-                                                                            Margin="0,0,6,6">
+                                                                            Margin="0,0,6,6"
+                                                                            ToolTip.Tip="{Binding TooltipText}">
                                                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                                                             <TextBlock Text="{Binding BadgeIcon}"
                                                                                        FontSize="10"
@@ -1089,6 +1375,14 @@
                                                                 </DataTemplate>
                                                             </ItemsControl.ItemTemplate>
                                                         </ItemsControl>
+
+                                                        <!-- Expand / Collapse Toggle for Large Checklists -->
+                                                        <Button Classes="chip-action"
+                                                                IsVisible="{Binding HasExpandableParts}"
+                                                                Command="{Binding TogglePartsExpandedCommand}"
+                                                                Content="{Binding ExpandPartsButtonText}"
+                                                                HorizontalAlignment="Left"
+                                                                Margin="0,2,0,0" />
 
                                                         <!-- Fallback Text Breakdown if no individual parts are defined -->
                                                         <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">

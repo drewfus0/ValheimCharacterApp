@@ -3,6 +3,25 @@ using System.Collections.Generic;
 
 namespace ValheimCharacterApp.Models;
 
+public sealed class DifficultyStatSet
+{
+    public int DifficultyIndex { get; init; }
+    public string DifficultyName { get; init; } = string.Empty;
+    public float[] Stats { get; init; } = Array.Empty<float>();
+    public Dictionary<string, float> KnownWorlds { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> KnownWorldKeys { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> EnemyKillsTotal { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> EnemyKillsUnarmed { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> EnemyKillsMagic { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> EnemyKillsRanged { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> EnemyKillsMelee { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> ItemsPickedUp { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> ItemsCrafted { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> PickablesHarvested { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> FoodsEaten { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, float> PiecesBuilt { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
 public sealed class CharacterProfile
 {
     public string FilePath { get; set; } = string.Empty;
@@ -12,6 +31,7 @@ public sealed class CharacterProfile
 
     // Save File Metadata
     public int SaveVersion { get; set; }
+    public int PlayerDataVersion { get; set; }
     public string Name { get; set; } = string.Empty;
     public long PlayerId { get; set; }
     public string StartSeed { get; set; } = string.Empty;
@@ -39,12 +59,21 @@ public sealed class CharacterProfile
     public (float R, float G, float B) HairColor { get; set; }
     public int PlayerModel { get; set; }
 
+    // Trailing PlayerData (v33 / v34+)
+    public byte[] BuildMenuState { get; set; } = Array.Empty<byte>();
+    public Dictionary<int, int> PseudoDropCounters { get; set; } = new();
+    public Dictionary<int, int> ItemUpgradeSeeds { get; set; } = new();
+
+    // Per-difficulty sets (0=Raw, 1=Any, ..., 6=Default, 7=Hard, 8=VeryHard, 9=Hardcore)
+    public List<DifficultyStatSet> DifficultySets { get; set; } = new();
+
     // Sub-data collections
     public List<InventoryItem> Inventory { get; set; } = new();
     public List<SkillItem> Skills { get; set; } = new();
     public List<StatItem> Stats { get; set; } = new();
     public List<StatItem> AllDifficultyStats { get; set; } = new();
     public Dictionary<string, List<StatItem>> StatsByDifficulty { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<DropCounterItem> DropCounters { get; set; } = new();
     public List<AchievementItem> Achievements { get; set; } = new();
     public List<FoodBuff> ActiveFoods { get; set; } = new();
     public List<WorldRecord> Worlds { get; set; } = new();
@@ -60,6 +89,13 @@ public sealed class CharacterProfile
     public Dictionary<string, float> FoodsConsumed { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> PiecesPlaced { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, float> KnownWorldKeys { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    // Drop Counter Summary Helpers
+    public int ActiveDropCountersCount => PseudoDropCounters.Count;
+    public int GuaranteedNextKillDropsCount { get; set; }
+    public int UnknownDropCountersCount { get; set; }
+    public bool SupportsDropCounters => PlayerDataVersion >= 34;
+    public bool HasNoPseudoDropsWorldKey => KnownWorldKeys.ContainsKey("nopseudodrops");
 
     // Summary Helpers
     public int TotalKills { get; set; }

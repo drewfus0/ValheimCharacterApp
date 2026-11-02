@@ -76,21 +76,18 @@ public sealed class ZPackage : IDisposable
     }
 
     /// <summary>
-    /// Reads a 7-bit encoded integer count (matching ZPackage.ReadNumItems).
+    /// Reads Valheim's 1-or-2-byte big-endian item count (matching ZPackage.ReadNumItems).
     /// </summary>
     public int ReadNumItems()
     {
         if (!HasMoreBytes) return 0;
-        int count = 0;
-        int shift = 0;
-        while (HasMoreBytes)
+        byte b = _reader.ReadByte();
+        if ((b & 0x80) != 0)
         {
-            byte b = _reader.ReadByte();
-            count |= (b & 0x7F) << shift;
-            if ((b & 0x80) == 0) break;
-            shift += 7;
+            if (!HasMoreBytes) return b & 0x7F;
+            return ((b & 0x7F) << 8) | _reader.ReadByte();
         }
-        return count;
+        return b;
     }
 
     /// <summary>

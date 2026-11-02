@@ -82,6 +82,7 @@ public sealed class CharacterFileService
             string[] linuxSteamBases =
             {
                 Path.Combine(home, ".steam", "steam", "userdata"),
+                Path.Combine(home, ".steam", "debian-installation", "userdata"),
                 Path.Combine(home, ".local", "share", "Steam", "userdata")
             };
             foreach (var ls in linuxSteamBases)
@@ -123,7 +124,12 @@ public sealed class CharacterFileService
                 {
                     try
                     {
-                        byte[] data = File.ReadAllBytes(file);
+                        byte[] data;
+                        using (var fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                        {
+                            data = new byte[fs.Length];
+                            fs.ReadExactly(data, 0, data.Length);
+                        }
                         if (data.Length < 8) continue;
                         int len = BitConverter.ToInt32(data, 0);
                         if (len <= 0 || len > data.Length - 4) continue;
@@ -164,6 +170,7 @@ public sealed class CharacterFileService
             @"D:\Steam\userdata",
             @"E:\Steam\userdata",
             Path.Combine(userProfile, ".steam", "steam", "userdata"),
+            Path.Combine(userProfile, ".steam", "debian-installation", "userdata"),
             Path.Combine(userProfile, ".local", "share", "Steam", "userdata")
         };
 
