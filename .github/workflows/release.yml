@@ -55,3 +55,4 @@ jobs:
         with:
           name: ValheimCharacterVault-win-x64
           path: bin/Release/net9.0/win-x64/publish/ValheimCharacterApp.exe
+
