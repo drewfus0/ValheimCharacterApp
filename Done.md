@@ -423,3 +423,13 @@ To satisfy the strict constraints:
 
 
 
+
+18. **Drop Counters Catalog Disambiguation & Shared Counter Scope Filtering**:
+   - [x] **Disambiguated Variant & Archer Prefabs**:
+     - Renamed `Draugr_Ranged` from generic `"Draugr"` to `"Draugr Archer"` and `GoblinArcher` to `"Fuling Archer"` in `Assets/drop_counters.json`.
+     - Explicitly tagged dungeon spawn variants as `(Sleeping)` (`Draugr (Sleeping)`, `Draugr Archer (Sleeping)`, `Draugr Elite (Sleeping)`, `Bear (Sleeping)`, `Ghost (Sleeping)`, `Troll (Sleeping)`).
+     - Stripped raw Unity rich text `<color=orange>` tags on Hildir mini-bosses (`Brenna`, `Lord Reto`, `Geirrhafa`, `Zil & Thungr`, `Thungr`, `Zil`).
+   - [x] **Scope Filter Deduplication & Alignment**:
+     - In `Services/DropCounterService.cs`, updated canonical ranking order so base melee enemies (`Draugr`) have higher canonical rank than archers (`Draugr_Ranged`) and internal sleeping prefabs.
+     - In `ViewModels/MainViewModel.cs`, updated `"Guaranteed Next Kill"`, `"Imminent (≤ 5 Kills)"`, and `"Unstarted Only"` scopes to filter by unique primary counter keys (`d.IsPrimaryForCounterKey`), ensuring displayed card counts match the KPI summary headers (`⚡ NEXT KILL GUARANTEED` and `⚡ IMMINENT ≤ 5 KILLS`) with no duplicate cards.
+     - Added explicit `"Guaranteed (All Creatures)"` and `"Imminent (All Creatures)"` scope options for players who want to inspect all creature variants eligible to advance or claim a shared drop counter.

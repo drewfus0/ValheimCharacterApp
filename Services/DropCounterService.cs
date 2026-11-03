@@ -78,11 +78,12 @@ public static class DropCounterService
     // Priority order matching ValheimSaveParser's drop_counters.py canonical counter representative
     private static int GetCreatureCanonicalRank(string creaturePrefab) => creaturePrefab switch
     {
-        "Greydwarf" or "Skeleton" or "Draugr" or "Draugr_Ranged" or "Draugr_Elite"
+        "Greydwarf" or "Skeleton" or "Draugr" or "Draugr_Elite"
         or "Ghost" or "Leech" or "Hatchling" or "Goblin" or "GoblinBrute"
         or "Dverger" or "Morgen" or "Bjorn" or "Blob" or "JotunWarrior" => 0,
-        _ when creaturePrefab.Contains("sleeping", StringComparison.OrdinalIgnoreCase) => 2,
-        _ => 1
+        "Draugr_Ranged" or "GoblinArcher" => 1,
+        _ when creaturePrefab.Contains("sleeping", StringComparison.OrdinalIgnoreCase) => 3,
+        _ => 2
     };
 
     private static PrecomputedTable BuildPrecomputedTable()

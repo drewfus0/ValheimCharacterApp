@@ -1,1 +1,2798 @@
-{"gameVersion":"1.0.21","playerDataVersion":34,"biomes":["Meadows","Black Forest","Ocean","Swamp","Mountain","Plains","Mistlands","Ashlands","Deep North"],"itemNames":{"AncientCoin":"Ancient Coin","AncientGemstoneBlack":"Draumyx","AncientGemstoneGreen":"Grimvarn","AncientGemstoneOrange":"Solryth","AncientGemstonePurple":"Veydris","AncientSeed":"Ancient Seed","AskBladder":"Asksvin Bladder","AskHide":"Asksvin Hide","AsksvinMeat":"Asksvin Tail","BarkaBranch":"Frozen Branch","Bilebag":"Bilebag","BjornHide":"Bear Hide","BjornMeat":"Bear Meat","BjornPaw":"Bear Paw","BlackMarble":"Black Marble","BlackMetalScrap":"Black Metal Scrap","BloodGoldKey":"Intricate Key","Bloodbag":"Bloodbag","BoneFragments":"Bone Fragments","BoneMawSerpentMeat":"Bonemaw Meat","BonemawSerpentTooth":"Bonemaw Tooth","BugMeat":"Seeker Meat","Carapace":"Carapace","CelestialFeather":"Celestial Feather","Chain":"Chain","CharredBone":"Charred Bone","ChickenMeat":"Chicken Meat","Coal":"Coal","Coins":"Coins","CrownJewel":"Crown Jewel","CryptKey":"Swamp Key","Crystal":"Crystal","Dandelion":"Dandelion","DeerHide":"Deer Hide","DeerMeat":"Deer Meat","DragonTear":"Dragon Tear","DyrnwynHiltFragment":"Dyrnwyn Hilt Fragment","Ectoplasm":"Ectoplasm","ElakingHairBundle":"Elaking Hair Bundle","Entrails":"Entrails","FaderDrop":"Kindled Ribs","Feathers":"Feathers","FreezeGland":"Freeze Gland","FrostCore":"Frostcore","FrozenKingDrop":"Sacrificial Blood","GemstoneBlue":"Iolite","GemstoneGreen":"Jade","GemstoneRed":"Bloodstone","GiantBloodSack":"Blood Clot","GoblinTotem":"Fuling Totem","GreydwarfEye":"Greydwarf Eye","Guck":"Guck","HardAntler":"Hard Antler","HareMeat":"Hare Meat","Ice":"Ice","IronScrap":"Scrap Iron","JuteRed":"Red Jute","KnifeVoid":"Voidcaller","LeatherScraps":"Leather Scraps","Leatherstraps":"Leather Straps","Lingonberry":"Lingonberries","LoxMeat":"Lox Meat","LoxPelt":"Lox Pelt","Mandible":"Mandible","MemorialCoal":"Memorial Coal","MoldArmorGoldChest":"Mould: Breastplate of the Protector","MoldArmorGoldHelmet":"Mould: Helmet of the Protector","MoldArmorGoldLegs":"Mould: Trousers of the Protector","MoldArmorMageChest":"Mould: Robes of the Caller","MoldArmorMageHelmet":"Mould: Headdress of the Caller","MoldArmorMageLegs":"Mould: Trousers of the Caller","MoldArmorMediumHelmet":"Mould: Hood of the Vanguard","MoldArmorMediumLegs":"Mould: Trousers of the Vanguard","MoldArmormediumChest":"Mould: Chestpiece of the Vanguard","MoldKeys":"Mould: Intricate Key","MoleClaws":"Long Claws","MooseHide":"Moose Hide","MooseMeat":"Moose Meat","MooseSinew":"Moose Sinew","MorgenHeart":"Morgen Heart","MorgenSinew":"Morgen Sinew","NeckTail":"Neck Tail","Needle":"Needle","NornThread":"Nornathread","Ooze":"Ooze","OozeMork":"Dead Pulp","OrbFrostFire":"Frostfire Essence","OrbThunderBlood":"Thunderblood Essence","ProustitePowder":"Proustite Powder","Pukeberries":"Bukeperries","QueenDrop":"Majestic Carapace","RawMeat":"Boar Meat","Resin":"Resin","Root":"Root","RottenMeat":"Rotten Meat","RoyalJelly":"Royal Jelly","ScaleHide":"Scale Hide","SealBlubber":"Seal Blubber","SealHide":"Seal Pelt","SerpentMeat":"Serpent Meat","SerpentScale":"Serpent Scale","Snowball":"Snowball","Softtissue":"Soft Tissue","Stone":"Stone","SulfurStone":"Sulfur","SurtlingCore":"Surtling Core","Tar":"Tar","TrollHide":"Troll Hide","TrophyAbomination":"Abomination Trophy","TrophyAsksvin":"Asksvin Trophy","TrophyBarka":"Barka Trophy","TrophyBjorn":"Bear Trophy","TrophyBjornUndead":"Vile Trophy","TrophyBlob":"Blob Trophy","TrophyBlob_Frost":"Frost Blob Trophy","TrophyBlob_Lava":"Lava Blob Trophy","TrophyBlob_Morkhalla":"Pulp Trophy","TrophyBoar":"Boar Trophy","TrophyBonemass":"Bonemass Trophy","TrophyBonemawSerpent":"Bonemaw Trophy","TrophyCharredArcher":"Marksman Trophy","TrophyCharredMage":"Warlock Trophy","TrophyCharredMelee":"Warrior Trophy","TrophyCultist":"Cultist Trophy","TrophyCultist_Hildir":"Geirrhafa Trophy","TrophyDeathsquito":"Deathsquito Trophy","TrophyDeer":"Deer Trophy","TrophyDeerWhite":"TrophyDeerWhite","TrophyDragonQueen":"Moder Trophy","TrophyDraugr":"Draugr Trophy","TrophyDraugrElite":"Draugr Elite Trophy","TrophyDvergr":"Dvergr Trophy","TrophyEikthyr":"Eikthyr Trophy","TrophyElaking":"Elaking Trophy","TrophyFader":"Fader Trophy","TrophyFallenValkyrie":"Fallen Valkyrie Trophy","TrophyFenring":"Fenring Trophy","TrophyFrostTroll":"Troll Trophy","TrophyGhost":"Ghost Trophy","TrophyGjall":"Gjall Trophy","TrophyGoblin":"Fuling Trophy","TrophyGoblinBrute":"Fuling Berserker Trophy","TrophyGoblinBruteBrosBrute":"Thungr Trophy","TrophyGoblinBruteBrosShaman":"Zil Trophy","TrophyGoblinKing":"Yagluth Trophy","TrophyGoblinShaman":"Fuling Shaman Trophy","TrophyGreydwarf":"Greydwarf Trophy","TrophyGreydwarfBrute":"Greydwarf Brute Trophy","TrophyGreydwarfShaman":"Greydwarf Shaman Trophy","TrophyGrowth":"Growth Trophy","TrophyHare":"Hare Trophy","TrophyHatchling":"Drake Trophy","TrophyJotunWarrior":"Krigen Trophy","TrophyJotunWitch":"Hexen Trophy","TrophyKvastur":"Kvastur","TrophyLeech":"Leech Trophy","TrophyLox":"Lox Trophy","TrophyMole":"Eyeless One Trophy","TrophyMoose":"Moose Trophy","TrophyMorgen":"Morgen Trophy","TrophyNeck":"Neck Trophy","TrophySGolem":"Stone Golem Trophy","TrophySeal":"Seal Trophy","TrophySeeker":"Seeker Trophy","TrophySeekerBrute":"Seeker Soldier Trophy","TrophySeekerQueen":"The Queen Trophy","TrophySerpent":"Serpent Trophy","TrophySkeleton":"Skeleton Trophy","TrophySkeletonHildir":"Brenna Trophy","TrophySkeletonPoison":"Rancid Remains Trophy","TrophySurtling":"Surtling Trophy","TrophyTheElder":"The Elder Trophy","TrophyTick":"Tick Trophy","TrophyUlv":"Ulv Trophy","TrophyVolture":"Volture Trophy","TrophyWolf":"Wolf Trophy","TrophyWraith":"Wraith Trophy","TrophyWrithan":"Writhan Trophy","UndeadBjornRibcage":"Vile Ribcage","VoltureEgg":"Volture Egg","VoltureMeat":"Volture Meat","Wishbone":"Wishbone","WolfFang":"Wolf Fang","WolfMeat":"Wolf Meat","WolfPelt":"Wolf Pelt","Wood":"Wood","WrithanRoots":"Writhan Roots","YagluthDrop":"Torn Spirit","chest_hildir1":"Hildir's Brass Chest","chest_hildir2":"Hildir's Silver Chest","chest_hildir3":"Hildir's Bronze Chest"},"creatures":{"Abomination":{"name":"Abomination","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyAbomination","chance":0.5,"scales":true},{"item":"Root","chance":1,"scales":false},{"item":"Guck","chance":1,"scales":false}]},"Asksvin":{"name":"Asksvin","maxStars":2,"biome":"Ashlands","drops":[{"item":"TrophyAsksvin","chance":0.1,"scales":true},{"item":"AskBladder","chance":1,"scales":true},{"item":"AskHide","chance":1,"scales":true},{"item":"AsksvinMeat","chance":1,"scales":true}]},"Asksvin_hatchling":{"name":"Asksvin Hatchling","maxStars":2,"biome":"Ashlands","drops":[{"item":"AskBladder","chance":0.2,"scales":true},{"item":"AskHide","chance":0.2,"scales":true},{"item":"AsksvinMeat","chance":0.2,"scales":true}]},"Barka":{"name":"Barka","maxStars":0,"biome":"Deep North","drops":[{"item":"TrophyBarka","chance":0.1,"scales":true},{"item":"BarkaBranch","chance":1,"scales":false}]},"Bat":{"name":"Bat","maxStars":0,"biome":"Mountain","drops":[{"item":"LeatherScraps","chance":0.5,"scales":false}]},"Bat_Swamp":{"name":"Bat","maxStars":0,"biome":"Mountain","drops":[{"item":"LeatherScraps","chance":0.5,"scales":false}]},"Bjorn":{"name":"Bear","maxStars":2,"biome":"Black Forest","drops":[{"item":"BjornPaw","chance":1,"scales":true},{"item":"BjornMeat","chance":1,"scales":true},{"item":"BjornHide","chance":1,"scales":true},{"item":"TrophyBjorn","chance":0.1,"scales":true}]},"Bjorn_sleeping":{"name":"Bear","maxStars":0,"biome":"Black Forest","drops":[{"item":"BjornPaw","chance":1,"scales":true},{"item":"BjornMeat","chance":1,"scales":true},{"item":"BjornHide","chance":1,"scales":true},{"item":"TrophyBjorn","chance":0.1,"scales":true}]},"Blob":{"name":"Blob","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyBlob","chance":0.1,"scales":true},{"item":"Ooze","chance":1,"scales":true}]},"BlobAspect":{"name":"Blob","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyBlob","chance":0.1,"scales":true},{"item":"Ooze","chance":1,"scales":true}]},"BlobElite":{"name":"Oozer","maxStars":0,"biome":"Swamp","drops":[{"item":"Ooze","chance":1,"scales":true},{"item":"IronScrap","chance":0.33,"scales":true},{"item":"TrophyBlob","chance":0.1,"scales":true}]},"BlobFrost":{"name":"Frost Blob","maxStars":0,"biome":"Mountain","drops":[{"item":"Crystal","chance":1,"scales":true},{"item":"TrophyBlob_Frost","chance":0.1,"scales":true}]},"BlobLava":{"name":"Lava Blob","maxStars":0,"biome":"Ashlands","drops":[{"item":"ProustitePowder","chance":1,"scales":true},{"item":"SulfurStone","chance":1,"scales":true},{"item":"TrophyBlob_Lava","chance":0.1,"scales":true}]},"BlobMork":{"name":"Shapeless Pulp","maxStars":2,"biome":"Deep North","drops":[{"item":"TrophyBlob_Morkhalla","chance":0.1,"scales":false},{"item":"OozeMork","chance":0.5,"scales":true}]},"BlobMorkMini":{"name":"Tiny Pulp","maxStars":0,"biome":"Deep North","drops":[{"item":"OozeMork","chance":0.25,"scales":true}]},"BlobTar":{"name":"Growth","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyGrowth","chance":0.1,"scales":true},{"item":"Tar","chance":1,"scales":true}]},"Boar":{"name":"Boar","maxStars":2,"biome":"Meadows","drops":[{"item":"RawMeat","chance":1,"scales":true},{"item":"LeatherScraps","chance":1,"scales":true},{"item":"TrophyBoar","chance":0.15,"scales":true}]},"BogWitchKvastur":{"name":"Kvastur","maxStars":0,"biome":"Swamp","drops":[{"item":"Wood","chance":1,"scales":true},{"item":"Resin","chance":1,"scales":true},{"item":"TrophyKvastur","chance":1,"scales":true}]},"Bonemass":{"name":"Bonemass","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyBonemass","chance":1,"scales":true},{"item":"Wishbone","chance":1,"scales":false}]},"BonemawSerpent":{"name":"Bonemaw","maxStars":0,"biome":"Ashlands","drops":[{"item":"TrophyBonemawSerpent","chance":0.33,"scales":true},{"item":"BoneMawSerpentMeat","chance":1,"scales":true},{"item":"BonemawSerpentTooth","chance":1,"scales":true}]},"Charred_Archer":{"name":"Charred Marksman","maxStars":2,"biome":"Ashlands","drops":[{"item":"CharredBone","chance":1,"scales":true},{"item":"TrophyCharredArcher","chance":0.05,"scales":true}]},"Charred_Mage":{"name":"Charred Warlock","maxStars":2,"biome":"Ashlands","drops":[{"item":"CharredBone","chance":1,"scales":true},{"item":"TrophyCharredMage","chance":0.05,"scales":true}]},"Charred_Melee":{"name":"Charred Warrior","maxStars":2,"biome":"Ashlands","drops":[{"item":"CharredBone","chance":1,"scales":true},{"item":"TrophyCharredMelee","chance":0.05,"scales":true}]},"Charred_Melee_Dyrnwyn":{"name":"<color=orange>Lord Reto</color>","maxStars":2,"biome":"Ashlands","drops":[{"item":"DyrnwynHiltFragment","chance":1,"scales":false}]},"Charred_Twitcher":{"name":"Charred Twitcher","maxStars":2,"biome":"Ashlands","drops":[{"item":"CharredBone","chance":1,"scales":true}]},"Charred_Twitcher_Summoned":{"name":"Summoned Twitcher","maxStars":0,"biome":"Ashlands","drops":[{"item":"CharredBone","chance":1,"scales":true}]},"Chicken":{"name":"Chicken","maxStars":0,"biome":"Mistlands","drops":[{"item":"ChickenMeat","chance":0.25,"scales":true},{"item":"Feathers","chance":0.5,"scales":true}]},"Deathsquito":{"name":"Deathsquito","maxStars":0,"biome":"Plains","drops":[{"item":"Needle","chance":1,"scales":false},{"item":"TrophyDeathsquito","chance":0.05,"scales":true}]},"Deer":{"name":"Deer","maxStars":2,"biome":"Meadows","drops":[{"item":"DeerMeat","chance":1,"scales":true},{"item":"DeerHide","chance":1,"scales":true},{"item":"TrophyDeer","chance":0.5,"scales":true}]},"Deer_White":{"name":"Deer_White","maxStars":0,"biome":"Meadows","drops":[{"item":"DeerMeat","chance":1,"scales":true},{"item":"TrophyDeerWhite","chance":1,"scales":true}]},"Dragon":{"name":"Moder","maxStars":0,"biome":"Mountain","drops":[{"item":"TrophyDragonQueen","chance":1,"scales":true},{"item":"DragonTear","chance":1,"scales":false}]},"Draugr":{"name":"Draugr","maxStars":2,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugr","chance":0.1,"scales":true}]},"Draugr_Elite":{"name":"Draugr Elite","maxStars":2,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugrElite","chance":0.1,"scales":true}]},"Draugr_Elite_sleeping":{"name":"Draugr Elite","maxStars":0,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugrElite","chance":0.1,"scales":true}]},"Draugr_Ranged":{"name":"Draugr","maxStars":2,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugr","chance":0.1,"scales":true}]},"Draugr_Ranged_sleeping":{"name":"Draugr","maxStars":0,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugr","chance":0.1,"scales":true}]},"Draugr_sleeping":{"name":"Draugr","maxStars":0,"biome":"Swamp","drops":[{"item":"Entrails","chance":1,"scales":true},{"item":"TrophyDraugr","chance":0.1,"scales":true}]},"Dverger":{"name":"Dvergr Rogue","maxStars":2,"biome":"Mistlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"DvergerAshlands":{"name":"Dvergr Rogue","maxStars":2,"biome":"Ashlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"DvergerDeepNorth":{"name":"Imprisoned Dvergr","maxStars":2,"biome":"Deep North","drops":[{"item":"Coins","chance":1,"scales":true},{"item":"TrophyDvergr","chance":0.05,"scales":false},{"item":"AncientGemstoneBlack","chance":0.1,"scales":true},{"item":"AncientGemstoneGreen","chance":0.1,"scales":true},{"item":"AncientGemstoneOrange","chance":0.1,"scales":true},{"item":"AncientGemstonePurple","chance":0.1,"scales":true}]},"DvergerMage":{"name":"Dvergr Mage","maxStars":2,"biome":"Mistlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"DvergerMageFire":{"name":"Dvergr Mage","maxStars":0,"biome":"Mistlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"DvergerMageIce":{"name":"Dvergr Mage","maxStars":0,"biome":"Mistlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"DvergerMageSupport":{"name":"Dvergr Mage","maxStars":0,"biome":"Mistlands","drops":[{"item":"Softtissue","chance":0.25,"scales":false},{"item":"BlackMarble","chance":0.5,"scales":false},{"item":"Coins","chance":1,"scales":false},{"item":"TrophyDvergr","chance":0.05,"scales":true}]},"Eikthyr":{"name":"Eikthyr","maxStars":0,"biome":"Meadows","drops":[{"item":"TrophyEikthyr","chance":1,"scales":true},{"item":"HardAntler","chance":1,"scales":false}]},"Elaking":{"name":"Elaking","maxStars":2,"biome":"Deep North","drops":[{"item":"ElakingHairBundle","chance":1,"scales":true},{"item":"TrophyElaking","chance":0.1,"scales":true},{"item":"MoldKeys","chance":0.2,"scales":false}]},"ElakingLantern":{"name":"Elaking","maxStars":2,"biome":"Deep North","drops":[{"item":"ElakingHairBundle","chance":1,"scales":true},{"item":"TrophyElaking","chance":0.1,"scales":true}]},"ElakingMole":{"name":"Eyeless One","maxStars":2,"biome":"Deep North","drops":[{"item":"TrophyMole","chance":0.1,"scales":true},{"item":"MoleClaws","chance":1,"scales":true},{"item":"MoldKeys","chance":0.5,"scales":false}]},"Fader":{"name":"Fader","maxStars":0,"biome":"Ashlands","drops":[{"item":"TrophyFader","chance":1,"scales":true},{"item":"FaderDrop","chance":1,"scales":false}]},"FallenValkyrie":{"name":"Fallen Valkyrie","maxStars":2,"biome":"Ashlands","drops":[{"item":"CelestialFeather","chance":1,"scales":true},{"item":"TrophyFallenValkyrie","chance":0.05,"scales":true}]},"FallenWarrior":{"name":"Fallen Warrior","maxStars":0,"biome":"Deep North","drops":[{"item":"OrbFrostFire","chance":0.5,"scales":false},{"item":"OrbThunderBlood","chance":0.5,"scales":false}]},"Fenring":{"name":"Fenring","maxStars":2,"biome":"Mountain","drops":[{"item":"WolfFang","chance":1,"scales":true},{"item":"TrophyFenring","chance":0.1,"scales":true}]},"Fenring_Cultist":{"name":"Cultist","maxStars":2,"biome":"Mountain","drops":[{"item":"JuteRed","chance":1,"scales":true},{"item":"TrophyCultist","chance":0.1,"scales":true}]},"Fenring_Cultist_Hildir":{"name":"<color=orange>Geirrhafa</color>","maxStars":0,"biome":"Mountain","drops":[{"item":"chest_hildir2","chance":1,"scales":false},{"item":"TrophyCultist_Hildir","chance":1,"scales":true}]},"Fenring_Cultist_Hildir_nochest":{"name":"<color=orange>Geirrhafa</color>","maxStars":0,"biome":"Mountain","drops":[{"item":"TrophyCultist_Hildir","chance":1,"scales":false}]},"FrostWisp":{"name":"FrostWisp","maxStars":0,"biome":"Meadows","drops":[{"item":"LeatherScraps","chance":0.5,"scales":false}]},"FrozenKing_p3":{"name":"Kall Fimbulbringer","maxStars":0,"biome":"Deep North","drops":[{"item":"FrozenKingDrop","chance":1,"scales":false},{"item":"CrownJewel","chance":1,"scales":false}]},"Frysling":{"name":"Frysling","maxStars":0,"biome":"Meadows","drops":[{"item":"FrostCore","chance":1,"scales":true}]},"Ghost":{"name":"Ghost","maxStars":0,"biome":"Black Forest","drops":[{"item":"Ectoplasm","chance":1,"scales":false},{"item":"TrophyGhost","chance":0.1,"scales":true}]},"Ghost_Void":{"name":"The Void","maxStars":0,"biome":"Black Forest","drops":[{"item":"KnifeVoid","chance":1,"scales":false}]},"Ghost_old":{"name":"The Void","maxStars":0,"biome":"Black Forest","drops":[{"item":"Ectoplasm","chance":0.5,"scales":false}]},"Ghost_sleeping":{"name":"Ghost","maxStars":2,"biome":"Black Forest","drops":[{"item":"Ectoplasm","chance":1,"scales":false},{"item":"TrophyGhost","chance":0.1,"scales":true}]},"Gjall":{"name":"Gjall","maxStars":2,"biome":"Mistlands","drops":[{"item":"Bilebag","chance":1,"scales":false},{"item":"TrophyGjall","chance":0.3,"scales":true}]},"Goblin":{"name":"Fuling","maxStars":2,"biome":"Plains","drops":[{"item":"Coins","chance":0.25,"scales":true},{"item":"BlackMetalScrap","chance":1,"scales":true},{"item":"TrophyGoblin","chance":0.1,"scales":true}]},"GoblinArcher":{"name":"Fuling","maxStars":2,"biome":"Plains","drops":[{"item":"Coins","chance":0.25,"scales":true},{"item":"BlackMetalScrap","chance":1,"scales":true},{"item":"TrophyGoblin","chance":0.1,"scales":true}]},"GoblinBrute":{"name":"Fuling Berserker","maxStars":2,"biome":"Plains","drops":[{"item":"Coins","chance":1,"scales":true},{"item":"BlackMetalScrap","chance":1,"scales":true},{"item":"GoblinTotem","chance":0.1,"scales":false},{"item":"TrophyGoblinBrute","chance":0.05,"scales":true}]},"GoblinBruteBros":{"name":"<color=orange>Zil & Thungr</color>","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyGoblinBruteBrosBrute","chance":1,"scales":true}]},"GoblinBruteBros_nochest":{"name":"<color=orange>Zil & Thungr</color>","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyGoblinBruteBrosBrute","chance":1,"scales":true}]},"GoblinBrute_Hildir":{"name":"<color=orange>Thungr</color> ","maxStars":0,"biome":"Plains","drops":[{"item":"chest_hildir3","chance":1,"scales":false}]},"GoblinDeepNorth":{"name":"Captive Fuling","maxStars":2,"biome":"Deep North","drops":[{"item":"Coins","chance":0.25,"scales":true},{"item":"AncientCoin","chance":1,"scales":true},{"item":"Lingonberry","chance":0.2,"scales":true}]},"GoblinKing":{"name":"Yagluth","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyGoblinKing","chance":1,"scales":false},{"item":"YagluthDrop","chance":1,"scales":false}]},"GoblinShaman":{"name":"Fuling Shaman","maxStars":0,"biome":"Plains","drops":[{"item":"Coins","chance":0.25,"scales":true},{"item":"BlackMetalScrap","chance":1,"scales":true},{"item":"Pukeberries","chance":1,"scales":true},{"item":"TrophyGoblinShaman","chance":0.1,"scales":false}]},"GoblinShaman_Hildir":{"name":"<color=orange>Zil</color> ","maxStars":0,"biome":"Plains","drops":[{"item":"chest_hildir3","chance":1,"scales":false},{"item":"TrophyGoblinBruteBrosShaman","chance":1,"scales":true}]},"GoblinShaman_Hildir_nochest":{"name":"<color=orange>Zil</color> ","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyGoblinBruteBrosShaman","chance":1,"scales":false}]},"Goblin_Gem":{"name":"Riktig Fuling","maxStars":0,"biome":"Plains","drops":[{"item":"GemstoneBlue","chance":1,"scales":true},{"item":"GemstoneGreen","chance":1,"scales":true},{"item":"GemstoneRed","chance":1,"scales":true}]},"Greydwarf":{"name":"Greydwarf","maxStars":2,"biome":"Meadows","drops":[{"item":"GreydwarfEye","chance":0.5,"scales":true},{"item":"Stone","chance":1,"scales":true},{"item":"Wood","chance":1,"scales":true},{"item":"Resin","chance":1,"scales":true},{"item":"TrophyGreydwarf","chance":0.05,"scales":true}]},"Greydwarf_Elite":{"name":"Greydwarf Brute","maxStars":2,"biome":"Black Forest","drops":[{"item":"GreydwarfEye","chance":0.5,"scales":true},{"item":"Stone","chance":1,"scales":true},{"item":"Wood","chance":1,"scales":true},{"item":"Dandelion","chance":1,"scales":true},{"item":"AncientSeed","chance":0.33,"scales":true},{"item":"TrophyGreydwarfBrute","chance":0.1,"scales":true}]},"Greydwarf_Frozen":{"name":"Greydwarf","maxStars":2,"biome":"Deep North","drops":[{"item":"GreydwarfEye","chance":0.5,"scales":true},{"item":"Wood","chance":1,"scales":true},{"item":"Resin","chance":1,"scales":true},{"item":"TrophyGreydwarf","chance":0.05,"scales":false},{"item":"Snowball","chance":1,"scales":true},{"item":"Ice","chance":1,"scales":true}]},"Greydwarf_Shaman":{"name":"Greydwarf Shaman","maxStars":2,"biome":"Black Forest","drops":[{"item":"GreydwarfEye","chance":0.5,"scales":true},{"item":"Wood","chance":1,"scales":true},{"item":"Resin","chance":1,"scales":true},{"item":"TrophyGreydwarfShaman","chance":0.1,"scales":true},{"item":"Pukeberries","chance":1,"scales":true}]},"Greydwarf_Shaman_Frozen":{"name":"Greydwarf Shaman","maxStars":2,"biome":"Deep North","drops":[{"item":"GreydwarfEye","chance":0.5,"scales":true},{"item":"Wood","chance":1,"scales":true},{"item":"Resin","chance":1,"scales":true},{"item":"TrophyGreydwarfShaman","chance":0.1,"scales":false},{"item":"Pukeberries","chance":1,"scales":true},{"item":"Ice","chance":1,"scales":true}]},"Greyling":{"name":"Greyling","maxStars":0,"biome":"Meadows","drops":[{"item":"Resin","chance":1,"scales":true}]},"Hare":{"name":"Hare","maxStars":2,"biome":"Mistlands","drops":[{"item":"HareMeat","chance":1,"scales":true},{"item":"ScaleHide","chance":1,"scales":true},{"item":"TrophyHare","chance":0.05,"scales":true}]},"Hatchling":{"name":"Drake","maxStars":0,"biome":"Mountain","drops":[{"item":"TrophyHatchling","chance":0.1,"scales":true},{"item":"FreezeGland","chance":1,"scales":true}]},"Hen":{"name":"Hen","maxStars":0,"biome":"Mistlands","drops":[{"item":"ChickenMeat","chance":1,"scales":true},{"item":"Feathers","chance":1,"scales":true}]},"Hive":{"name":"Hive","maxStars":0,"biome":"Meadows","drops":[{"item":"TrophySeekerQueen","chance":1,"scales":false},{"item":"QueenDrop","chance":1,"scales":false}]},"JotunWarrior":{"name":"Krigen","maxStars":2,"biome":"Deep North","drops":[{"item":"MoldArmormediumChest","chance":0.03,"scales":true},{"item":"MoldArmorMediumHelmet","chance":0.03,"scales":true},{"item":"MoldArmorMediumLegs","chance":0.03,"scales":true},{"item":"MemorialCoal","chance":0.2,"scales":true},{"item":"TrophyJotunWarrior","chance":0.1,"scales":true},{"item":"Leatherstraps","chance":1,"scales":true},{"item":"MoldArmorGoldLegs","chance":0.03,"scales":true},{"item":"MoldArmorGoldChest","chance":0.03,"scales":true},{"item":"MoldArmorGoldHelmet","chance":0.03,"scales":true}]},"JotunWarriorDualWield":{"name":"Krigen","maxStars":2,"biome":"Deep North","drops":[{"item":"MoldArmormediumChest","chance":0.03,"scales":true},{"item":"MoldArmorMediumHelmet","chance":0.03,"scales":true},{"item":"MoldArmorMediumLegs","chance":0.03,"scales":true},{"item":"MemorialCoal","chance":0.2,"scales":true},{"item":"TrophyJotunWarrior","chance":0.1,"scales":true},{"item":"Leatherstraps","chance":1,"scales":true},{"item":"MoldArmorGoldLegs","chance":0.03,"scales":true},{"item":"MoldArmorGoldChest","chance":0.03,"scales":true},{"item":"MoldArmorGoldHelmet","chance":0.03,"scales":true}]},"JotunWitch":{"name":"Hexen","maxStars":2,"biome":"Deep North","drops":[{"item":"NornThread","chance":1,"scales":true},{"item":"TrophyJotunWitch","chance":0.1,"scales":true},{"item":"BloodGoldKey","chance":0.1,"scales":false},{"item":"MoldArmorMageChest","chance":0.05,"scales":false},{"item":"MoldArmorMageHelmet","chance":0.05,"scales":false},{"item":"MoldArmorMageLegs","chance":0.05,"scales":false}]},"Leech":{"name":"Leech","maxStars":2,"biome":"Swamp","drops":[{"item":"TrophyLeech","chance":0.1,"scales":true},{"item":"Bloodbag","chance":1,"scales":true}]},"Leech_cave":{"name":"Leech","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyLeech","chance":0.1,"scales":false},{"item":"Bloodbag","chance":1,"scales":true}]},"Lox":{"name":"Lox","maxStars":0,"biome":"Plains","drops":[{"item":"LoxMeat","chance":1,"scales":true},{"item":"TrophyLox","chance":0.1,"scales":true},{"item":"LoxPelt","chance":1,"scales":true}]},"Lox_Calf":{"name":"Lox Calf","maxStars":0,"biome":"Plains","drops":[{"item":"LoxMeat","chance":1,"scales":false}]},"Moose":{"name":"Moose","maxStars":2,"biome":"Deep North","drops":[{"item":"MooseMeat","chance":1,"scales":true},{"item":"TrophyMoose","chance":0.1,"scales":true},{"item":"MooseHide","chance":1,"scales":true},{"item":"MooseSinew","chance":1,"scales":true}]},"Morgen":{"name":"Morgen","maxStars":2,"biome":"Ashlands","drops":[{"item":"MorgenSinew","chance":1,"scales":true},{"item":"MorgenHeart","chance":0.8,"scales":true},{"item":"TrophyMorgen","chance":0.05,"scales":true}]},"Morgen_NonSleeping":{"name":"Morgen","maxStars":0,"biome":"Ashlands","drops":[{"item":"MorgenSinew","chance":1,"scales":true},{"item":"MorgenHeart","chance":0.8,"scales":true},{"item":"TrophyMorgen","chance":0.05,"scales":true}]},"Neck":{"name":"Neck","maxStars":2,"biome":"Meadows","drops":[{"item":"NeckTail","chance":0.7,"scales":true},{"item":"TrophyNeck","chance":0.05,"scales":true}]},"Seal":{"name":"Seal","maxStars":2,"biome":"Deep North","drops":[{"item":"SealHide","chance":1,"scales":true},{"item":"TrophySeal","chance":0.1,"scales":true},{"item":"SealBlubber","chance":1,"scales":true}]},"Seal_Pup":{"name":"Baby Seal","maxStars":0,"biome":"Deep North","drops":[{"item":"SealBlubber","chance":0.1,"scales":true}]},"Seeker":{"name":"Seeker","maxStars":2,"biome":"Mistlands","drops":[{"item":"BugMeat","chance":1,"scales":true},{"item":"Carapace","chance":1,"scales":true},{"item":"TrophySeeker","chance":0.05,"scales":true}]},"SeekerBrood":{"name":"Seeker Brood","maxStars":2,"biome":"Mistlands","drops":[{"item":"RoyalJelly","chance":0.5,"scales":false}]},"SeekerBrute":{"name":"Seeker Soldier","maxStars":2,"biome":"Mistlands","drops":[{"item":"BugMeat","chance":1,"scales":true},{"item":"Carapace","chance":1,"scales":true},{"item":"TrophySeekerBrute","chance":0.05,"scales":true},{"item":"Mandible","chance":1,"scales":false}]},"SeekerQueen":{"name":"The Queen","maxStars":0,"biome":"Mistlands","drops":[{"item":"TrophySeekerQueen","chance":1,"scales":true},{"item":"QueenDrop","chance":1,"scales":false}]},"Serpent":{"name":"Serpent","maxStars":0,"biome":"Ocean","drops":[{"item":"TrophySerpent","chance":0.33,"scales":true},{"item":"SerpentMeat","chance":1,"scales":true},{"item":"SerpentScale","chance":1,"scales":true}]},"Skeleton":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_DeepNorth":{"name":"Skeleton","maxStars":2,"biome":"Deep North","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true},{"item":"Ice","chance":1,"scales":true}]},"Skeleton_Hildir":{"name":"<color=orange>Brenna</color>","maxStars":0,"biome":"Black Forest","drops":[{"item":"chest_hildir1","chance":1,"scales":false},{"item":"TrophySkeletonHildir","chance":1,"scales":true}]},"Skeleton_Hildir_nochest":{"name":"<color=orange>Brenna</color>","maxStars":0,"biome":"Black Forest","drops":[{"item":"TrophySkeletonHildir","chance":1,"scales":false}]},"Skeleton_Meadows":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Meadows_noarcher":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":false},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Mountains":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Mountains_noarcher":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_NoArcher":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Poison":{"name":"Rancid Remains","maxStars":2,"biome":"Black Forest","drops":[{"item":"TrophySkeletonPoison","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Swamps":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_Swamps_noarcher":{"name":"Skeleton","maxStars":2,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"Skeleton_aspect":{"name":"Skeleton","maxStars":0,"biome":"Meadows","drops":[{"item":"TrophySkeleton","chance":0.1,"scales":true},{"item":"BoneFragments","chance":1,"scales":true}]},"StoneGolem":{"name":"Stone Golem","maxStars":0,"biome":"Mountain","drops":[{"item":"TrophySGolem","chance":0.05,"scales":true},{"item":"Stone","chance":1,"scales":true},{"item":"Crystal","chance":1,"scales":true}]},"Surtling":{"name":"Surtling","maxStars":2,"biome":"Swamp","drops":[{"item":"Coal","chance":1,"scales":true},{"item":"SurtlingCore","chance":0.5,"scales":true},{"item":"TrophySurtling","chance":0.05,"scales":true}]},"TheHive":{"name":"TheHive","maxStars":0,"biome":"Mountain","drops":[{"item":"TrophyHatchling","chance":0.1,"scales":false},{"item":"FreezeGland","chance":1,"scales":true}]},"Tick":{"name":"Tick","maxStars":2,"biome":"Mistlands","drops":[{"item":"GiantBloodSack","chance":1,"scales":false},{"item":"TrophyTick","chance":0.05,"scales":true}]},"Troll":{"name":"Troll","maxStars":2,"biome":"Black Forest","drops":[{"item":"Coins","chance":1,"scales":true},{"item":"TrophyFrostTroll","chance":0.5,"scales":true},{"item":"TrollHide","chance":1,"scales":true}]},"Troll_sleeping":{"name":"Troll","maxStars":0,"biome":"Black Forest","drops":[{"item":"Coins","chance":1,"scales":true},{"item":"TrophyFrostTroll","chance":0.5,"scales":true},{"item":"TrollHide","chance":1,"scales":true}]},"Ulv":{"name":"Ulv","maxStars":0,"biome":"Mountain","drops":[{"item":"WolfFang","chance":0.5,"scales":false},{"item":"TrophyUlv","chance":0.1,"scales":true}]},"Unbjorn":{"name":"Vile","maxStars":0,"biome":"Plains","drops":[{"item":"TrophyBjornUndead","chance":0.1,"scales":true},{"item":"BjornMeat","chance":1,"scales":true},{"item":"RottenMeat","chance":0.8,"scales":true},{"item":"UndeadBjornRibcage","chance":1,"scales":true},{"item":"BjornHide","chance":1,"scales":true}]},"Volture":{"name":"Volture","maxStars":0,"biome":"Ashlands","drops":[{"item":"TrophyVolture","chance":0.1,"scales":true},{"item":"VoltureMeat","chance":1,"scales":false},{"item":"Feathers","chance":0.5,"scales":false},{"item":"VoltureEgg","chance":0.5,"scales":false}]},"Wolf":{"name":"Wolf","maxStars":2,"biome":"Mountain","drops":[{"item":"TrophyWolf","chance":0.1,"scales":true},{"item":"WolfMeat","chance":1,"scales":true},{"item":"WolfPelt","chance":1,"scales":true},{"item":"WolfFang","chance":0.4,"scales":true}]},"Wraith":{"name":"Wraith","maxStars":0,"biome":"Swamp","drops":[{"item":"TrophyWraith","chance":0.05,"scales":true},{"item":"Chain","chance":1,"scales":true}]},"Writhan":{"name":"Writhan","maxStars":2,"biome":"Deep North","drops":[{"item":"TrophyWrithan","chance":0.1,"scales":true},{"item":"WrithanRoots","chance":1,"scales":true}]},"gd_king":{"name":"The Elder","maxStars":0,"biome":"Black Forest","drops":[{"item":"TrophyTheElder","chance":1,"scales":true},{"item":"CryptKey","chance":1,"scales":false}]}}}
+{
+  "gameVersion": "1.0.21",
+  "playerDataVersion": 34,
+  "biomes": [
+    "Meadows",
+    "Black Forest",
+    "Ocean",
+    "Swamp",
+    "Mountain",
+    "Plains",
+    "Mistlands",
+    "Ashlands",
+    "Deep North"
+  ],
+  "itemNames": {
+    "AncientCoin": "Ancient Coin",
+    "AncientGemstoneBlack": "Draumyx",
+    "AncientGemstoneGreen": "Grimvarn",
+    "AncientGemstoneOrange": "Solryth",
+    "AncientGemstonePurple": "Veydris",
+    "AncientSeed": "Ancient Seed",
+    "AskBladder": "Asksvin Bladder",
+    "AskHide": "Asksvin Hide",
+    "AsksvinMeat": "Asksvin Tail",
+    "BarkaBranch": "Frozen Branch",
+    "Bilebag": "Bilebag",
+    "BjornHide": "Bear Hide",
+    "BjornMeat": "Bear Meat",
+    "BjornPaw": "Bear Paw",
+    "BlackMarble": "Black Marble",
+    "BlackMetalScrap": "Black Metal Scrap",
+    "BloodGoldKey": "Intricate Key",
+    "Bloodbag": "Bloodbag",
+    "BoneFragments": "Bone Fragments",
+    "BoneMawSerpentMeat": "Bonemaw Meat",
+    "BonemawSerpentTooth": "Bonemaw Tooth",
+    "BugMeat": "Seeker Meat",
+    "Carapace": "Carapace",
+    "CelestialFeather": "Celestial Feather",
+    "Chain": "Chain",
+    "CharredBone": "Charred Bone",
+    "ChickenMeat": "Chicken Meat",
+    "Coal": "Coal",
+    "Coins": "Coins",
+    "CrownJewel": "Crown Jewel",
+    "CryptKey": "Swamp Key",
+    "Crystal": "Crystal",
+    "Dandelion": "Dandelion",
+    "DeerHide": "Deer Hide",
+    "DeerMeat": "Deer Meat",
+    "DragonTear": "Dragon Tear",
+    "DyrnwynHiltFragment": "Dyrnwyn Hilt Fragment",
+    "Ectoplasm": "Ectoplasm",
+    "ElakingHairBundle": "Elaking Hair Bundle",
+    "Entrails": "Entrails",
+    "FaderDrop": "Kindled Ribs",
+    "Feathers": "Feathers",
+    "FreezeGland": "Freeze Gland",
+    "FrostCore": "Frostcore",
+    "FrozenKingDrop": "Sacrificial Blood",
+    "GemstoneBlue": "Iolite",
+    "GemstoneGreen": "Jade",
+    "GemstoneRed": "Bloodstone",
+    "GiantBloodSack": "Blood Clot",
+    "GoblinTotem": "Fuling Totem",
+    "GreydwarfEye": "Greydwarf Eye",
+    "Guck": "Guck",
+    "HardAntler": "Hard Antler",
+    "HareMeat": "Hare Meat",
+    "Ice": "Ice",
+    "IronScrap": "Scrap Iron",
+    "JuteRed": "Red Jute",
+    "KnifeVoid": "Voidcaller",
+    "LeatherScraps": "Leather Scraps",
+    "Leatherstraps": "Leather Straps",
+    "Lingonberry": "Lingonberries",
+    "LoxMeat": "Lox Meat",
+    "LoxPelt": "Lox Pelt",
+    "Mandible": "Mandible",
+    "MemorialCoal": "Memorial Coal",
+    "MoldArmorGoldChest": "Mould: Breastplate of the Protector",
+    "MoldArmorGoldHelmet": "Mould: Helmet of the Protector",
+    "MoldArmorGoldLegs": "Mould: Trousers of the Protector",
+    "MoldArmorMageChest": "Mould: Robes of the Caller",
+    "MoldArmorMageHelmet": "Mould: Headdress of the Caller",
+    "MoldArmorMageLegs": "Mould: Trousers of the Caller",
+    "MoldArmorMediumHelmet": "Mould: Hood of the Vanguard",
+    "MoldArmorMediumLegs": "Mould: Trousers of the Vanguard",
+    "MoldArmormediumChest": "Mould: Chestpiece of the Vanguard",
+    "MoldKeys": "Mould: Intricate Key",
+    "MoleClaws": "Long Claws",
+    "MooseHide": "Moose Hide",
+    "MooseMeat": "Moose Meat",
+    "MooseSinew": "Moose Sinew",
+    "MorgenHeart": "Morgen Heart",
+    "MorgenSinew": "Morgen Sinew",
+    "NeckTail": "Neck Tail",
+    "Needle": "Needle",
+    "NornThread": "Nornathread",
+    "Ooze": "Ooze",
+    "OozeMork": "Dead Pulp",
+    "OrbFrostFire": "Frostfire Essence",
+    "OrbThunderBlood": "Thunderblood Essence",
+    "ProustitePowder": "Proustite Powder",
+    "Pukeberries": "Bukeperries",
+    "QueenDrop": "Majestic Carapace",
+    "RawMeat": "Boar Meat",
+    "Resin": "Resin",
+    "Root": "Root",
+    "RottenMeat": "Rotten Meat",
+    "RoyalJelly": "Royal Jelly",
+    "ScaleHide": "Scale Hide",
+    "SealBlubber": "Seal Blubber",
+    "SealHide": "Seal Pelt",
+    "SerpentMeat": "Serpent Meat",
+    "SerpentScale": "Serpent Scale",
+    "Snowball": "Snowball",
+    "Softtissue": "Soft Tissue",
+    "Stone": "Stone",
+    "SulfurStone": "Sulfur",
+    "SurtlingCore": "Surtling Core",
+    "Tar": "Tar",
+    "TrollHide": "Troll Hide",
+    "TrophyAbomination": "Abomination Trophy",
+    "TrophyAsksvin": "Asksvin Trophy",
+    "TrophyBarka": "Barka Trophy",
+    "TrophyBjorn": "Bear Trophy",
+    "TrophyBjornUndead": "Vile Trophy",
+    "TrophyBlob": "Blob Trophy",
+    "TrophyBlob_Frost": "Frost Blob Trophy",
+    "TrophyBlob_Lava": "Lava Blob Trophy",
+    "TrophyBlob_Morkhalla": "Pulp Trophy",
+    "TrophyBoar": "Boar Trophy",
+    "TrophyBonemass": "Bonemass Trophy",
+    "TrophyBonemawSerpent": "Bonemaw Trophy",
+    "TrophyCharredArcher": "Marksman Trophy",
+    "TrophyCharredMage": "Warlock Trophy",
+    "TrophyCharredMelee": "Warrior Trophy",
+    "TrophyCultist": "Cultist Trophy",
+    "TrophyCultist_Hildir": "Geirrhafa Trophy",
+    "TrophyDeathsquito": "Deathsquito Trophy",
+    "TrophyDeer": "Deer Trophy",
+    "TrophyDeerWhite": "TrophyDeerWhite",
+    "TrophyDragonQueen": "Moder Trophy",
+    "TrophyDraugr": "Draugr Trophy",
+    "TrophyDraugrElite": "Draugr Elite Trophy",
+    "TrophyDvergr": "Dvergr Trophy",
+    "TrophyEikthyr": "Eikthyr Trophy",
+    "TrophyElaking": "Elaking Trophy",
+    "TrophyFader": "Fader Trophy",
+    "TrophyFallenValkyrie": "Fallen Valkyrie Trophy",
+    "TrophyFenring": "Fenring Trophy",
+    "TrophyFrostTroll": "Troll Trophy",
+    "TrophyGhost": "Ghost Trophy",
+    "TrophyGjall": "Gjall Trophy",
+    "TrophyGoblin": "Fuling Trophy",
+    "TrophyGoblinBrute": "Fuling Berserker Trophy",
+    "TrophyGoblinBruteBrosBrute": "Thungr Trophy",
+    "TrophyGoblinBruteBrosShaman": "Zil Trophy",
+    "TrophyGoblinKing": "Yagluth Trophy",
+    "TrophyGoblinShaman": "Fuling Shaman Trophy",
+    "TrophyGreydwarf": "Greydwarf Trophy",
+    "TrophyGreydwarfBrute": "Greydwarf Brute Trophy",
+    "TrophyGreydwarfShaman": "Greydwarf Shaman Trophy",
+    "TrophyGrowth": "Growth Trophy",
+    "TrophyHare": "Hare Trophy",
+    "TrophyHatchling": "Drake Trophy",
+    "TrophyJotunWarrior": "Krigen Trophy",
+    "TrophyJotunWitch": "Hexen Trophy",
+    "TrophyKvastur": "Kvastur",
+    "TrophyLeech": "Leech Trophy",
+    "TrophyLox": "Lox Trophy",
+    "TrophyMole": "Eyeless One Trophy",
+    "TrophyMoose": "Moose Trophy",
+    "TrophyMorgen": "Morgen Trophy",
+    "TrophyNeck": "Neck Trophy",
+    "TrophySGolem": "Stone Golem Trophy",
+    "TrophySeal": "Seal Trophy",
+    "TrophySeeker": "Seeker Trophy",
+    "TrophySeekerBrute": "Seeker Soldier Trophy",
+    "TrophySeekerQueen": "The Queen Trophy",
+    "TrophySerpent": "Serpent Trophy",
+    "TrophySkeleton": "Skeleton Trophy",
+    "TrophySkeletonHildir": "Brenna Trophy",
+    "TrophySkeletonPoison": "Rancid Remains Trophy",
+    "TrophySurtling": "Surtling Trophy",
+    "TrophyTheElder": "The Elder Trophy",
+    "TrophyTick": "Tick Trophy",
+    "TrophyUlv": "Ulv Trophy",
+    "TrophyVolture": "Volture Trophy",
+    "TrophyWolf": "Wolf Trophy",
+    "TrophyWraith": "Wraith Trophy",
+    "TrophyWrithan": "Writhan Trophy",
+    "UndeadBjornRibcage": "Vile Ribcage",
+    "VoltureEgg": "Volture Egg",
+    "VoltureMeat": "Volture Meat",
+    "Wishbone": "Wishbone",
+    "WolfFang": "Wolf Fang",
+    "WolfMeat": "Wolf Meat",
+    "WolfPelt": "Wolf Pelt",
+    "Wood": "Wood",
+    "WrithanRoots": "Writhan Roots",
+    "YagluthDrop": "Torn Spirit",
+    "chest_hildir1": "Hildir's Brass Chest",
+    "chest_hildir2": "Hildir's Silver Chest",
+    "chest_hildir3": "Hildir's Bronze Chest"
+  },
+  "creatures": {
+    "Abomination": {
+      "name": "Abomination",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyAbomination",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Root",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "Guck",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Asksvin": {
+      "name": "Asksvin",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "TrophyAsksvin",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "AskBladder",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "AskHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "AsksvinMeat",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Asksvin_hatchling": {
+      "name": "Asksvin Hatchling",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "AskBladder",
+          "chance": 0.2,
+          "scales": true
+        },
+        {
+          "item": "AskHide",
+          "chance": 0.2,
+          "scales": true
+        },
+        {
+          "item": "AsksvinMeat",
+          "chance": 0.2,
+          "scales": true
+        }
+      ]
+    },
+    "Barka": {
+      "name": "Barka",
+      "maxStars": 0,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "TrophyBarka",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BarkaBranch",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Bat": {
+      "name": "Bat",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "LeatherScraps",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Bat_Swamp": {
+      "name": "Bat",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "LeatherScraps",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Bjorn": {
+      "name": "Bear",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "BjornPaw",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BjornMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BjornHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyBjorn",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Bjorn_sleeping": {
+      "name": "Bear (Sleeping)",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "BjornPaw",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BjornMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BjornHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyBjorn",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Blob": {
+      "name": "Blob",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyBlob",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Ooze",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "BlobAspect": {
+      "name": "Blob",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyBlob",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Ooze",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "BlobElite": {
+      "name": "Oozer",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Ooze",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "IronScrap",
+          "chance": 0.33,
+          "scales": true
+        },
+        {
+          "item": "TrophyBlob",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "BlobFrost": {
+      "name": "Frost Blob",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "Crystal",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyBlob_Frost",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "BlobLava": {
+      "name": "Lava Blob",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "ProustitePowder",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "SulfurStone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyBlob_Lava",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "BlobMork": {
+      "name": "Shapeless Pulp",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "TrophyBlob_Morkhalla",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "OozeMork",
+          "chance": 0.5,
+          "scales": true
+        }
+      ]
+    },
+    "BlobMorkMini": {
+      "name": "Tiny Pulp",
+      "maxStars": 0,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "OozeMork",
+          "chance": 0.25,
+          "scales": true
+        }
+      ]
+    },
+    "BlobTar": {
+      "name": "Growth",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyGrowth",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Tar",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Boar": {
+      "name": "Boar",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "RawMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "LeatherScraps",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyBoar",
+          "chance": 0.15,
+          "scales": true
+        }
+      ]
+    },
+    "BogWitchKvastur": {
+      "name": "Kvastur",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyKvastur",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Bonemass": {
+      "name": "Bonemass",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyBonemass",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Wishbone",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "BonemawSerpent": {
+      "name": "Bonemaw",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "TrophyBonemawSerpent",
+          "chance": 0.33,
+          "scales": true
+        },
+        {
+          "item": "BoneMawSerpentMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BonemawSerpentTooth",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Charred_Archer": {
+      "name": "Charred Marksman",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CharredBone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyCharredArcher",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Charred_Mage": {
+      "name": "Charred Warlock",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CharredBone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyCharredMage",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Charred_Melee": {
+      "name": "Charred Warrior",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CharredBone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyCharredMelee",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Charred_Melee_Dyrnwyn": {
+      "name": "Lord Reto",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "DyrnwynHiltFragment",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Charred_Twitcher": {
+      "name": "Charred Twitcher",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CharredBone",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Charred_Twitcher_Summoned": {
+      "name": "Summoned Twitcher",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CharredBone",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Chicken": {
+      "name": "Chicken",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "ChickenMeat",
+          "chance": 0.25,
+          "scales": true
+        },
+        {
+          "item": "Feathers",
+          "chance": 0.5,
+          "scales": true
+        }
+      ]
+    },
+    "Deathsquito": {
+      "name": "Deathsquito",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "Needle",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDeathsquito",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Deer": {
+      "name": "Deer",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "DeerMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "DeerHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDeer",
+          "chance": 0.5,
+          "scales": true
+        }
+      ]
+    },
+    "Deer_White": {
+      "name": "Deer_White",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "DeerMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDeerWhite",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Dragon": {
+      "name": "Moder",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophyDragonQueen",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "DragonTear",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Draugr": {
+      "name": "Draugr",
+      "maxStars": 2,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugr",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Draugr_Elite": {
+      "name": "Draugr Elite",
+      "maxStars": 2,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugrElite",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Draugr_Elite_sleeping": {
+      "name": "Draugr Elite (Sleeping)",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugrElite",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Draugr_Ranged": {
+      "name": "Draugr Archer",
+      "maxStars": 2,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugr",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Draugr_Ranged_sleeping": {
+      "name": "Draugr Archer (Sleeping)",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugr",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Draugr_sleeping": {
+      "name": "Draugr (Sleeping)",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Entrails",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDraugr",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Dverger": {
+      "name": "Dvergr Rogue",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerAshlands": {
+      "name": "Dvergr Rogue",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerDeepNorth": {
+      "name": "Imprisoned Dvergr",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": false
+        },
+        {
+          "item": "AncientGemstoneBlack",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "AncientGemstoneGreen",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "AncientGemstoneOrange",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "AncientGemstonePurple",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerMage": {
+      "name": "Dvergr Mage",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerMageFire": {
+      "name": "Dvergr Mage",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerMageIce": {
+      "name": "Dvergr Mage",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "DvergerMageSupport": {
+      "name": "Dvergr Mage",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Softtissue",
+          "chance": 0.25,
+          "scales": false
+        },
+        {
+          "item": "BlackMarble",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyDvergr",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Eikthyr": {
+      "name": "Eikthyr",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophyEikthyr",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "HardAntler",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Elaking": {
+      "name": "Elaking",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "ElakingHairBundle",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyElaking",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "MoldKeys",
+          "chance": 0.2,
+          "scales": false
+        }
+      ]
+    },
+    "ElakingLantern": {
+      "name": "Elaking",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "ElakingHairBundle",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyElaking",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "ElakingMole": {
+      "name": "Eyeless One",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "TrophyMole",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "MoleClaws",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MoldKeys",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Fader": {
+      "name": "Fader",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "TrophyFader",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "FaderDrop",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "FallenValkyrie": {
+      "name": "Fallen Valkyrie",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "CelestialFeather",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyFallenValkyrie",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "FallenWarrior": {
+      "name": "Fallen Warrior",
+      "maxStars": 0,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "OrbFrostFire",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "OrbThunderBlood",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Fenring": {
+      "name": "Fenring",
+      "maxStars": 2,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "WolfFang",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyFenring",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Fenring_Cultist": {
+      "name": "Cultist",
+      "maxStars": 2,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "JuteRed",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyCultist",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Fenring_Cultist_Hildir": {
+      "name": "Geirrhafa",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "chest_hildir2",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyCultist_Hildir",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Fenring_Cultist_Hildir_nochest": {
+      "name": "Geirrhafa",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophyCultist_Hildir",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "FrostWisp": {
+      "name": "FrostWisp",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "LeatherScraps",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "FrozenKing_p3": {
+      "name": "Kall Fimbulbringer",
+      "maxStars": 0,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "FrozenKingDrop",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "CrownJewel",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Frysling": {
+      "name": "Frysling",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "FrostCore",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Ghost": {
+      "name": "Ghost",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "Ectoplasm",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyGhost",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Ghost_Void": {
+      "name": "The Void",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "KnifeVoid",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Ghost_old": {
+      "name": "The Void",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "Ectoplasm",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Ghost_sleeping": {
+      "name": "Ghost (Sleeping)",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "Ectoplasm",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyGhost",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Gjall": {
+      "name": "Gjall",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "Bilebag",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyGjall",
+          "chance": 0.3,
+          "scales": true
+        }
+      ]
+    },
+    "Goblin": {
+      "name": "Fuling",
+      "maxStars": 2,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 0.25,
+          "scales": true
+        },
+        {
+          "item": "BlackMetalScrap",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGoblin",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinArcher": {
+      "name": "Fuling Archer",
+      "maxStars": 2,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 0.25,
+          "scales": true
+        },
+        {
+          "item": "BlackMetalScrap",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGoblin",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinBrute": {
+      "name": "Fuling Berserker",
+      "maxStars": 2,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BlackMetalScrap",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "GoblinTotem",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "TrophyGoblinBrute",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinBruteBros": {
+      "name": "Zil & Thungr",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyGoblinBruteBrosBrute",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinBruteBros_nochest": {
+      "name": "Zil & Thungr",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyGoblinBruteBrosBrute",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinBrute_Hildir": {
+      "name": "Thungr",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "chest_hildir3",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "GoblinDeepNorth": {
+      "name": "Captive Fuling",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 0.25,
+          "scales": true
+        },
+        {
+          "item": "AncientCoin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Lingonberry",
+          "chance": 0.2,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinKing": {
+      "name": "Yagluth",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyGoblinKing",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "YagluthDrop",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "GoblinShaman": {
+      "name": "Fuling Shaman",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 0.25,
+          "scales": true
+        },
+        {
+          "item": "BlackMetalScrap",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Pukeberries",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGoblinShaman",
+          "chance": 0.1,
+          "scales": false
+        }
+      ]
+    },
+    "GoblinShaman_Hildir": {
+      "name": "Zil",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "chest_hildir3",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyGoblinBruteBrosShaman",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "GoblinShaman_Hildir_nochest": {
+      "name": "Zil",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyGoblinBruteBrosShaman",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Goblin_Gem": {
+      "name": "Riktig Fuling",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "GemstoneBlue",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "GemstoneGreen",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "GemstoneRed",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Greydwarf": {
+      "name": "Greydwarf",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "GreydwarfEye",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Stone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGreydwarf",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Greydwarf_Elite": {
+      "name": "Greydwarf Brute",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "GreydwarfEye",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Stone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Dandelion",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "AncientSeed",
+          "chance": 0.33,
+          "scales": true
+        },
+        {
+          "item": "TrophyGreydwarfBrute",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Greydwarf_Frozen": {
+      "name": "Greydwarf",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "GreydwarfEye",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGreydwarf",
+          "chance": 0.05,
+          "scales": false
+        },
+        {
+          "item": "Snowball",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Ice",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Greydwarf_Shaman": {
+      "name": "Greydwarf Shaman",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "GreydwarfEye",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGreydwarfShaman",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Pukeberries",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Greydwarf_Shaman_Frozen": {
+      "name": "Greydwarf Shaman",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "GreydwarfEye",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "Wood",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyGreydwarfShaman",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "Pukeberries",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Ice",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Greyling": {
+      "name": "Greyling",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "Resin",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Hare": {
+      "name": "Hare",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "HareMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "ScaleHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyHare",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Hatchling": {
+      "name": "Drake",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophyHatchling",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "FreezeGland",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Hen": {
+      "name": "Hen",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "ChickenMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Feathers",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Hive": {
+      "name": "Hive",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySeekerQueen",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "QueenDrop",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "JotunWarrior": {
+      "name": "Krigen",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "MoldArmormediumChest",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorMediumHelmet",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorMediumLegs",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MemorialCoal",
+          "chance": 0.2,
+          "scales": true
+        },
+        {
+          "item": "TrophyJotunWarrior",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Leatherstraps",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldLegs",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldChest",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldHelmet",
+          "chance": 0.03,
+          "scales": true
+        }
+      ]
+    },
+    "JotunWarriorDualWield": {
+      "name": "Krigen",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "MoldArmormediumChest",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorMediumHelmet",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorMediumLegs",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MemorialCoal",
+          "chance": 0.2,
+          "scales": true
+        },
+        {
+          "item": "TrophyJotunWarrior",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Leatherstraps",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldLegs",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldChest",
+          "chance": 0.03,
+          "scales": true
+        },
+        {
+          "item": "MoldArmorGoldHelmet",
+          "chance": 0.03,
+          "scales": true
+        }
+      ]
+    },
+    "JotunWitch": {
+      "name": "Hexen",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "NornThread",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyJotunWitch",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BloodGoldKey",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "MoldArmorMageChest",
+          "chance": 0.05,
+          "scales": false
+        },
+        {
+          "item": "MoldArmorMageHelmet",
+          "chance": 0.05,
+          "scales": false
+        },
+        {
+          "item": "MoldArmorMageLegs",
+          "chance": 0.05,
+          "scales": false
+        }
+      ]
+    },
+    "Leech": {
+      "name": "Leech",
+      "maxStars": 2,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyLeech",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "Bloodbag",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Leech_cave": {
+      "name": "Leech",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyLeech",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "Bloodbag",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Lox": {
+      "name": "Lox",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "LoxMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyLox",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "LoxPelt",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Lox_Calf": {
+      "name": "Lox Calf",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "LoxMeat",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Moose": {
+      "name": "Moose",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "MooseMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyMoose",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "MooseHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MooseSinew",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Morgen": {
+      "name": "Morgen",
+      "maxStars": 2,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "MorgenSinew",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MorgenHeart",
+          "chance": 0.8,
+          "scales": true
+        },
+        {
+          "item": "TrophyMorgen",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Morgen_NonSleeping": {
+      "name": "Morgen",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "MorgenSinew",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "MorgenHeart",
+          "chance": 0.8,
+          "scales": true
+        },
+        {
+          "item": "TrophyMorgen",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Neck": {
+      "name": "Neck",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "NeckTail",
+          "chance": 0.7,
+          "scales": true
+        },
+        {
+          "item": "TrophyNeck",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Seal": {
+      "name": "Seal",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "SealHide",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophySeal",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "SealBlubber",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Seal_Pup": {
+      "name": "Baby Seal",
+      "maxStars": 0,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "SealBlubber",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Seeker": {
+      "name": "Seeker",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "BugMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Carapace",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophySeeker",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "SeekerBrood": {
+      "name": "Seeker Brood",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "RoyalJelly",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "SeekerBrute": {
+      "name": "Seeker Soldier",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "BugMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Carapace",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophySeekerBrute",
+          "chance": 0.05,
+          "scales": true
+        },
+        {
+          "item": "Mandible",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "SeekerQueen": {
+      "name": "The Queen",
+      "maxStars": 0,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "TrophySeekerQueen",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "QueenDrop",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Serpent": {
+      "name": "Serpent",
+      "maxStars": 0,
+      "biome": "Ocean",
+      "drops": [
+        {
+          "item": "TrophySerpent",
+          "chance": 0.33,
+          "scales": true
+        },
+        {
+          "item": "SerpentMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "SerpentScale",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_DeepNorth": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Ice",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Hildir": {
+      "name": "Brenna",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "chest_hildir1",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophySkeletonHildir",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Hildir_nochest": {
+      "name": "Brenna",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "TrophySkeletonHildir",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    },
+    "Skeleton_Meadows": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Meadows_noarcher": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Mountains": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Mountains_noarcher": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_NoArcher": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Poison": {
+      "name": "Rancid Remains",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "TrophySkeletonPoison",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Swamps": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_Swamps_noarcher": {
+      "name": "Skeleton",
+      "maxStars": 2,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Skeleton_aspect": {
+      "name": "Skeleton",
+      "maxStars": 0,
+      "biome": "Meadows",
+      "drops": [
+        {
+          "item": "TrophySkeleton",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BoneFragments",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "StoneGolem": {
+      "name": "Stone Golem",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophySGolem",
+          "chance": 0.05,
+          "scales": true
+        },
+        {
+          "item": "Stone",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "Crystal",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Surtling": {
+      "name": "Surtling",
+      "maxStars": 2,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "Coal",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "SurtlingCore",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "TrophySurtling",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "TheHive": {
+      "name": "TheHive",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophyHatchling",
+          "chance": 0.1,
+          "scales": false
+        },
+        {
+          "item": "FreezeGland",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Tick": {
+      "name": "Tick",
+      "maxStars": 2,
+      "biome": "Mistlands",
+      "drops": [
+        {
+          "item": "GiantBloodSack",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "TrophyTick",
+          "chance": 0.05,
+          "scales": true
+        }
+      ]
+    },
+    "Troll": {
+      "name": "Troll",
+      "maxStars": 2,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyFrostTroll",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "TrollHide",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Troll_sleeping": {
+      "name": "Troll (Sleeping)",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "Coins",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "TrophyFrostTroll",
+          "chance": 0.5,
+          "scales": true
+        },
+        {
+          "item": "TrollHide",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Ulv": {
+      "name": "Ulv",
+      "maxStars": 0,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "WolfFang",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "TrophyUlv",
+          "chance": 0.1,
+          "scales": true
+        }
+      ]
+    },
+    "Unbjorn": {
+      "name": "Vile",
+      "maxStars": 0,
+      "biome": "Plains",
+      "drops": [
+        {
+          "item": "TrophyBjornUndead",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "BjornMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "RottenMeat",
+          "chance": 0.8,
+          "scales": true
+        },
+        {
+          "item": "UndeadBjornRibcage",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "BjornHide",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Volture": {
+      "name": "Volture",
+      "maxStars": 0,
+      "biome": "Ashlands",
+      "drops": [
+        {
+          "item": "TrophyVolture",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "VoltureMeat",
+          "chance": 1,
+          "scales": false
+        },
+        {
+          "item": "Feathers",
+          "chance": 0.5,
+          "scales": false
+        },
+        {
+          "item": "VoltureEgg",
+          "chance": 0.5,
+          "scales": false
+        }
+      ]
+    },
+    "Wolf": {
+      "name": "Wolf",
+      "maxStars": 2,
+      "biome": "Mountain",
+      "drops": [
+        {
+          "item": "TrophyWolf",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "WolfMeat",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "WolfPelt",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "WolfFang",
+          "chance": 0.4,
+          "scales": true
+        }
+      ]
+    },
+    "Wraith": {
+      "name": "Wraith",
+      "maxStars": 0,
+      "biome": "Swamp",
+      "drops": [
+        {
+          "item": "TrophyWraith",
+          "chance": 0.05,
+          "scales": true
+        },
+        {
+          "item": "Chain",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "Writhan": {
+      "name": "Writhan",
+      "maxStars": 2,
+      "biome": "Deep North",
+      "drops": [
+        {
+          "item": "TrophyWrithan",
+          "chance": 0.1,
+          "scales": true
+        },
+        {
+          "item": "WrithanRoots",
+          "chance": 1,
+          "scales": true
+        }
+      ]
+    },
+    "gd_king": {
+      "name": "The Elder",
+      "maxStars": 0,
+      "biome": "Black Forest",
+      "drops": [
+        {
+          "item": "TrophyTheElder",
+          "chance": 1,
+          "scales": true
+        },
+        {
+          "item": "CryptKey",
+          "chance": 1,
+          "scales": false
+        }
+      ]
+    }
+  }
+}

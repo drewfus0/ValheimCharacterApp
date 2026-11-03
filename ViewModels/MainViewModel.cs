@@ -359,7 +359,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         "Active Counters (Unique)",
         "Active Counters (All Creatures)",
         "Guaranteed Next Kill",
+        "Guaranteed (All Creatures)",
         "Imminent (≤ 5 Kills)",
+        "Imminent (All Creatures)",
         "Unstarted Only"
     };
 
@@ -1198,9 +1200,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             "Active Counters (Unique)" => items.Where(d => d.IsStarted && d.IsPrimaryForCounterKey),
             "Active Counters (All Creatures)" => items.Where(d => d.IsStarted),
-            "Guaranteed Next Kill" => items.Where(d => d.IsNextKillGuaranteed),
-            "Imminent (≤ 5 Kills)" => items.Where(d => d.IsImminent),
-            "Unstarted Only" => items.Where(d => !d.IsStarted),
+            "Guaranteed Next Kill" => items.Where(d => d.IsNextKillGuaranteed && d.IsPrimaryForCounterKey),
+            "Guaranteed (All Creatures)" => items.Where(d => d.IsNextKillGuaranteed),
+            "Imminent (≤ 5 Kills)" => items.Where(d => d.IsImminent && d.IsPrimaryForCounterKey),
+            "Imminent (All Creatures)" => items.Where(d => d.IsImminent),
+            "Unstarted Only" => items.Where(d => !d.IsStarted && d.IsPrimaryForCounterKey),
             _ => items
         };
 
