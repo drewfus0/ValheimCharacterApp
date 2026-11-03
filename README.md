@@ -1,0 +1,149 @@
+# 🛡️ Valheim Character Vault
+
+A modern, standalone desktop companion, save inspector, and progression oracle for **Valheim** (`.fch` character files). Built from the ground up with **C# / .NET 9** and **Avalonia UI**, running with zero external runtime dependencies.
+
+[![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Avalonia UI](https://img.shields.io/badge/Avalonia%20UI-11.2-8E44AD?logo=avalonia&logoColor=white)](https://avaloniaui.net/)
+[![Release Build](https://github.com/drewfus0/ValheimCharacterApp/actions/workflows/release.yml/badge.svg)](https://github.com/drewfus0/ValheimCharacterApp/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+---
+
+## ✨ Features at a Glance
+
+### 1. 📊 Overview & Statistics Dashboard
+- **Top Metrics**: Survived Days, Total Play Time, Enemies Slain, Items Crafted, Pieces Built, and Deaths.
+- **Crafting Stations**: Discovered crafting stations and upgrade tiers with authentic Viking rune badges and human-readable names (*Workbench*, *Forge*, *Galdr Table*, *Black Forge*, etc.).
+- **Character Profile**: Health, Stamina, Eitr, Active Guardian Power & cooldowns, and beard/hair styles.
+- **Save Integrity**: Displays PlayerData version, uncheated difficulty bucket ratings, and world keys.
+
+### 2. 🎒 Visual 8×5 Inventory & Bag Inspector
+- **Authentic Matrix**: Interactive 8×5 grid layout mirroring Valheim’s in-game inventory (Row 0 Hotbar + Rows 1–4 Bag).
+- **Durability & Quality**: Exact durability percentage meters, item quality stars, custom data flags, and crafter attribution.
+- **Equipped Status**: Glowing `[E]` badges and rune iconography for active armor, weapons, and accessories.
+
+### 3. 🔮 Forge of Potential Upgrade Oracle (Ashlands)
+- **Deterministic Upgrade Predictor**: Replays Valheim's exact Unity `xorshift128` PRNG (`seed + stable_hash(playerName)`).
+- **Forecast**: Displays the immediate next roll (`▲ UPGRADE +1 ★`, `● UNCHANGED`, or `✖ DESTROYED`), consecutive safe upgrade counts, 12-roll deterministic roadmap, and predicted peak quality ceiling (`★5`–`★10`) before breaking.
+
+### 4. ⚔️ Skills & Progression Explorer
+- **Categorized Progression**: Categorized into *Weapons & Combat*, *Magic*, *Defense & Tactics*, *Tools & Gathering*, *Movement & Survival*, and *Crafting & Homestead*.
+- **Level & XP Trackers**: Exact skill levels (0–100), accumulation progress, and instant multi-word search filter.
+
+### 5. 🎲 Rare Creature Drop Counters & Star Grouping
+- **Valheim 1.0.20+ Pity Mechanics**: Parses `m_pseudoDropCounters` using exact 32-bit Mono hashes (`stable_hash(item) + finalChance * 1000`) and first-drop guarantees ($K = \lfloor \frac{1}{\text{chance}} \times 2 \rfloor$).
+- **Unified Star Tier Cards**: Collapses multiple star tiers for the same creature drop into a single card (e.g. Skeletons show 0★ and 1★ together; Greydwarfs show 0★, 1★, and 2★ together; Krigen shows all 3 mold tiers on one card) with live countdown bars and glowing green `⚡ NEXT KILL!` alerts.
+- **Filters**: Scope (*Guaranteed Next Kill*, *Imminent $\le$ 5 Kills*, *Active Counters*, *Unstarted*), Star Levels, Biomes, Categories (*Trophies*, *Moulds & Keys*, *Gems & Treasure*, *Materials & Food*), and dot-notation syntax (`Wolf.1`, `greyd.troph`).
+
+### 6. 🧱 Build Resources Planner
+- **540 Build Pieces**: Complete database of all Hammer, Hoe, Cultivator, and Serving Tray buildables with authentic recipe costs, progression biomes, and station requirements.
+- **Live Inventory Comparison**: Automatically aggregates required materials across all selected pieces, highlights `🚫 No Portal` metals/ores, and compares live against the loaded character's bag (`✓ In Bag` vs `Missing N`).
+- **Station Upgrades Quick-Add**: Real-time station dependency scanner with one-click buttons to add required stations and station extensions (*Chopping Block*, *Anvils*, *Cauldron extensions*, etc.).
+- **Saved Build Plans**: Built-in starter templates (*Portal Outpost*, *Viking Longhouse*, *Smelting Hub*, *Comfort 17 Quarters*) with custom saving, appending, deleting, and JSON export/import.
+
+### 7. 🏆 Achievements & Lore Evaluator
+- **Uncheated Evaluation**: Evaluates all Valheim 1.0.21 achievements strictly against uncheated difficulty buckets (`Bucket 1 = Any`, `Bucket 6 = Default`, `Bucket 7 = Hard`).
+- **Checklists**: Bosses (incl. *Kall Fimbulbringer*), *The Pugilist* (unarmed kills), minibosses (*Lord Reto*, *Brenna*, etc.), *Ways to Die*, tree-variety deaths, and crafting tiers.
+- **Compendium Lore**: Discovered runestones, vegvisirs, and Hugin/Munin tutorials.
+
+### 8. 🗺️ Visited Worlds & Map Markers
+- **World Explorer**: Browse all worlds visited by the character, days survived, and world creation seeds.
+- **Map Pins**: View coordinates and categories for player death pins, bed spawns, portals, and custom beacons.
+
+### 9. 📂 One-Click Save Folder Access
+- **Instant Discovery**: Discovers both local AppData (`AppData/LocalLow/IronGate/Valheim/characters`) and Steam Cloud userdata (`Steam/userdata/<id>/892970/remote/characters`).
+- **Top App Bar**: One-click **`📂 Open Folder`** button reveals and selects the active character file in Windows Explorer (`xdg-open` on Linux, `open -R` on macOS).
+
+---
+
+## 🔒 Safe Read-Only Guarantee
+
+**Valheim Character Vault NEVER modifies, overwrites, or alters your save files.**
+- Save files are strictly opened in read-only mode using `FileShare.ReadWrite`.
+- You can safely keep the application open while playing Valheim; the app will never lock or conflict with Valheim saving.
+
+---
+
+## 📥 Download & Installation
+
+1. Navigate to the **[Releases](https://github.com/drewfus0/ValheimCharacterApp/releases)** page.
+2. Download the latest `ValheimCharacterVault-win-x64.zip` (or `ValheimCharacterApp.exe`).
+3. Extract and run `ValheimCharacterApp.exe` — **no installation or .NET runtime setup required!**
+
+---
+
+## 🛠️ Building from Source
+
+### Prerequisites
+- [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) or later.
+- Git.
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/drewfus0/ValheimCharacterApp.git
+cd ValheimCharacterApp
+```
+
+### 2. Build & Run (Debug)
+```bash
+dotnet run
+```
+
+### 3. Build Standalone Release (Option 2 — Standard Directory)
+To compile a single-file, self-contained executable for Windows x64:
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+Or run the bundled build script:
+```powershell
+.\scripts\publish.ps1
+```
+
+The resulting standalone executable will be located in:
+```
+bin/Release/net9.0/win-x64/publish/ValheimCharacterApp.exe
+```
+
+---
+
+## 🚀 Setting up GitHub Releases & CI/CD
+
+This repository includes a preconfigured GitHub Actions workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+### Publishing a New Release:
+1. Push your changes to GitHub:
+   ```bash
+   git add .
+   git commit -m "feat: release v1.0.0"
+   git push origin main
+   ```
+2. Create and push a version tag:
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+3. GitHub Actions will automatically:
+   - Restore and build the project on Windows using .NET 9.
+   - Run single-file publishing (Option 2).
+   - Bundle `ValheimCharacterVault-win-x64.zip`.
+   - Publish a new GitHub Release with download assets and automatic release notes!
+
+---
+
+## 🏗️ Architecture & Tech Stack
+
+| Component | Technology | Description |
+|:---|:---|:---|
+| **Language & Runtime** | C# 13 / .NET 9.0 | High-performance managed code with AOT / single-file support |
+| **GUI Framework** | Avalonia UI 11.2 | Hardware-accelerated cross-platform XAML GUI |
+| **MVVM Architecture** | CommunityToolkit.Mvvm | Source-generated viewmodels, observable properties, and relay commands |
+| **Save Parsing** | Custom `ZPackage` | Binary deserialization for Valheim format versions up to v46+ |
+| **Embedded Databases** | Embedded JSON Assets | 6,064 localization keys, 2,368 prefabs, 540 build recipes, 144 drop counters |
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information. Valheim is a registered trademark of Iron Gate Studio and Coffee Stain Publishing. This application is an unofficial, community-developed tool.

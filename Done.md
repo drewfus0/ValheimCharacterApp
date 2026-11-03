@@ -455,3 +455,16 @@ To satisfy the strict constraints:
      - Enhanced Scope, Star, Biome, and dot-notation search filters in `ViewModels/MainViewModel.cs` to filter seamlessly across grouped tiers.
    - [x] **Redesigned Card UI Layout (`Views/MainWindow.axaml`)**:
      - Modernized card template (`VirtualizingWrapPanel ItemWidth="385" ItemHeight="165"`) featuring category rune, item name, overarching status badge, creature & biome pill, compact star tier rows with mini progress bars and countdown badges, and shared peer footers.
+
+
+20. **GitHub Release Setup & Documentation**:
+   - [x] **GitHub Actions Automated Release Workflow (`.github/workflows/release.yml`)**:
+     - Configured automated release packaging triggered on version tags (`v*`) or manual `workflow_dispatch`.
+     - Sets up .NET 9 SDK on Windows, publishes standalone single-file binary with native libraries bundled (`Option 2`), packages into `ValheimCharacterVault-win-x64.zip`, and automatically attaches both the zip and standalone `.exe` to a GitHub Release via `softprops/action-gh-release@v2`.
+     - Supports manual dispatch testing with artifact uploads via `actions/upload-artifact@v4`.
+   - [x] **Comprehensive Project Documentation (`README.md`)**:
+     - Complete feature breakdown with icons for Overview, 8×5 Inventory, Forge of Potential Oracle, Skills, Drop Counters with Star Grouping, Build Resources Planner with station upgrades, Achievements & Lore, World Explorer, and Save Folder Access.
+     - Documented Safe Read-Only Guarantee, zero-dependency standalone execution, prerequisites, and build/publish instructions for Option 2.
+   - [x] **PowerShell Publish Automation Script (`scripts/publish.ps1`)**:
+     - Single-command local release publisher running Option 2 (`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`) and reporting output paths and binary size.
+   - [x] **License**: Added standard permissive MIT `LICENSE` file.
