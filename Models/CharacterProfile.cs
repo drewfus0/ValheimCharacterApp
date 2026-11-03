@@ -74,6 +74,7 @@ public sealed class CharacterProfile
     public List<StatItem> AllDifficultyStats { get; set; } = new();
     public Dictionary<string, List<StatItem>> StatsByDifficulty { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     public List<DropCounterItem> DropCounters { get; set; } = new();
+    public List<DropCounterItem> GroupedDropCounters { get; set; } = new();
     public List<AchievementItem> Achievements { get; set; } = new();
     public List<FoodBuff> ActiveFoods { get; set; } = new();
     public List<WorldRecord> Worlds { get; set; } = new();

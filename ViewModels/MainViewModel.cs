@@ -129,6 +129,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public event Action? DropCountersFilterResetRequested;
 
     [ObservableProperty]
+    private bool _groupDropCountersByItem = true;
+
+    [ObservableProperty]
     private string _dropSearchQuery = string.Empty;
 
     [ObservableProperty]
@@ -826,6 +829,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnSelectedStatDifficultyChanged(string value) => FilterStats();
 
+    partial void OnGroupDropCountersByItemChanged(bool value) => FilterDropCounters();
     partial void OnDropSearchQueryChanged(string value) => FilterDropCounters();
     partial void OnSelectedDropScopeChanged(string value) => FilterDropCounters();
     partial void OnSelectedDropStarFilterChanged(string value) => FilterDropCounters();
@@ -1188,30 +1192,52 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (activeCount == 0)
         {
             FilteredDropCounters = EmptyDropList;
-            DropCountersSummary = $"0 shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} guaranteed next kill";
+            DropCountersSummary = $"0 shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} next-kill guaranteed";
             DropCountersFilterResetRequested?.Invoke();
             return;
         }
 
-        IEnumerable<DropCounterItem> items = Profile.DropCounters;
+        IEnumerable<DropCounterItem> items = GroupDropCountersByItem ? Profile.GroupedDropCounters : Profile.DropCounters;
 
         // Scope filter
-        items = SelectedDropScope switch
+        if (GroupDropCountersByItem)
         {
-            "Active Counters (Unique)" => items.Where(d => d.IsStarted && d.IsPrimaryForCounterKey),
-            "Active Counters (All Creatures)" => items.Where(d => d.IsStarted),
-            "Guaranteed Next Kill" => items.Where(d => d.IsNextKillGuaranteed && d.IsPrimaryForCounterKey),
-            "Guaranteed (All Creatures)" => items.Where(d => d.IsNextKillGuaranteed),
-            "Imminent (≤ 5 Kills)" => items.Where(d => d.IsImminent && d.IsPrimaryForCounterKey),
-            "Imminent (All Creatures)" => items.Where(d => d.IsImminent),
-            "Unstarted Only" => items.Where(d => !d.IsStarted && d.IsPrimaryForCounterKey),
-            _ => items
-        };
+            items = SelectedDropScope switch
+            {
+                "Active Counters (Unique)" => items.Where(d => d.Tiers.Any(t => t.IsStarted && t.IsPrimaryForCounterKey)),
+                "Active Counters (All Creatures)" => items.Where(d => d.Tiers.Any(t => t.IsStarted)),
+                "Guaranteed Next Kill" => items.Where(d => d.Tiers.Any(t => t.IsNextKillGuaranteed && t.IsPrimaryForCounterKey)),
+                "Guaranteed (All Creatures)" => items.Where(d => d.Tiers.Any(t => t.IsNextKillGuaranteed)),
+                "Imminent (≤ 5 Kills)" => items.Where(d => d.Tiers.Any(t => t.IsImminent && t.IsPrimaryForCounterKey)),
+                "Imminent (All Creatures)" => items.Where(d => d.Tiers.Any(t => t.IsImminent)),
+                "Unstarted Only" => items.Where(d => d.Tiers.All(t => !t.IsStarted)),
+                _ => items
+            };
 
-        // Star filter
-        if (SelectedDropStarFilter == "0★ Base") items = items.Where(d => d.Stars == 0);
-        else if (SelectedDropStarFilter == "1★") items = items.Where(d => d.Stars == 1);
-        else if (SelectedDropStarFilter == "2★") items = items.Where(d => d.Stars == 2);
+            // Star filter
+            if (SelectedDropStarFilter == "0★ Base") items = items.Where(d => d.Tiers.Any(t => t.Stars == 0));
+            else if (SelectedDropStarFilter == "1★") items = items.Where(d => d.Tiers.Any(t => t.Stars == 1));
+            else if (SelectedDropStarFilter == "2★") items = items.Where(d => d.Tiers.Any(t => t.Stars == 2));
+        }
+        else
+        {
+            items = SelectedDropScope switch
+            {
+                "Active Counters (Unique)" => items.Where(d => d.IsStarted && d.IsPrimaryForCounterKey),
+                "Active Counters (All Creatures)" => items.Where(d => d.IsStarted),
+                "Guaranteed Next Kill" => items.Where(d => d.IsNextKillGuaranteed && d.IsPrimaryForCounterKey),
+                "Guaranteed (All Creatures)" => items.Where(d => d.IsNextKillGuaranteed),
+                "Imminent (≤ 5 Kills)" => items.Where(d => d.IsImminent && d.IsPrimaryForCounterKey),
+                "Imminent (All Creatures)" => items.Where(d => d.IsImminent),
+                "Unstarted Only" => items.Where(d => !d.IsStarted && d.IsPrimaryForCounterKey),
+                _ => items
+            };
+
+            // Star filter
+            if (SelectedDropStarFilter == "0★ Base") items = items.Where(d => d.Stars == 0);
+            else if (SelectedDropStarFilter == "1★") items = items.Where(d => d.Stars == 1);
+            else if (SelectedDropStarFilter == "2★") items = items.Where(d => d.Stars == 2);
+        }
 
         // Biome filter
         if (SelectedDropBiomeFilter != "All Biomes")
@@ -1233,25 +1259,50 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         // Sorting
-        items = SelectedDropSort switch
+        if (GroupDropCountersByItem)
         {
-            "Drop Chance: Lowest First" => items.OrderBy(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
-            "Drop Chance: Highest First" => items.OrderByDescending(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
-            "Longest Max Gap" => items.OrderByDescending(d => d.LongestGap).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
-            "Biome Progression" => items.OrderBy(d => d.BiomeOrder).ThenByDescending(d => d.IsStarted).ThenBy(d => d.KillsRemaining).ThenBy(d => d.CreatureName),
-            "Item Name (A - Z)" => items.OrderBy(d => d.ItemName).ThenBy(d => d.CreatureName).ThenBy(d => d.Stars),
-            "Creature Name (A - Z)" => items.OrderBy(d => d.CreatureName).ThenBy(d => d.Stars).ThenBy(d => d.ItemName),
-            _ => items
-                .OrderByDescending(d => d.IsStarted)
-                .ThenBy(d => d.KillsRemaining)
-                .ThenBy(d => d.BiomeOrder)
-                .ThenBy(d => d.ItemName)
-                .ThenBy(d => d.CreatureName)
-        };
+            items = SelectedDropSort switch
+            {
+                "Drop Chance: Lowest First" => items.OrderBy(d => d.Tiers.Min(t => t.FinalChance)).ThenBy(d => d.BestKillsRemaining).ThenBy(d => d.ItemName),
+                "Drop Chance: Highest First" => items.OrderByDescending(d => d.Tiers.Max(t => t.FinalChance)).ThenBy(d => d.BestKillsRemaining).ThenBy(d => d.ItemName),
+                "Longest Max Gap" => items.OrderByDescending(d => d.LongestGap).ThenBy(d => d.BestKillsRemaining).ThenBy(d => d.ItemName),
+                "Biome Progression" => items.OrderBy(d => d.BiomeOrder).ThenByDescending(d => d.HasStarted).ThenBy(d => d.BestKillsRemaining).ThenBy(d => d.CreatureName),
+                "Item Name (A - Z)" => items.OrderBy(d => d.ItemName).ThenBy(d => d.CreatureName),
+                "Creature Name (A - Z)" => items.OrderBy(d => d.CreatureName).ThenBy(d => d.ItemName),
+                _ => items
+                    .OrderByDescending(d => d.HasNextKill)
+                    .ThenByDescending(d => d.HasImminent)
+                    .ThenByDescending(d => d.HasStarted)
+                    .ThenBy(d => d.BestKillsRemaining)
+                    .ThenBy(d => d.BiomeOrder)
+                    .ThenBy(d => d.ItemName)
+                    .ThenBy(d => d.CreatureName)
+            };
+        }
+        else
+        {
+            items = SelectedDropSort switch
+            {
+                "Drop Chance: Lowest First" => items.OrderBy(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+                "Drop Chance: Highest First" => items.OrderByDescending(d => d.FinalChance).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+                "Longest Max Gap" => items.OrderByDescending(d => d.LongestGap).ThenBy(d => d.KillsRemaining).ThenBy(d => d.ItemName),
+                "Biome Progression" => items.OrderBy(d => d.BiomeOrder).ThenByDescending(d => d.IsStarted).ThenBy(d => d.KillsRemaining).ThenBy(d => d.CreatureName),
+                "Item Name (A - Z)" => items.OrderBy(d => d.ItemName).ThenBy(d => d.CreatureName).ThenBy(d => d.Stars),
+                "Creature Name (A - Z)" => items.OrderBy(d => d.CreatureName).ThenBy(d => d.Stars).ThenBy(d => d.ItemName),
+                _ => items
+                    .OrderByDescending(d => d.IsStarted)
+                    .ThenBy(d => d.KillsRemaining)
+                    .ThenBy(d => d.BiomeOrder)
+                    .ThenBy(d => d.ItemName)
+                    .ThenBy(d => d.CreatureName)
+            };
+        }
 
         var resultList = items.ToList();
         FilteredDropCounters = resultList;
-        DropCountersSummary = $"{resultList.Count} shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} next-kill guaranteed";
+        DropCountersSummary = GroupDropCountersByItem
+            ? $"{resultList.Count} drop items ({resultList.Sum(r => r.Tiers.Count)} star tiers) • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} next-kill guaranteed"
+            : $"{resultList.Count} shown • {Profile.ActiveDropCountersCount} saved counters • {Profile.GuaranteedNextKillDropsCount} next-kill guaranteed";
         DropCountersFilterResetRequested?.Invoke();
     }
 

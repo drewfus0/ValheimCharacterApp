@@ -255,6 +255,18 @@ public static class DropCounterService
 
             string searchBlob = $"{r.ItemName} {r.ItemPrefab} {r.CreatureName} {r.CreaturePrefab} {r.Biome} {r.Category} {r.CreaturePrefab}.{r.Stars}.{r.ItemPrefab}{shared.AllSharedNames}";
 
+            var individualTier = new DropCounterTierItem
+            {
+                Stars = r.Stars,
+                FinalChance = r.FinalChance,
+                FirstDropWithin = r.FirstDropWithin,
+                LongestGap = r.LongestGap,
+                CounterKey = r.CounterKey,
+                IsPrimaryForCounterKey = isPrimary,
+                IsStarted = started,
+                SavedCounterValue = rawCounter
+            };
+
             profile.DropCounters.Add(new DropCounterItem
             {
                 CreaturePrefab = r.CreaturePrefab,
@@ -277,7 +289,79 @@ public static class DropCounterService
                 SharedWithSummary = shared.Summary ?? string.Empty,
                 SharedWithTooltip = shared.Tooltip ?? string.Empty,
                 SearchText = searchBlob,
-                FullTooltip = sbTip.ToString().TrimEnd()
+                FullTooltip = sbTip.ToString().TrimEnd(),
+                Tiers = new[] { individualTier }
+            });
+        }
+
+        profile.GroupedDropCounters.Clear();
+        var byGroup = profile.DropCounters
+            .GroupBy(d => (d.CreaturePrefab, d.ItemPrefab))
+            .ToList();
+
+        foreach (var grp in byGroup)
+        {
+            var tierList = grp.OrderBy(t => t.Stars).Select(d => new DropCounterTierItem
+            {
+                Stars = d.Stars,
+                FinalChance = d.FinalChance,
+                FirstDropWithin = d.FirstDropWithin,
+                LongestGap = d.LongestGap,
+                CounterKey = d.CounterKey,
+                IsPrimaryForCounterKey = d.IsPrimaryForCounterKey,
+                IsStarted = d.IsStarted,
+                SavedCounterValue = d.SavedCounterValue
+            }).ToList();
+
+            var primary = grp.OrderBy(t => t.Stars).First();
+
+            var sbTip = new StringBuilder(256);
+            sbTip.AppendLine($"{primary.ItemName} ({primary.ItemPrefab})");
+            sbTip.AppendLine($"Creature: {primary.CreatureName} ({primary.CreaturePrefab}, max {primary.MaxStars}★) • Biome: {primary.Biome}");
+            sbTip.AppendLine($"Category: {primary.Category} • Scaling: {(primary.ScalesWithStars && primary.MaxStars > 0 ? "doubles per star" : "fixed rate")}");
+            sbTip.AppendLine();
+            sbTip.AppendLine("Star Level Tiers & Drop Counters:");
+            foreach (var t in tierList)
+            {
+                string status = !t.IsStarted
+                    ? $"Not started (guaranteed within {t.FirstDropWithin} kills)"
+                    : (t.IsNextKillGuaranteed
+                        ? "⚡ GUARANTEED ON NEXT KILL!"
+                        : $"Drops in {t.KillsRemaining} kills (saved counter = {t.SavedCounterValue})");
+                sbTip.AppendLine($" • [{t.StarDisplay}] {t.ChanceDisplay} chance: {status}");
+            }
+
+            if (!string.IsNullOrEmpty(primary.SharedWithTooltip))
+            {
+                sbTip.AppendLine().Append(primary.SharedWithTooltip);
+            }
+
+            string combinedSearch = string.Join(" ", grp.Select(d => d.SearchText).Distinct());
+
+            profile.GroupedDropCounters.Add(new DropCounterItem
+            {
+                CreaturePrefab = primary.CreaturePrefab,
+                CreatureName = primary.CreatureName,
+                Stars = primary.Stars,
+                MaxStars = primary.MaxStars,
+                Biome = primary.Biome,
+                BiomeOrder = primary.BiomeOrder,
+                ItemPrefab = primary.ItemPrefab,
+                ItemName = primary.ItemName,
+                Category = primary.Category,
+                FinalChance = primary.FinalChance,
+                ScalesWithStars = primary.ScalesWithStars,
+                CounterKey = primary.CounterKey,
+                IsPrimaryForCounterKey = tierList.Any(t => t.IsPrimaryForCounterKey),
+                FirstDropWithin = primary.FirstDropWithin,
+                LongestGap = primary.LongestGap,
+                IsStarted = tierList.Any(t => t.IsStarted),
+                SavedCounterValue = primary.SavedCounterValue,
+                SharedWithSummary = primary.SharedWithSummary,
+                SharedWithTooltip = primary.SharedWithTooltip,
+                SearchText = combinedSearch,
+                FullTooltip = sbTip.ToString().TrimEnd(),
+                Tiers = tierList
             });
         }
 
@@ -343,10 +427,17 @@ public static class DropCounterService
             }
         }
 
-        if (starFilter.HasValue && item.Stars != starFilter.Value)
+        if (starFilter.HasValue)
         {
-            matched = false;
-            return true;
+            bool hasMatchingTier = item.Tiers.Count > 0
+                ? item.Tiers.Any(t => t.Stars == starFilter.Value)
+                : item.Stars == starFilter.Value;
+
+            if (!hasMatchingTier)
+            {
+                matched = false;
+                return true;
+            }
         }
 
         bool cOk = MatchesPart(cPat, item.CreaturePrefab, item.CreatureName);

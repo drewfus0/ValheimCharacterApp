@@ -442,3 +442,16 @@ To satisfy the strict constraints:
      - Disambiguated Dvergr mage variants (`Dvergr Fire Mage`, `Dvergr Ice Mage`, `Dvergr Support Mage`), Dvergr biome variants (`Dvergr Rogue (Ashlands)`), Deep North frozen variants (`Frozen Greydwarf`, `Frozen Greydwarf Shaman`), giant weapons (`Krigen (Dual Wield)`), and lantern bearers (`Elaking (Lantern)`).
      - Pruned redundant internal spawner clones (`TheHive`, `Bat_Swamp`, and legacy `Ghost_old`).
      - Result: 0 duplicate display names remain across the entire database, with all 144 drop counter keys 100% intact.
+
+19. **Unified Drop Counter Star Tier Grouping (One Card Per Creature Drop)**:
+   - [x] **Multi-Tier Unified Card Architecture**:
+     - Introduced `DropCounterTierItem` in `Models/DropCounterItem.cs` to represent each star level (`0★ Base`, `1★`, `2★`) with its exact chance, first-drop guarantee, saved counter, live countdown status, progress percentage, and color-coded status badges.
+     - Added `Tiers` collection and multi-tier summary properties (`HasNextKill`, `HasImminent`, `HasStarted`, `BestKillsRemaining`, `ActiveTiersCount`, `StarRangeDisplay`, `HeaderStatusText`) to `DropCounterItem`.
+     - Cards containing a guaranteed drop illuminate with the glowing green Next Kill theme and top-right `⚡ NEXT KILL` badge; cards with imminent drops display amber borders.
+   - [x] **Precomputed Grouped Drop Table**:
+     - In `Services/DropCounterService.cs`, precomputed `Profile.GroupedDropCounters`, collapsing 218 individual drop rows into **106 clean, unified cards** (e.g. Skeletons show 0★ and 1★ together; Greydwarfs show 0★, 1★, and 2★ together; Krigen shows all 3 mold tiers on a single card).
+   - [x] **Toolbar Toggle & Dynamic Filtering**:
+     - Added a `Group Stars` checkbox in the Drop Counters toolbar (default: ON) allowing players to toggle between compact grouped cards (106 cards) and individual star cards (218 cards).
+     - Enhanced Scope, Star, Biome, and dot-notation search filters in `ViewModels/MainViewModel.cs` to filter seamlessly across grouped tiers.
+   - [x] **Redesigned Card UI Layout (`Views/MainWindow.axaml`)**:
+     - Modernized card template (`VirtualizingWrapPanel ItemWidth="385" ItemHeight="165"`) featuring category rune, item name, overarching status badge, creature & biome pill, compact star tier rows with mini progress bars and countdown badges, and shared peer footers.
