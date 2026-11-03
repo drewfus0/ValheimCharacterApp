@@ -306,18 +306,6 @@
         }
       ]
     },
-    "Bat_Swamp": {
-      "name": "Bat",
-      "maxStars": 0,
-      "biome": "Mountain",
-      "drops": [
-        {
-          "item": "LeatherScraps",
-          "chance": 0.5,
-          "scales": false
-        }
-      ]
-    },
     "Bjorn": {
       "name": "Bear",
       "maxStars": 2,
@@ -808,7 +796,7 @@
       ]
     },
     "DvergerAshlands": {
-      "name": "Dvergr Rogue",
+      "name": "Dvergr Rogue (Ashlands)",
       "maxStars": 2,
       "biome": "Ashlands",
       "drops": [
@@ -899,7 +887,7 @@
       ]
     },
     "DvergerMageFire": {
-      "name": "Dvergr Mage",
+      "name": "Dvergr Fire Mage",
       "maxStars": 0,
       "biome": "Mistlands",
       "drops": [
@@ -926,7 +914,7 @@
       ]
     },
     "DvergerMageIce": {
-      "name": "Dvergr Mage",
+      "name": "Dvergr Ice Mage",
       "maxStars": 0,
       "biome": "Mistlands",
       "drops": [
@@ -953,7 +941,7 @@
       ]
     },
     "DvergerMageSupport": {
-      "name": "Dvergr Mage",
+      "name": "Dvergr Support Mage",
       "maxStars": 0,
       "biome": "Mistlands",
       "drops": [
@@ -1019,7 +1007,7 @@
       ]
     },
     "ElakingLantern": {
-      "name": "Elaking",
+      "name": "Elaking (Lantern)",
       "maxStars": 2,
       "biome": "Deep North",
       "drops": [
@@ -1225,18 +1213,6 @@
         {
           "item": "KnifeVoid",
           "chance": 1,
-          "scales": false
-        }
-      ]
-    },
-    "Ghost_old": {
-      "name": "The Void",
-      "maxStars": 0,
-      "biome": "Black Forest",
-      "drops": [
-        {
-          "item": "Ectoplasm",
-          "chance": 0.5,
           "scales": false
         }
       ]
@@ -1528,7 +1504,7 @@
       ]
     },
     "Greydwarf_Frozen": {
-      "name": "Greydwarf",
+      "name": "Frozen Greydwarf",
       "maxStars": 2,
       "biome": "Deep North",
       "drops": [
@@ -1597,7 +1573,7 @@
       ]
     },
     "Greydwarf_Shaman_Frozen": {
-      "name": "Greydwarf Shaman",
+      "name": "Frozen Greydwarf Shaman",
       "maxStars": 2,
       "biome": "Deep North",
       "drops": [
@@ -1771,7 +1747,7 @@
       ]
     },
     "JotunWarriorDualWield": {
-      "name": "Krigen",
+      "name": "Krigen (Dual Wield)",
       "maxStars": 2,
       "biome": "Deep North",
       "drops": [
@@ -2201,23 +2177,6 @@
         {
           "item": "TrophySurtling",
           "chance": 0.05,
-          "scales": true
-        }
-      ]
-    },
-    "TheHive": {
-      "name": "TheHive",
-      "maxStars": 0,
-      "biome": "Mountain",
-      "drops": [
-        {
-          "item": "TrophyHatchling",
-          "chance": 0.1,
-          "scales": false
-        },
-        {
-          "item": "FreezeGland",
-          "chance": 1,
           "scales": true
         }
       ]

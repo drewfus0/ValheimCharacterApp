@@ -437,3 +437,8 @@ To satisfy the strict constraints:
      - Removed 9 redundant skeleton spawner variants (`Skeleton_Meadows`, `Skeleton_Meadows_noarcher`, `Skeleton_Mountains`, `Skeleton_Mountains_noarcher`, `Skeleton_NoArcher`, `Skeleton_Swamps`, `Skeleton_Swamps_noarcher`, `Skeleton_DeepNorth`, `Skeleton_aspect`), reducing standard skeleton cards from 19 down to exactly 2 legitimate cards (`0★ Base` at 10% and `1★` at 20%), plus distinct mini-boss/variant cards (`Rancid Remains` and `Brenna`).
      - Removed 6 sleeping dungeon ambush prefabs (`Bjorn_sleeping`, `Draugr_sleeping`, `Draugr_Ranged_sleeping`, `Draugr_Elite_sleeping`, `Ghost_sleeping`, `Troll_sleeping`), 4 dungeon chest duplicate clones (`_nochest`), and internal clones (`BlobAspect`, `Leech_cave`, `Morgen_NonSleeping`).
      - Preserved all 144 out of 144 unique Valheim drop counter keys with 100% fidelity.
+   - [x] **Comprehensive Audit & 100% Unique Creature Names**:
+     - Audited all remaining creatures in `Assets/drop_counters.json` to ensure zero duplicate creature names across the entire database.
+     - Disambiguated Dvergr mage variants (`Dvergr Fire Mage`, `Dvergr Ice Mage`, `Dvergr Support Mage`), Dvergr biome variants (`Dvergr Rogue (Ashlands)`), Deep North frozen variants (`Frozen Greydwarf`, `Frozen Greydwarf Shaman`), giant weapons (`Krigen (Dual Wield)`), and lantern bearers (`Elaking (Lantern)`).
+     - Pruned redundant internal spawner clones (`TheHive`, `Bat_Swamp`, and legacy `Ghost_old`).
+     - Result: 0 duplicate display names remain across the entire database, with all 144 drop counter keys 100% intact.
