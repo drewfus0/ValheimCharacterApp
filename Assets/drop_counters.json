@@ -345,51 +345,7 @@
         }
       ]
     },
-    "Bjorn_sleeping": {
-      "name": "Bear (Sleeping)",
-      "maxStars": 0,
-      "biome": "Black Forest",
-      "drops": [
-        {
-          "item": "BjornPaw",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "BjornMeat",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "BjornHide",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "TrophyBjorn",
-          "chance": 0.1,
-          "scales": true
-        }
-      ]
-    },
     "Blob": {
-      "name": "Blob",
-      "maxStars": 0,
-      "biome": "Swamp",
-      "drops": [
-        {
-          "item": "TrophyBlob",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "Ooze",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "BlobAspect": {
       "name": "Blob",
       "maxStars": 0,
       "biome": "Swamp",
@@ -807,60 +763,9 @@
         }
       ]
     },
-    "Draugr_Elite_sleeping": {
-      "name": "Draugr Elite (Sleeping)",
-      "maxStars": 0,
-      "biome": "Swamp",
-      "drops": [
-        {
-          "item": "Entrails",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "TrophyDraugrElite",
-          "chance": 0.1,
-          "scales": true
-        }
-      ]
-    },
     "Draugr_Ranged": {
       "name": "Draugr Archer",
       "maxStars": 2,
-      "biome": "Swamp",
-      "drops": [
-        {
-          "item": "Entrails",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "TrophyDraugr",
-          "chance": 0.1,
-          "scales": true
-        }
-      ]
-    },
-    "Draugr_Ranged_sleeping": {
-      "name": "Draugr Archer (Sleeping)",
-      "maxStars": 0,
-      "biome": "Swamp",
-      "drops": [
-        {
-          "item": "Entrails",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "TrophyDraugr",
-          "chance": 0.1,
-          "scales": true
-        }
-      ]
-    },
-    "Draugr_sleeping": {
-      "name": "Draugr (Sleeping)",
-      "maxStars": 0,
       "biome": "Swamp",
       "drops": [
         {
@@ -1254,18 +1159,6 @@
         }
       ]
     },
-    "Fenring_Cultist_Hildir_nochest": {
-      "name": "Geirrhafa",
-      "maxStars": 0,
-      "biome": "Mountain",
-      "drops": [
-        {
-          "item": "TrophyCultist_Hildir",
-          "chance": 1,
-          "scales": false
-        }
-      ]
-    },
     "FrostWisp": {
       "name": "FrostWisp",
       "maxStars": 0,
@@ -1309,7 +1202,7 @@
     },
     "Ghost": {
       "name": "Ghost",
-      "maxStars": 0,
+      "maxStars": 2,
       "biome": "Black Forest",
       "drops": [
         {
@@ -1345,23 +1238,6 @@
           "item": "Ectoplasm",
           "chance": 0.5,
           "scales": false
-        }
-      ]
-    },
-    "Ghost_sleeping": {
-      "name": "Ghost (Sleeping)",
-      "maxStars": 2,
-      "biome": "Black Forest",
-      "drops": [
-        {
-          "item": "Ectoplasm",
-          "chance": 1,
-          "scales": false
-        },
-        {
-          "item": "TrophyGhost",
-          "chance": 0.1,
-          "scales": true
         }
       ]
     },
@@ -1465,18 +1341,6 @@
         }
       ]
     },
-    "GoblinBruteBros_nochest": {
-      "name": "Zil & Thungr",
-      "maxStars": 0,
-      "biome": "Plains",
-      "drops": [
-        {
-          "item": "TrophyGoblinBruteBrosBrute",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
     "GoblinBrute_Hildir": {
       "name": "Thungr",
       "maxStars": 0,
@@ -1569,18 +1433,6 @@
           "item": "TrophyGoblinBruteBrosShaman",
           "chance": 1,
           "scales": true
-        }
-      ]
-    },
-    "GoblinShaman_Hildir_nochest": {
-      "name": "Zil",
-      "maxStars": 0,
-      "biome": "Plains",
-      "drops": [
-        {
-          "item": "TrophyGoblinBruteBrosShaman",
-          "chance": 1,
-          "scales": false
         }
       ]
     },
@@ -2024,23 +1876,6 @@
         }
       ]
     },
-    "Leech_cave": {
-      "name": "Leech",
-      "maxStars": 0,
-      "biome": "Swamp",
-      "drops": [
-        {
-          "item": "TrophyLeech",
-          "chance": 0.1,
-          "scales": false
-        },
-        {
-          "item": "Bloodbag",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
     "Lox": {
       "name": "Lox",
       "maxStars": 0,
@@ -2105,28 +1940,6 @@
     "Morgen": {
       "name": "Morgen",
       "maxStars": 2,
-      "biome": "Ashlands",
-      "drops": [
-        {
-          "item": "MorgenSinew",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "MorgenHeart",
-          "chance": 0.8,
-          "scales": true
-        },
-        {
-          "item": "TrophyMorgen",
-          "chance": 0.05,
-          "scales": true
-        }
-      ]
-    },
-    "Morgen_NonSleeping": {
-      "name": "Morgen",
-      "maxStars": 0,
       "biome": "Ashlands",
       "drops": [
         {
@@ -2314,28 +2127,6 @@
         }
       ]
     },
-    "Skeleton_DeepNorth": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Deep North",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "Ice",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
     "Skeleton_Hildir": {
       "name": "Brenna",
       "maxStars": 0,
@@ -2353,103 +2144,6 @@
         }
       ]
     },
-    "Skeleton_Hildir_nochest": {
-      "name": "Brenna",
-      "maxStars": 0,
-      "biome": "Black Forest",
-      "drops": [
-        {
-          "item": "TrophySkeletonHildir",
-          "chance": 1,
-          "scales": false
-        }
-      ]
-    },
-    "Skeleton_Meadows": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_Meadows_noarcher": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": false
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_Mountains": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_Mountains_noarcher": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_NoArcher": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
     "Skeleton_Poison": {
       "name": "Rancid Remains",
       "maxStars": 2,
@@ -2457,57 +2151,6 @@
       "drops": [
         {
           "item": "TrophySkeletonPoison",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_Swamps": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_Swamps_noarcher": {
-      "name": "Skeleton",
-      "maxStars": 2,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
-          "chance": 0.1,
-          "scales": true
-        },
-        {
-          "item": "BoneFragments",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Skeleton_aspect": {
-      "name": "Skeleton",
-      "maxStars": 0,
-      "biome": "Meadows",
-      "drops": [
-        {
-          "item": "TrophySkeleton",
           "chance": 0.1,
           "scales": true
         },
@@ -2599,28 +2242,6 @@
     "Troll": {
       "name": "Troll",
       "maxStars": 2,
-      "biome": "Black Forest",
-      "drops": [
-        {
-          "item": "Coins",
-          "chance": 1,
-          "scales": true
-        },
-        {
-          "item": "TrophyFrostTroll",
-          "chance": 0.5,
-          "scales": true
-        },
-        {
-          "item": "TrollHide",
-          "chance": 1,
-          "scales": true
-        }
-      ]
-    },
-    "Troll_sleeping": {
-      "name": "Troll (Sleeping)",
-      "maxStars": 0,
       "biome": "Black Forest",
       "drops": [
         {
