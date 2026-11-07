@@ -468,3 +468,5 @@ To satisfy the strict constraints:
    - [x] **PowerShell Publish Automation Script (`scripts/publish.ps1`)**:
      - Single-command local release publisher running Option 2 (`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`) and reporting output paths and binary size.
    - [x] **License**: Added standard permissive MIT `LICENSE` file.
+   - [x] **Automated Version Increment & Publishing Script (`scripts/release.ps1`)**:
+     - One-command automated release publishing: inspects latest tag (`v1.0.1`), computes increment (`patch` / `minor` / `major` or explicit `-Version`), builds standalone release executable, packages `.zip`, pushes git tag, and publishes GitHub Release with assets and release notes via `gh`.

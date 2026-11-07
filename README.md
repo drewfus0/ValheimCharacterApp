@@ -108,27 +108,34 @@ bin/Release/net9.0/win-x64/publish/ValheimCharacterApp.exe
 
 ---
 
-## 🚀 Setting up GitHub Releases & CI/CD
+## 🚀 Releasing to GitHub
 
-This repository includes a preconfigured GitHub Actions workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+You can publish releases either using the automated local release script or via GitHub Actions.
 
-### Publishing a New Release:
-1. Push your changes to GitHub:
-   ```bash
-   git add .
-   git commit -m "feat: release v1.0.0"
-   git push origin main
-   ```
-2. Create and push a version tag:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-3. GitHub Actions will automatically:
-   - Restore and build the project on Windows using .NET 9.
-   - Run single-file publishing (Option 2).
-   - Bundle `ValheimCharacterVault-win-x64.zip`.
-   - Publish a new GitHub Release with download assets and automatic release notes!
+### Method A: Automated One-Command Release (Recommended)
+Run the release script in PowerShell. It automatically inspects your latest release tag, bumps the version (e.g. `v1.0.1` -> `v1.0.2`), builds the single-file binary, packages the zip, and publishes directly to GitHub Releases via `gh`:
+
+```powershell
+# Automatically bumps patch (v1.0.1 -> v1.0.2), builds, packages, and publishes
+.\scripts\release.ps1
+
+# Or bump minor (v1.0.1 -> v1.1.0)
+.\scripts\release.ps1 -Bump minor
+
+# Or bump major (v1.0.1 -> v2.0.0)
+.\scripts\release.ps1 -Bump major
+
+# Or specify an exact version
+.\scripts\release.ps1 -Version 1.2.0
+```
+
+### Method B: GitHub Actions CI/CD
+This repository also includes a preconfigured GitHub Actions workflow in [`.github/workflows/release.yml`](.github/workflows/release.yml).
+Pushing any version tag (`v*`) triggers GitHub Actions to build and publish the release in the cloud:
+```powershell
+git tag v1.0.2
+git push origin v1.0.2
+```
 
 ---
 
