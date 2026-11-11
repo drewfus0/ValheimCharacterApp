@@ -304,12 +304,15 @@ public static partial class FchParser
                 DeathPoint = deathPt,
                 HomePoint = homePt,
                 HasMapData = hasMap,
-                MapDataBytes = mapBytes?.Length ?? 0
+                MapDataBytes = mapBytes?.Length ?? 0,
+                RawMapBytes = mapBytes
             };
 
             if (mapBytes != null && mapBytes.Length > 8)
             {
-                wr.Pins = ParseMapPins(mapBytes);
+                var (pins, mapData) = ParseWorldMap(mapBytes);
+                wr.Pins = pins;
+                wr.MapData = mapData;
             }
 
             profile.Worlds.Add(wr);
@@ -1315,10 +1318,11 @@ public static partial class FchParser
         }
     }
 
-    private static List<MapPinRecord> ParseMapPins(byte[] mapBytes)
+    private static (List<MapPinRecord> Pins, WorldMapData? MapData) ParseWorldMap(byte[] mapBytes)
     {
-        var list = new List<MapPinRecord>();
-        if (mapBytes == null || mapBytes.Length < 8) return list;
+        var pins = new List<MapPinRecord>();
+        WorldMapData? mapData = null;
+        if (mapBytes == null || mapBytes.Length < 8) return (pins, mapData);
 
         try
         {
@@ -1329,7 +1333,7 @@ public static partial class FchParser
             if (mapVer >= 7) // Compressed
             {
                 int compLen = mp.ReadInt();
-                if (compLen <= 0 || compLen > mp.Length - mp.Position) return list;
+                if (compLen <= 0 || compLen > mp.Length - mp.Position) return (pins, mapData);
 
                 byte[] compData = mp.ReadBytes(compLen);
 
@@ -1346,18 +1350,71 @@ public static partial class FchParser
 
             using var zp = new ZPackage(decompressed);
             int texSize = zp.ReadInt();
-            if (texSize <= 0 || texSize > 16384) return list;
+            if (texSize <= 0 || texSize > 8192) return (pins, mapData);
 
-            int exploredSize = texSize * texSize;
+            int cellCount = texSize * texSize;
+            byte[] rawExplored;
+            byte[] rawExploredOthers = [];
+
             if (mapVer >= 5) // NewExplore
             {
-                zp.Position += exploredSize * 2;
+                rawExplored = zp.ReadBytes(cellCount);
+                rawExploredOthers = zp.ReadBytes(cellCount);
             }
             else
             {
-                zp.Position += exploredSize;
+                rawExplored = zp.ReadBytes(cellCount);
             }
 
+            // Calculate exploration coverage within the playable world disc
+            float center = texSize / 2f;
+            const float worldRadius = 10500f;
+            const float pixelSize = 12f;
+            const float maxRadiusPx = worldRadius / pixelSize; // 875 pixels
+            const float maxRadiusSq = maxRadiusPx * maxRadiusPx;
+
+            int playableCells = 0;
+            int ownCount = 0;
+            int othersOnlyCount = 0;
+
+            for (int y = 0; y < texSize; y++)
+            {
+                float dy = y - center;
+                float dy2 = dy * dy;
+                if (dy2 > maxRadiusSq) continue;
+
+                int rowOffset = y * texSize;
+                for (int x = 0; x < texSize; x++)
+                {
+                    float dx = x - center;
+                    if (dx * dx + dy2 <= maxRadiusSq)
+                    {
+                        playableCells++;
+                        int idx = rowOffset + x;
+                        if (rawExplored[idx] != 0)
+                        {
+                            ownCount++;
+                        }
+                        else if (rawExploredOthers.Length > idx && rawExploredOthers[idx] != 0)
+                        {
+                            othersOnlyCount++;
+                        }
+                    }
+                }
+            }
+
+            mapData = new WorldMapData
+            {
+                Version = mapVer,
+                TextureSize = texSize,
+                Explored = rawExplored,
+                ExploredOthers = rawExploredOthers,
+                OwnExploredCount = ownCount,
+                OthersExploredCount = othersOnlyCount,
+                TotalPlayableCells = playableCells
+            };
+
+            // Pins section
             if (mapVer >= 2 && zp.HasMoreBytes)
             {
                 int pinCount = zp.ReadInt();
@@ -1389,7 +1446,7 @@ public static partial class FchParser
                         displayName = typeName;
                     }
 
-                    list.Add(new MapPinRecord
+                    pins.Add(new MapPinRecord
                     {
                         RawName = text,
                         DisplayName = displayName,
@@ -1409,7 +1466,7 @@ public static partial class FchParser
             // Ignore corrupted or unreadable pin data
         }
 
-        return list;
+        return (pins, mapData);
     }
 
     private static string GetPinTypeName(int type) => type switch

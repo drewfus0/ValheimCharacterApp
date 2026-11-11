@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Avalonia.Media.Imaging;
 
 namespace ValheimCharacterApp.Models;
 
@@ -22,6 +23,22 @@ public sealed class WorldRecord
     public bool HasMapData { get; set; }
     public int MapDataBytes { get; set; }
 
+    /// <summary>
+    /// Raw unparsed or compressed map bytes from the .fch save file.
+    /// </summary>
+    public byte[]? RawMapBytes { get; set; }
+
+    /// <summary>
+    /// Decoded fog-of-war exploration arrays and statistics.
+    /// </summary>
+    public WorldMapData? MapData { get; set; }
+
+    /// <summary>
+    /// Cached rendered exploration bitmap for fast UI rendering.
+    /// </summary>
+    public WriteableBitmap? CachedMapBitmap { get; set; }
+    public bool CachedIncludeOthers { get; set; }
+
     public List<MapPinRecord> Pins { get; set; } = new();
     public int PinCount => Pins.Count;
 
@@ -30,4 +47,8 @@ public sealed class WorldRecord
     public string LogoutDisplay => HasLogoutPoint ? $"{LogoutPoint.X:0}, {LogoutPoint.Y:0}, {LogoutPoint.Z:0}" : "None";
     public string DeathDisplay => HasDeathPoint ? $"{DeathPoint.X:0}, {DeathPoint.Y:0}, {DeathPoint.Z:0}" : "None";
     public string HomeDisplay => $"{HomePoint.X:0}, {HomePoint.Y:0}, {HomePoint.Z:0}";
+
+    public string ExplorationDisplay => MapData != null
+        ? MapData.ExplorationSummaryDisplay
+        : (HasMapData ? $"{MapDataBytes:N0} bytes saved" : "No map data");
 }

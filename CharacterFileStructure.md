@@ -243,6 +243,37 @@ Each item in the bag or equipment slots uses a compact bitmask serialization for
     - float accumulator (progress towards next level)
 ```
 
+### World Map Exploration Blob (`m_mapData`)
+
+Stored per-world when `hasMapData == true`:
+```
+- int32 mapVersion (current: 8 / PinsAuthor)
+- If mapVersion >= 7 (Compressed):
+    - int32 compressedByteLength
+    - byte[] gzippedPayload (decompressed via GZipStream)
+- Inside payload:
+    - int32 textureSize (standard: 2048)
+    - byte[textureSize * textureSize] m_explored (1 byte per tile, != 0 means explored by character)
+    - If mapVersion >= 5 (NewExplore):
+        - byte[textureSize * textureSize] m_exploredOthers (shared cartography table tiles)
+    - If mapVersion >= 2:
+        - int32 pinCount
+        - For each pin:
+            - string text / name
+            - Vector3 pos (world position: X, Y, Z)
+            - int32 pinType
+            - bool isChecked (if mapVersion >= 3)
+            - int64 ownerID (if mapVersion >= 6)
+            - string author (if mapVersion >= 8)
+    - bool publicReferencePosition (if mapVersion >= 4)
+```
+
+#### Map Geometry & Coordinates:
+- **Pixel Scale**: `12.0 meters per pixel` (`Minimap.m_pixelSize = 12`).
+- **World Disc Boundary**: Radius `10,500 meters` (`WorldGenerator.waterEdge = 10500f`).
+- **Playable Disc Texture Radius**: `10,500 / 12 = 875 pixels` centered at `(1024, 1024)`.
+- **Texture Orientation**: Row 0 is stored at the southern (-Z) edge; displayed inverted (`imageRow = size - 1 - y`) so row 0 is North (+Z).
+
 ---
 
 ## 6. The "Forsaken Slayer: Yagluth Alive" Mystery

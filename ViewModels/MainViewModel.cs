@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Avalonia.Media.Imaging;
 using ValheimCharacterApp.Models;
 using ValheimCharacterApp.Services;
 
@@ -217,6 +218,31 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     };
 
     public ObservableCollection<MapPinRecord> FilteredWorldPins { get; } = new();
+
+    // World Map Exploration State
+    [ObservableProperty]
+    private WriteableBitmap? _currentWorldMapBitmap;
+
+    [ObservableProperty]
+    private bool _showCartographyExploration = true;
+
+    [ObservableProperty]
+    private bool _showMapPinsOnCanvas = true;
+
+    [ObservableProperty]
+    private bool _showKeyPointsOnCanvas = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSplitView))]
+    [NotifyPropertyChangedFor(nameof(IsMapOnlyView))]
+    [NotifyPropertyChangedFor(nameof(IsPinsOnlyView))]
+    private string _selectedWorldViewMode = "Split"; // "Split", "MapOnly", "PinsOnly"
+
+    public bool IsSplitView => SelectedWorldViewMode == "Split";
+    public bool IsMapOnlyView => SelectedWorldViewMode == "MapOnly";
+    public bool IsPinsOnlyView => SelectedWorldViewMode == "PinsOnly";
+
+    public ObservableCollection<WorldMapMarkerItem> VisibleMapMarkers { get; } = new();
 
     // Build Planner State
     private static readonly List<BuildPieceItem> EmptyBuildPieceList = new(0);
@@ -947,7 +973,14 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnCompendiumSearchQueryChanged(string value) => FilterCompendium();
 
-    partial void OnSelectedWorldChanged(WorldRecord? value) => FilterWorldPins();
+    partial void OnShowCartographyExplorationChanged(bool value) => UpdateCurrentWorldMap();
+    partial void OnShowMapPinsOnCanvasChanged(bool value) => RefreshMapMarkers();
+    partial void OnShowKeyPointsOnCanvasChanged(bool value) => RefreshMapMarkers();
+    partial void OnSelectedWorldChanged(WorldRecord? value)
+    {
+        UpdateCurrentWorldMap();
+        FilterWorldPins();
+    }
     partial void OnPinSearchQueryChanged(string value) => FilterWorldPins();
     partial void OnSelectedPinTypeFilterChanged(string value) => FilterWorldPins();
     partial void OnSelectedPinReferencePointChanged(string value) => FilterWorldPins();
@@ -1394,6 +1427,84 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             FilteredWorldPins.Add(pin);
         }
+
+        RefreshMapMarkers();
+    }
+
+    private void UpdateCurrentWorldMap()
+    {
+        if (SelectedWorld == null || SelectedWorld.MapData == null)
+        {
+            CurrentWorldMapBitmap = null;
+            VisibleMapMarkers.Clear();
+            return;
+        }
+
+        // Render map bitmap (check if cached with same includeOthers setting)
+        if (SelectedWorld.CachedMapBitmap == null || SelectedWorld.CachedIncludeOthers != ShowCartographyExploration)
+        {
+            SelectedWorld.CachedMapBitmap = WorldMapRenderer.Render(SelectedWorld.MapData, ShowCartographyExploration);
+            SelectedWorld.CachedIncludeOthers = ShowCartographyExploration;
+        }
+
+        CurrentWorldMapBitmap = SelectedWorld.CachedMapBitmap;
+        RefreshMapMarkers();
+    }
+
+    private void RefreshMapMarkers()
+    {
+        VisibleMapMarkers.Clear();
+        if (SelectedWorld == null) return;
+
+        // Key Points (Spawn, Logout, Death, Home)
+        if (ShowKeyPointsOnCanvas)
+        {
+            if (SelectedWorld.HasCustomSpawn)
+            {
+                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                    "Spawn", "Bed Spawn Point", "🛏️", SelectedWorld.SpawnPoint,
+                    "#1E3A2F", "#10B981", "#34D399"));
+            }
+
+            if (SelectedWorld.HasLogoutPoint)
+            {
+                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                    "Logout", "Last Logout Location", "🚪", SelectedWorld.LogoutPoint,
+                    "#1E293B", "#38BDF8", "#7DD3FC"));
+            }
+
+            if (SelectedWorld.HasDeathPoint)
+            {
+                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                    "Death", "Grave / Death Location", "💀", SelectedWorld.DeathPoint,
+                    "#3A1E1E", "#EF4444", "#F87171"));
+            }
+
+            if (SelectedWorld.HomePoint != (0f, 0f, 0f))
+            {
+                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                    "Home", "Waystone / Home Location", "🏠", SelectedWorld.HomePoint,
+                    "#2E1F3D", "#A855F7", "#C084FC"));
+            }
+        }
+
+        // Map Pins
+        if (ShowMapPinsOnCanvas && SelectedWorld.Pins.Count > 0)
+        {
+            IEnumerable<MapPinRecord> pinsToShow = FilteredWorldPins.Count > 0
+                ? FilteredWorldPins
+                : SelectedWorld.Pins;
+            foreach (var pin in pinsToShow)
+            {
+                VisibleMapMarkers.Add(WorldMapMarkerItem.FromPin(pin));
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void SetWorldViewMode(string mode)
+    {
+        SelectedWorldViewMode = mode;
     }
 
     private void InitializeBuildCatalog()

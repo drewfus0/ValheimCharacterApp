@@ -46,9 +46,12 @@ A modern, standalone desktop companion, save inspector, and progression oracle f
 - **Checklists**: Bosses (incl. *Kall Fimbulbringer*), *The Pugilist* (unarmed kills), minibosses (*Lord Reto*, *Brenna*, etc.), *Ways to Die*, tree-variety deaths, and crafting tiers.
 - **Compendium Lore**: Discovered runestones, vegvisirs, and Hugin/Munin tutorials.
 
-### 8. 🗺️ Visited Worlds & Map Markers
-- **World Explorer**: Browse all worlds visited by the character, days survived, and world creation seeds.
-- **Map Pins**: View coordinates and categories for player death pins, bed spawns, portals, and custom beacons.
+### 8. 🗺️ Visited Worlds & Map Exploration Mask Viewer
+- **Disc Fog-of-War Rasterizer**: Decodes Valheim's $2048 \times 2048$ exploration grids into a circular world disc ($10,500\text{ m}$ boundary radius at $12\text{ m/px}$) showing your exact path of travel.
+- **Own vs. Cartography Sharing**: Distinguishes direct player exploration (illuminated parchment-gold) from shared Cartography Table data (runic cyan/blue), with toggleable layers.
+- **Coverage Analytics**: Real-time KPI metrics displaying exact discovered tile counts and coverage percentage against the $2,405,197$ playable world tiles.
+- **Vector Overlays & Map Pins**: Overlays bed spawn, last logout, grave death points, home waystones, and all custom map pins with coordinates and distance readouts.
+- **3 View Modes**: Switch seamlessly between `⚲ Split View` (side-by-side Map + Pins), `🧭 Full Map`, and `📍 Pins List`.
 
 ### 9. 📂 One-Click Save Folder Access
 - **Instant Discovery**: Discovers both local AppData (`AppData/LocalLow/IronGate/Valheim/characters`) and Steam Cloud userdata (`Steam/userdata/<id>/892970/remote/characters`).
@@ -148,6 +151,23 @@ git push origin v1.0.2
 | **MVVM Architecture** | CommunityToolkit.Mvvm | Source-generated viewmodels, observable properties, and relay commands |
 | **Save Parsing** | Custom `ZPackage` | Binary deserialization for Valheim format versions up to v46+ |
 | **Embedded Databases** | Embedded JSON Assets | 6,064 localization keys, 2,368 prefabs, 540 build recipes, 144 drop counters |
+
+---
+
+## 🙏 Sources, References & Acknowledgements
+
+Valheim Character Vault stands on the shoulders of the passionate Valheim modding, tool-building, and open-source communities. We extend our sincere thanks, appreciation, and credit to the following projects and developers:
+
+- **[Melichor/ValheimSaveParser](https://github.com/Melichor/ValheimSaveParser)** by **[Melichor](https://github.com/Melichor)**
+  - Invaluable reference for Valheim `.fch` binary deserialization, creature pseudo-drop counter mechanics (`m_pseudoDropCounters` formulas and guaranteed drop thresholds), achievement evaluation criteria, and the deterministic PRNG algorithms powering the Ashlands *Forge of Potential* upgrade oracle.
+- **[jensbrak/Norn](https://github.com/jensbrak/Norn)** by **[jensbrak](https://github.com/jensbrak)**
+  - Excellent open-source reference for Valheim world save data structures, unpacking circular fog-of-war exploration masks (`mapBytes` / `Explored` and `ExploredOthers` byte streams), and coordinate transformations for player pins and world markers.
+- **[AvaloniaUI/Avalonia](https://github.com/AvaloniaUI/Avalonia)**
+  - The powerful, hardware-accelerated cross-platform UI framework that makes a responsive, zero-dependency dark Viking desktop experience possible across Windows and Linux.
+- **[CommunityToolkit / .NET](https://github.com/CommunityToolkit/dotnet)**
+  - Source-generated MVVM architecture, observable properties, and relay commands.
+- **Iron Gate Studio & Coffee Stain Publishing**
+  - For crafting and continually evolving the wonderful world of Valheim.
 
 ---
 

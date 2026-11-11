@@ -465,8 +465,29 @@ To satisfy the strict constraints:
    - [x] **Comprehensive Project Documentation (`README.md`)**:
      - Complete feature breakdown with icons for Overview, 8×5 Inventory, Forge of Potential Oracle, Skills, Drop Counters with Star Grouping, Build Resources Planner with station upgrades, Achievements & Lore, World Explorer, and Save Folder Access.
      - Documented Safe Read-Only Guarantee, zero-dependency standalone execution, prerequisites, and build/publish instructions for Option 2.
+     - Added dedicated Sources, References & Acknowledgements section crediting and thanking upstream projects and open-source references (Melichor/ValheimSaveParser, jensbrak/Norn, Avalonia UI, CommunityToolkit, and Iron Gate Studio).
    - [x] **PowerShell Publish Automation Script (`scripts/publish.ps1`)**:
      - Single-command local release publisher running Option 2 (`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`) and reporting output paths and binary size.
    - [x] **License**: Added standard permissive MIT `LICENSE` file.
    - [x] **Automated Version Increment & Publishing Script (`scripts/release.ps1`)**:
      - One-command automated release publishing: inspects latest tag (`v1.0.1`), computes increment (`patch` / `minor` / `major` or explicit `-Version`), builds standalone release executable, packages `.zip`, pushes git tag, and publishes GitHub Release with assets and release notes via `gh`.
+
+
+21. **World Map Exploration Fog-of-War Mask Viewer (`🌍 Visited Worlds & Map Pins`)**:
+   - [x] **Map Exploration Binary Decoding (`Services/FchParser.cs` & `Models/WorldMapData.cs`)**:
+     - Parsed per-world compressed `mapBytes` blobs (`mapVer >= 7` GZip decompression).
+     - Decoded the $2048 \times 2048$ exploration grids ($4,194,304$ bytes each):
+       - `Explored`: direct character exploration.
+       - `ExploredOthers`: shared Cartography Table exploration (`mapVer >= 5`).
+     - Computed exact coverage metrics strictly within the playable world boundary ($R \le 10,500\text{ m} / 12\text{ m/px} = 875\text{ px}$, $2,405,197$ total playable tiles) to report precise discovered tile counts and coverage percentages.
+   - [x] **High-Performance Disc Rasterizer (`Services/WorldMapRenderer.cs`)**:
+     - Fast unsafe direct-memory rasterizer (~16 ms per 4.2-megapixel disc render) into an Avalonia `WriteableBitmap`.
+     - Circular boundary mask (transparent margin outside world edge radius), subtle golden world rim outline, deep Norse charcoal/obsidian fog of war, warm illuminated parchment-gold for own exploration, and runic cyan/blue for cartography table sharing.
+     - Implemented coordinate conversion helper `WorldToNormalized` mapping world coordinates $(X, Z)$ to normalized image space with vertical axis inversion (`imageRow = size - 1 - y`).
+   - [x] **Interactive Vector Markers Overlay (`Models/WorldMapMarkerItem.cs`)**:
+     - Overlaid key player points (Bed Spawn, Last Logout, Grave/Death, Home/Waystone) and custom map pins on top of the map image via a normalized $1000 \times 1000$ canvas inside an Avalonia `Viewbox`.
+     - Provided rich hover tooltips displaying marker rune icons, names, types, and exact in-game $(X, Y, Z)$ coordinates.
+   - [x] **Integrated UI & View Modes (`Views/MainWindow.axaml` & `ViewModels/MainViewModel.cs`)**:
+     - Updated Visited Worlds tab with three versatile view modes: `⚲ Split View` (side-by-side Map and docked Pin List), `🧭 Full Map` (maximized map canvas), and `📍 Pins List` (full-width pin table).
+     - Added real-time exploration KPI badges in world cards and top toolbar (`🧭 X% Discovered`, `🗺️ +Y% via Cartography`).
+     - Interactive toggles for Cartography Shared data, Key Points, and Pin overlays with live filtering based on pin search queries.
