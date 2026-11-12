@@ -34,6 +34,30 @@
         <Style Selector="Button.category-chip:pointerover Border.chip-pill">
             <Setter Property="BorderBrush" Value="{StaticResource VikingGoldLightBrush}" />
         </Style>
+
+        <!-- Map Marker Button & Hover Indicator Styles -->
+        <Style Selector="Button.map-marker">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="ClipToBounds" Value="False" />
+        </Style>
+        <Style Selector="Button.map-marker:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.map-marker:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.map-marker:pointerover Border.marker-hover">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
         <Style Selector="Button.chip-action">
             <Setter Property="Background" Value="#1A2230" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderMutedBrush}" />
@@ -1631,26 +1655,40 @@
                                                         </ItemsControl.Styles>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="m:WorldMapMarkerItem">
-                                                                <Button Command="{Binding SelectCommand}"
+                                                                <Button Classes="map-marker"
+                                                                        Command="{Binding SelectCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="Transparent"
-                                                                        BorderThickness="0"
-                                                                        Padding="0"
-                                                                        Cursor="Hand">
-                                                                    <Border Background="{Binding BadgeBg}"
-                                                                            BorderBrush="{Binding BadgeBorder}"
-                                                                            BorderThickness="1.5"
-                                                                            CornerRadius="10"
-                                                                            Width="20" Height="20"
-                                                                            RenderTransformOrigin="50%,50%"
-                                                                            RenderTransform="{Binding MarkerScaleTransform}"
-                                                                            ToolTip.Tip="{Binding TooltipText}">
-                                                                        <TextBlock Text="{Binding IconRune}"
-                                                                                   FontSize="10"
-                                                                                   Foreground="{Binding IconColor}"
-                                                                                   HorizontalAlignment="Center"
-                                                                                   VerticalAlignment="Center" />
-                                                                    </Border>
+                                                                        RenderTransformOrigin="50%,50%"
+                                                                        RenderTransform="{Binding MarkerScaleTransform}"
+                                                                        ToolTip.Tip="{Binding TooltipText}">
+                                                                    <Panel Width="20" Height="20">
+                                                                        <Border Classes="marker-badge"
+                                                                                Background="{Binding BadgeBg}"
+                                                                                BorderBrush="{Binding BadgeBorder}"
+                                                                                BorderThickness="1.5"
+                                                                                CornerRadius="10"
+                                                                                Width="20" Height="20">
+                                                                            <TextBlock Text="{Binding IconRune}"
+                                                                                       FontSize="10"
+                                                                                       Foreground="{Binding IconColor}"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       VerticalAlignment="Center" />
+                                                                        </Border>
+                                                                        <Border Classes="marker-hover"
+                                                                                CornerRadius="10"
+                                                                                Width="20" Height="20"
+                                                                                Background="#30FFFFFF"
+                                                                                BorderBrush="#FFFFFF"
+                                                                                BorderThickness="1.5"
+                                                                                IsHitTestVisible="False"
+                                                                                Opacity="0">
+                                                                            <Border.Transitions>
+                                                                                <Transitions>
+                                                                                    <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
+                                                                                </Transitions>
+                                                                            </Border.Transitions>
+                                                                        </Border>
+                                                                    </Panel>
                                                                 </Button>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
@@ -1884,26 +1922,40 @@
                                                         </ItemsControl.Styles>
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate x:DataType="m:WorldMapMarkerItem">
-                                                                <Button Command="{Binding SelectCommand}"
+                                                                <Button Classes="map-marker"
+                                                                        Command="{Binding SelectCommand}"
                                                                         CommandParameter="{Binding}"
-                                                                        Background="Transparent"
-                                                                        BorderThickness="0"
-                                                                        Padding="0"
-                                                                        Cursor="Hand">
-                                                                    <Border Background="{Binding BadgeBg}"
-                                                                            BorderBrush="{Binding BadgeBorder}"
-                                                                            BorderThickness="1.5"
-                                                                            CornerRadius="10"
-                                                                            Width="20" Height="20"
-                                                                            RenderTransformOrigin="50%,50%"
-                                                                            RenderTransform="{Binding MarkerScaleTransform}"
-                                                                            ToolTip.Tip="{Binding TooltipText}">
-                                                                        <TextBlock Text="{Binding IconRune}"
-                                                                                   FontSize="10"
-                                                                                   Foreground="{Binding IconColor}"
-                                                                                   HorizontalAlignment="Center"
-                                                                                   VerticalAlignment="Center" />
-                                                                    </Border>
+                                                                        RenderTransformOrigin="50%,50%"
+                                                                        RenderTransform="{Binding MarkerScaleTransform}"
+                                                                        ToolTip.Tip="{Binding TooltipText}">
+                                                                    <Panel Width="20" Height="20">
+                                                                        <Border Classes="marker-badge"
+                                                                                Background="{Binding BadgeBg}"
+                                                                                BorderBrush="{Binding BadgeBorder}"
+                                                                                BorderThickness="1.5"
+                                                                                CornerRadius="10"
+                                                                                Width="20" Height="20">
+                                                                            <TextBlock Text="{Binding IconRune}"
+                                                                                       FontSize="10"
+                                                                                       Foreground="{Binding IconColor}"
+                                                                                       HorizontalAlignment="Center"
+                                                                                       VerticalAlignment="Center" />
+                                                                        </Border>
+                                                                        <Border Classes="marker-hover"
+                                                                                CornerRadius="10"
+                                                                                Width="20" Height="20"
+                                                                                Background="#30FFFFFF"
+                                                                                BorderBrush="#FFFFFF"
+                                                                                BorderThickness="1.5"
+                                                                                IsHitTestVisible="False"
+                                                                                Opacity="0">
+                                                                            <Border.Transitions>
+                                                                                <Transitions>
+                                                                                    <DoubleTransition Property="Opacity" Duration="0:0:0.1" />
+                                                                                </Transitions>
+                                                                            </Border.Transitions>
+                                                                        </Border>
+                                                                    </Panel>
                                                                 </Button>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>

@@ -527,3 +527,7 @@ To satisfy the strict constraints:
         - `UnexploredFogColor`: Restored to obsidian charcoal `0xFF131518` (`#131518`).
         - `WorldRimColor`: Restored premultiplied Viking bronze `0xA055371E`.
       - Ensured personal player exploration is rendered on top of the shared cartography table layer: any cell explored personally (`explored[idx] != 0`) is painted with `ExploredOwnColor` (Gold), while cells known only through the cartography table (`exploredOthers[idx] != 0`) remain in the background in `ExploredOthersColor` (Cyan).
+    - [x] **Marker Hover Selection Indicator Scaling Fix (`Views/MainWindow.axaml`)**:
+      - Moved `RenderTransformOrigin="50%,50%"` and `RenderTransform="{Binding MarkerScaleTransform}"` directly onto the marker `Button` element (`Classes="map-marker"`) instead of the child `Border`.
+      - Suppressed Avalonia's unstyled default `Button:pointerover` content presenter background, which previously expanded to $80\times 80\text{px}$ (4x the marker's size) at 4x zoom due to unscaled button bounds inside the zoomed canvas.
+      - Styled a dedicated, crisp circular hover overlay (`Border.marker-hover`) with smooth opacity transitions (`DoubleTransition`), perfectly matching the $20\text{px}$ marker badge geometry across all zoom scales without oversized square artifacts.
