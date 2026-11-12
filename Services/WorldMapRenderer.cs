@@ -18,21 +18,23 @@ public static class WorldMapRenderer
     public const float WorldRadiusPixels = WorldRadiusMeters / PixelSize; // 875 pixels
     public const int DefaultTextureSize = 2048;
 
-    // BGRA8888 Color constants (0xAARRGGBB encoded as 0xAABBGGRR in memory for BGRA)
+    // BGRA8888 Color constants (uint literal 0xAARRGGBB on little-endian maps to B, G, R, A bytes)
     // Outside boundary: Fully transparent
     private const uint OutsideColor = 0x00000000;
 
-    // Subtle golden rim at the edge of the world
-    private const uint WorldRimColor = 0xA0305888; // Semi-transparent Viking bronze/gold
+    // Subtle golden rim at the edge of the world (Premultiplied: A=0xA0, R=0x88, G=0x58, B=0x30)
+    private const uint WorldRimColor = 0xA055371E;
 
-    // Unexplored Fog of War: Dark atmospheric Norse obsidian / charcoal
-    private const uint UnexploredFogColor = 0xFF181513; // #131518
+    // Unexplored Fog of War: Dark atmospheric Norse obsidian / charcoal (#131518)
+    private const uint UnexploredFogColor = 0xFF131518;
 
-    // Explored by Player: Warm illuminated parchment-gold
-    private const uint ExploredOwnColor = 0xFF4DA0D8; // #D8A04D
+    // Explored by Player: Warm illuminated parchment-gold (#D8A04D)
+    // Priority: Always rendered on top of cartography table exploration
+    private const uint ExploredOwnColor = 0xFFD8A04D;
 
-    // Explored via Cartography Table (Shared): Runic cyan / sea blue
-    private const uint ExploredOthersColor = 0xFFD89838; // #3898D8
+    // Explored via Cartography Table (Shared): Runic cyan / sea blue (#3898D8)
+    // Rendered as base layer underneath personal exploration
+    private const uint ExploredOthersColor = 0xFF3898D8;
 
     /// <summary>
     /// Renders the fog-of-war exploration mask into an Avalonia WriteableBitmap.

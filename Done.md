@@ -520,3 +520,10 @@ To satisfy the strict constraints:
    - [x] **Constant Marker Size on Zoom**:
      - Added `MarkerScaleTransform` (`ScaleTransform(1/ZoomScale, 1/ZoomScale)`) dynamically updated by `WorldMapViewer.ApplyTransform()` and applied to both `WorldMapMarkerItem` borders and the `SelectedMapPoint` selection reticle with `RenderTransformOrigin="50%,50%"`.
      - Markers and selection beacon reticles remain a crisp, constant physical screen size ($20\text{px}$ for markers, $28\text{px}$ for beacon) across all zoom levels while remaining anchored to their exact in-game world coordinates.
+    - [x] **Exploration Layering & Color Order Correction (`Services/WorldMapRenderer.cs`)**:
+      - Fixed `Bgra8888` `uint` color constants which had inverted Red and Blue channels due to manual byte swapping on little-endian architecture:
+        - `ExploredOwnColor`: Restored to warm parchment-gold `0xFFD8A04D` (`#D8A04D`, R=0xD8, G=0xA0, B=0x4D) matching the UI legend.
+        - `ExploredOthersColor`: Restored to runic cyan / sea blue `0xFF3898D8` (`#3898D8`, R=0x38, G=0x98, B=0xD8) matching the UI legend.
+        - `UnexploredFogColor`: Restored to obsidian charcoal `0xFF131518` (`#131518`).
+        - `WorldRimColor`: Restored premultiplied Viking bronze `0xA055371E`.
+      - Ensured personal player exploration is rendered on top of the shared cartography table layer: any cell explored personally (`explored[idx] != 0`) is painted with `ExploredOwnColor` (Gold), while cells known only through the cartography table (`exploredOthers[idx] != 0`) remain in the background in `ExploredOthersColor` (Cyan).
