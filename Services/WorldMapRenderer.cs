@@ -144,4 +144,29 @@ public static class WorldMapRenderer
         var (normX, normY) = WorldToNormalized(worldX, worldZ, textureSize);
         return (normX * canvasSize, normY * canvasSize);
     }
+
+    /// <summary>
+    /// Converts normalized [0.0, 1.0] map coordinates back to 3D world coordinates (X, Z).
+    /// </summary>
+    public static (float WorldX, float WorldZ) NormalizedToWorld(double normX, double normY, int textureSize = DefaultTextureSize)
+    {
+        float center = textureSize / 2f;
+        float px = (float)(normX * textureSize);
+        float py = (float)(normY * textureSize);
+
+        float worldX = (px - center) * PixelSize;
+        float worldZ = ((textureSize - 1 - py) - center) * PixelSize;
+        return (worldX, worldZ);
+    }
+
+    /// <summary>
+    /// Converts canvas pixel coordinates of a square canvas back to 3D world coordinates (X, Z).
+    /// </summary>
+    public static (float WorldX, float WorldZ) CanvasToWorld(double canvasX, double canvasY, double canvasSize, int textureSize = DefaultTextureSize)
+    {
+        if (canvasSize <= 0) return (0f, 0f);
+        double normX = Math.Clamp(canvasX / canvasSize, 0.0, 1.0);
+        double normY = Math.Clamp(canvasY / canvasSize, 0.0, 1.0);
+        return NormalizedToWorld(normX, normY, textureSize);
+    }
 }

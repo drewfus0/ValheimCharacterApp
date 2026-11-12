@@ -491,3 +491,25 @@ To satisfy the strict constraints:
      - Updated Visited Worlds tab with three versatile view modes: `⚲ Split View` (side-by-side Map and docked Pin List), `🧭 Full Map` (maximized map canvas), and `📍 Pins List` (full-width pin table).
      - Added real-time exploration KPI badges in world cards and top toolbar (`🧭 X% Discovered`, `🗺️ +Y% via Cartography`).
      - Interactive toggles for Cartography Shared data, Key Points, and Pin overlays with live filtering based on pin search queries.
+
+
+22. **Interactive World Map Pan & Zoom, Point Picking & Coordinate Distance Inspector**:
+   - [x] **Cursor-Centered Zoom & Drag Panning (`Controls/WorldMapViewer.cs`)**:
+     - Created custom high-performance interactive Avalonia panel with smooth mouse-wheel zooming centered around the cursor: the content point directly under the pointer remains fixed on-screen during zoom transitions ($T_{new} = P - (P - T_{old}) \cdot (S_{new} / S_{old})$).
+     - Fluid pointer drag-to-pan with cursor state transitions (`Cross` on hover, `SizeAll` during active pan drag).
+     - Floating on-map glass HUD controls: Zoom In `[+]`, Zoom Out `[-]`, and Full Extent `[⛶ Full]` with live zoom percentage indicator and real-time world coordinate tracker (`X: ..., Z: ... (Dist: ...m)`).
+   - [x] **Inverse Coordinate Mapping & Arbitrary Point Picking (`Services/WorldMapRenderer.cs`)**:
+     - Added exact inverse transformations `NormalizedToWorld(normX, normY)` and `CanvasToWorld(canvasX, canvasY, canvasSize)` converting user clicks on the canvas back into true 3D Valheim world coordinates.
+     - Click detection (pointer movement $< 5\text{px}$) triggers point picking anywhere on the map disk.
+   - [x] **Bidirectional Selection & Visual Beacon Reticle (`Models/SelectedMapPoint.cs` & `Views/MainWindow.axaml`)**:
+     - Rendered an on-map selection beacon reticle (`🎯`) at the exact target location with a glowing Norse gold indicator.
+     - Clicking any map marker or pin in the list selects it, centers the map viewer, and updates the beacon.
+   - [x] **Selected Point Inspector Card (Top of Pins Column & Full Map View)**:
+     - Prominently anchored at the very top of the pins list (and bottom-left floating HUD in Full Map view).
+     - Displays location title, category/type badge, exact $(X, Y, Z)$ coordinates, `🎯 Center on Map` button, and `✕` deselect button.
+     - Live distance matrix displaying real-time Euclidean distances in meters to:
+       - `🌐 Origin (0,0)`
+       - `🛏️ Bed / Spawn Point`
+       - `🚪 Last Logout Location`
+       - `💀 Grave / Death Location`
+       - `🏠 Home / Waystone Point`

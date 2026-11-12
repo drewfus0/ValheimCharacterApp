@@ -1606,27 +1606,35 @@
                                     <!-- Map Canvas -->
                                     <Border Grid.Column="0" Background="#0C1017" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,10,0" ClipToBounds="True">
                                         <Grid>
-                                            <!-- Map Viewbox with Circular Disc and Vector Overlay -->
-                                            <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <Grid Width="1000" Height="1000">
-                                                    <!-- 2048x2048 Fog of War Exploration Mask Bitmap -->
-                                                    <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                            <!-- Pan & Zoom Map Viewer -->
+                                            <controls:WorldMapViewer x:Name="SplitMapViewer"
+                                                                     Background="#0C1017"
+                                                                     PickPointCommand="{Binding PickMapCoordinateCommand}"
+                                                                     IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <!-- 2048x2048 Fog of War Exploration Mask Bitmap -->
+                                                <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
 
-                                                    <!-- Overlaid Map Markers & Pins -->
-                                                    <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <Canvas Width="1000" Height="1000" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.Styles>
-                                                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
-                                                                <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
-                                                                <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
-                                                            </Style>
-                                                        </ItemsControl.Styles>
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                                <!-- Overlaid Map Markers & Pins -->
+                                                <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <Canvas Width="1000" Height="1000" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.Styles>
+                                                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
+                                                            <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
+                                                            <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
+                                                        </Style>
+                                                    </ItemsControl.Styles>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                                            <Button Command="{Binding ((vm:MainViewModel)DataContext).SelectMarkerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Background="Transparent"
+                                                                    BorderThickness="0"
+                                                                    Padding="0"
+                                                                    Cursor="Hand">
                                                                 <Border Background="{Binding BadgeBg}"
                                                                         BorderBrush="{Binding BadgeBorder}"
                                                                         BorderThickness="1.5"
@@ -1639,11 +1647,20 @@
                                                                                HorizontalAlignment="Center"
                                                                                VerticalAlignment="Center" />
                                                                 </Border>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </Grid>
-                                            </Viewbox>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <!-- Selection Reticle / Beacon -->
+                                                <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                    <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
+                                                            Width="28" Height="28" CornerRadius="14"
+                                                            Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                        <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Canvas>
+                                            </controls:WorldMapViewer>
 
                                             <!-- Empty State if no map data -->
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNull}}">
@@ -1652,7 +1669,31 @@
                                                 <TextBlock Text="This character does not have map exploration data saved for this realm." FontSize="11" Foreground="#64748B" HorizontalAlignment="Center" />
                                             </StackPanel>
 
-                                            <!-- Map Legend Overlay -->
+                                            <!-- Floating Map HUD Controls (Top Right) -->
+                                            <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D90F172A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="8" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding #SplitMapViewer.ZoomDisplay}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" MinWidth="36" TextAlignment="Center" />
+                                                    <Button Click="OnMapZoomInClick" ToolTip.Tip="Zoom In (+)" Padding="6,2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="➕" FontSize="9" Foreground="#F8FAFC" />
+                                                    </Button>
+                                                    <Button Click="OnMapZoomOutClick" ToolTip.Tip="Zoom Out (-)" Padding="6,2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="➖" FontSize="9" Foreground="#F8FAFC" />
+                                                    </Button>
+                                                    <Button Click="OnMapResetViewClick" ToolTip.Tip="Fit Full Map Extent" Padding="6,2" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="⛶ Full" FontSize="9" Foreground="#38BDF8" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Live Coordinates HUD Readout (Top Left) -->
+                                            <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#D90F172A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="8" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <TextBlock Text="📍" FontSize="10" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding #SplitMapViewer.HoverCoordinates}" FontSize="10" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Map Legend Overlay (Bottom Right) -->
                                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Right" Background="#CC111827" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="6" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -1674,9 +1715,83 @@
 
                                     <!-- Pins Filter & List (Docked on Right) -->
                                     <Border Grid.Column="1" Background="#131A24" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="10">
-                                        <Grid RowDefinitions="Auto,Auto,*">
+                                        <Grid RowDefinitions="Auto,Auto,Auto,*">
+                                            <!-- Selected Point Inspector (Shows at top of Pins Column) -->
+                                            <Border Grid.Row="0" Background="#162232" BorderBrush="#EAB308" BorderThickness="1.5" CornerRadius="6" Padding="10" Margin="0,0,0,10"
+                                                    IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Spacing="6">
+                                                    <!-- Header: Rune, Title, Badges, Action Buttons -->
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SelectedMapPoint.IconRune}" FontSize="16" VerticalAlignment="Center" />
+                                                            <StackPanel Spacing="1">
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Title}" FontWeight="Bold" FontSize="12" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Subtitle}" FontSize="9" Foreground="#38BDF8" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                            <Button Command="{Binding CenterSelectedPointCommand}" ToolTip.Tip="Center map on this point" Padding="6,2" Background="#1E293B" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="4">
+                                                                <TextBlock Text="🎯 Center" FontSize="10" Foreground="#38BDF8" />
+                                                            </Button>
+                                                            <Button Command="{Binding ClearSelectedPointCommand}" ToolTip.Tip="Deselect point" Padding="6,2" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="4">
+                                                                <TextBlock Text="✕" FontSize="10" Foreground="#94A3B8" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <!-- Coordinates Readout -->
+                                                    <Border Background="#0E1622" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6,3">
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <TextBlock Grid.Column="0" Text="COORDS: " FontSize="9" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                            <SelectableTextBlock Grid.Column="1" Text="{Binding SelectedMapPoint.CoordinatesDisplay}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <!-- Distances Breakdown (Origin, Bed/Spawn, Logout, Death, Home) -->
+                                                    <UniformGrid Columns="2">
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🌐 Origin:" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToOriginDisplay}" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🛏️ Spawn:" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToSpawnDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🚪 Logout:" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToLogoutDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="💀 Grave:" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToDeathDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </UniformGrid>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Hint banner when nothing is selected -->
+                                            <Border Grid.Row="0" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="6" Padding="8,6" Margin="0,0,0,10"
+                                                    IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNull}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="💡" FontSize="11" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Click map or pin to inspect live distances to Spawn, Bed, Logout &amp; Origin." FontSize="10" Foreground="#64748B" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </Border>
+
                                             <!-- Pin Filters, Reference Point & Pin Search -->
-                                            <Grid Grid.Row="0" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
+                                            <Grid Grid.Row="1" RowDefinitions="Auto,Auto" Margin="0,0,0,10">
                                                 <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,6">
                                                     <TextBlock Text="Ref:" Foreground="#94A3B8" FontSize="10" VerticalAlignment="Center" Margin="0,0,4,0" />
                                                     <ComboBox Grid.Column="1" ItemsSource="{Binding PinReferencePoints}"
@@ -1704,7 +1819,7 @@
                                                 </Grid>
                                             </Grid>
 
-                                            <TextBox Grid.Row="1"
+                                            <TextBox Grid.Row="2"
                                                      Text="{Binding PinSearchQuery}"
                                                      Watermark="🔍 Filter pins..."
                                                      Margin="0,0,0,8"
@@ -1713,7 +1828,7 @@
                                                      FontSize="10" />
 
                                             <!-- Pins List -->
-                                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredWorldPins}" Background="Transparent">
+                                            <ListBox Grid.Row="3" ItemsSource="{Binding FilteredWorldPins}" SelectedItem="{Binding SelectedPin}" Background="Transparent">
                                                 <ListBox.ItemTemplate>
                                                     <DataTemplate x:DataType="m:MapPinRecord">
                                                         <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,4">
@@ -1740,23 +1855,32 @@
                                 <Grid IsVisible="{Binding IsMapOnlyView}">
                                     <Border Background="#0C1017" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12" ClipToBounds="True">
                                         <Grid>
-                                            <Viewbox Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <Grid Width="1000" Height="1000">
-                                                    <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                                                    <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
-                                                        <ItemsControl.ItemsPanel>
-                                                            <ItemsPanelTemplate>
-                                                                <Canvas Width="1000" Height="1000" />
-                                                            </ItemsPanelTemplate>
-                                                        </ItemsControl.ItemsPanel>
-                                                        <ItemsControl.Styles>
-                                                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
-                                                                <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
-                                                                <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
-                                                            </Style>
-                                                        </ItemsControl.Styles>
-                                                        <ItemsControl.ItemTemplate>
-                                                            <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                            <!-- Pan & Zoom Map Viewer -->
+                                            <controls:WorldMapViewer x:Name="FullMapViewer"
+                                                                     Background="#0C1017"
+                                                                     PickPointCommand="{Binding PickMapCoordinateCommand}"
+                                                                     IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <Canvas Width="1000" Height="1000" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.Styles>
+                                                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
+                                                            <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
+                                                            <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
+                                                        </Style>
+                                                    </ItemsControl.Styles>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                                            <Button Command="{Binding ((vm:MainViewModel)DataContext).SelectMarkerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Background="Transparent"
+                                                                    BorderThickness="0"
+                                                                    Padding="0"
+                                                                    Cursor="Hand">
                                                                 <Border Background="{Binding BadgeBg}"
                                                                         BorderBrush="{Binding BadgeBorder}"
                                                                         BorderThickness="1.5"
@@ -1769,11 +1893,20 @@
                                                                                HorizontalAlignment="Center"
                                                                                VerticalAlignment="Center" />
                                                                 </Border>
-                                                            </DataTemplate>
-                                                        </ItemsControl.ItemTemplate>
-                                                    </ItemsControl>
-                                                </Grid>
-                                            </Viewbox>
+                                                            </Button>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <!-- Selection Reticle / Beacon -->
+                                                <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                    <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
+                                                            Width="28" Height="28" CornerRadius="14"
+                                                            Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                        <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    </Border>
+                                                </Canvas>
+                                            </controls:WorldMapViewer>
 
                                             <!-- Empty State if no map data -->
                                             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNull}}">
@@ -1782,7 +1915,79 @@
                                                 <TextBlock Text="This character does not have map exploration data saved for this realm." FontSize="12" Foreground="#64748B" HorizontalAlignment="Center" />
                                             </StackPanel>
 
-                                            <!-- Map Legend Overlay -->
+                                            <!-- Floating HUD Controls (Top Right) -->
+                                            <Border VerticalAlignment="Top" HorizontalAlignment="Right" Background="#D90F172A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="6,4" Margin="10" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                    <SelectableTextBlock Text="{Binding #FullMapViewer.ZoomDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" MinWidth="40" TextAlignment="Center" />
+                                                    <Button Click="OnMapZoomInClick" ToolTip.Tip="Zoom In (+)" Padding="8,4" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="➕" FontSize="10" Foreground="#F8FAFC" />
+                                                    </Button>
+                                                    <Button Click="OnMapZoomOutClick" ToolTip.Tip="Zoom Out (-)" Padding="8,4" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="➖" FontSize="10" Foreground="#F8FAFC" />
+                                                    </Button>
+                                                    <Button Click="OnMapResetViewClick" ToolTip.Tip="Fit Full Map Extent" Padding="8,4" Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4">
+                                                        <TextBlock Text="⛶ Full Extent" FontSize="10" Foreground="#38BDF8" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Live Coordinates Readout (Top Left) -->
+                                            <Border VerticalAlignment="Top" HorizontalAlignment="Left" Background="#D90F172A" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                    <TextBlock Text="📍" FontSize="12" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding #FullMapViewer.HoverCoordinates}" FontSize="11" Foreground="#CBD5E1" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Floating Selected Point Inspector (Bottom Left in Full Map) -->
+                                            <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Background="#F00F172A" BorderBrush="#EAB308" BorderThickness="1.5" CornerRadius="6" Padding="10" Margin="10" MaxWidth="380"
+                                                    IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Spacing="6">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SelectedMapPoint.IconRune}" FontSize="16" VerticalAlignment="Center" />
+                                                            <StackPanel Spacing="1">
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Title}" FontWeight="Bold" FontSize="12" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Subtitle}" FontSize="9" Foreground="#38BDF8" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="2" Command="{Binding ClearSelectedPointCommand}" ToolTip.Tip="Deselect point" Padding="6,2" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="4">
+                                                            <TextBlock Text="✕" FontSize="10" Foreground="#94A3B8" />
+                                                        </Button>
+                                                    </Grid>
+                                                    <Border Background="#0E1622" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="6,3">
+                                                        <SelectableTextBlock Text="{Binding SelectedMapPoint.CoordinatesDisplay}" FontSize="10" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                    </Border>
+                                                    <UniformGrid Columns="2">
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🌐 Origin:" FontSize="9" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToOriginDisplay}" FontSize="9" FontWeight="Bold" Foreground="#E2E8F0" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🛏️ Spawn:" FontSize="9" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToSpawnDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="🚪 Logout:" FontSize="9" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToLogoutDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="4,2" Margin="1">
+                                                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                                                <TextBlock Text="💀 Grave:" FontSize="9" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToDeathDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </UniformGrid>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- Map Legend Overlay (Bottom Right) -->
                                             <Border VerticalAlignment="Bottom" HorizontalAlignment="Right" Background="#CC111827" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="10" IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -1806,9 +2011,68 @@
                                 <!-- MODE 3: Full Pins View -->
                                 <Grid IsVisible="{Binding IsPinsOnlyView}">
                                     <Border Background="#131A24" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
-                                        <Grid RowDefinitions="Auto,Auto,*">
+                                        <Grid RowDefinitions="Auto,Auto,Auto,*">
+                                            <!-- Selected Point Inspector Card (Top of Full Pins View) -->
+                                            <Border Grid.Row="0" Background="#162232" BorderBrush="#EAB308" BorderThickness="1.5" CornerRadius="6" Padding="12" Margin="0,0,0,12"
+                                                    IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <StackPanel Spacing="8">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SelectedMapPoint.IconRune}" FontSize="18" VerticalAlignment="Center" />
+                                                            <StackPanel Spacing="2">
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Title}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.Subtitle}" FontSize="10" Foreground="#38BDF8" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                            <Button Command="{Binding CenterSelectedPointCommand}" ToolTip.Tip="Center map on this point" Padding="8,3" Background="#1E293B" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="4">
+                                                                <TextBlock Text="🎯 View on Map" FontSize="11" Foreground="#38BDF8" />
+                                                            </Button>
+                                                            <Button Command="{Binding ClearSelectedPointCommand}" ToolTip.Tip="Deselect point" Padding="8,3" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" CornerRadius="4">
+                                                                <TextBlock Text="✕" FontSize="11" Foreground="#94A3B8" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <Border Background="#0E1622" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="8,4">
+                                                        <Grid ColumnDefinitions="Auto,*">
+                                                            <TextBlock Grid.Column="0" Text="COORDINATES: " FontSize="10" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                                            <SelectableTextBlock Grid.Column="1" Text="{Binding SelectedMapPoint.CoordinatesDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <UniformGrid Columns="4">
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="6,3" Margin="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="🌐 Origin:" FontSize="10" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToOriginDisplay}" FontSize="10" FontWeight="Bold" Foreground="#E2E8F0" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="6,3" Margin="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="🛏️ Spawn:" FontSize="10" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToSpawnDisplay}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="6,3" Margin="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="🚪 Logout:" FontSize="10" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToLogoutDisplay}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Background="#111B28" CornerRadius="4" Padding="6,3" Margin="2">
+                                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="💀 Grave:" FontSize="10" Foreground="#94A3B8" />
+                                                                <SelectableTextBlock Text="{Binding SelectedMapPoint.DistanceToDeathDisplay}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </UniformGrid>
+                                                </StackPanel>
+                                            </Border>
+
                                             <!-- Header & Filters -->
-                                            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+                                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                     <TextBlock Text="Distance from:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
                                                     <ComboBox ItemsSource="{Binding PinReferencePoints}"
@@ -1831,7 +2095,7 @@
                                             </Grid>
 
                                             <!-- Bottom Row: Type Filter & Search Query -->
-                                            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,10">
+                                            <Grid Grid.Row="2" ColumnDefinitions="Auto,*" Margin="0,0,0,10">
                                                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                                                     <TextBlock Text="Type:" Foreground="#94A3B8" FontSize="11" VerticalAlignment="Center" />
                                                     <ComboBox ItemsSource="{Binding PinTypeFilters}"
@@ -1852,7 +2116,7 @@
                                             </Grid>
 
                                             <!-- Full Pins List -->
-                                            <ListBox Grid.Row="2" ItemsSource="{Binding FilteredWorldPins}" Background="Transparent">
+                                            <ListBox Grid.Row="3" ItemsSource="{Binding FilteredWorldPins}" SelectedItem="{Binding SelectedPin}" Background="Transparent">
                                                 <ListBox.ItemTemplate>
                                                     <DataTemplate x:DataType="m:MapPinRecord">
                                                         <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">

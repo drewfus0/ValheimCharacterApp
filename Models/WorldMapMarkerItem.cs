@@ -29,6 +29,7 @@ public sealed class WorldMapMarkerItem
 
     public bool IsKeyPoint { get; set; }
     public bool IsPin { get; set; }
+    public MapPinRecord? AssociatedPin { get; set; }
 
     public string TooltipText => $"{IconRune} {Title}\nType: {Subtitle}\nCoordinates: {WorldPos.X:0}, {WorldPos.Y:0}, {WorldPos.Z:0}";
 
@@ -66,7 +67,8 @@ public sealed class WorldMapMarkerItem
             BadgeBg = pin.IsCreatedByMe ? "#1E2A3A" : "#1A262F",
             BadgeBorder = pin.IsCreatedByMe ? "#D4A24E" : "#38BDF8",
             IconColor = pin.IsCreatedByMe ? "#FDE047" : "#7DD3FC",
-            IsPin = true
+            IsPin = true,
+            AssociatedPin = pin
         };
     }
 }

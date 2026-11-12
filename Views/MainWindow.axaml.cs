@@ -25,6 +25,7 @@ public partial class MainWindow : Window
         {
             _subscribedVm.StatsFilterResetRequested -= OnStatsFilterResetRequested;
             _subscribedVm.DropCountersFilterResetRequested -= OnDropCountersFilterResetRequested;
+            _subscribedVm.CenterMapRequested -= OnCenterMapRequested;
             _subscribedVm = null;
         }
 
@@ -33,7 +34,32 @@ public partial class MainWindow : Window
             _subscribedVm = vm;
             vm.StatsFilterResetRequested += OnStatsFilterResetRequested;
             vm.DropCountersFilterResetRequested += OnDropCountersFilterResetRequested;
+            vm.CenterMapRequested += OnCenterMapRequested;
         }
+    }
+
+    private void OnCenterMapRequested(float x, float z)
+    {
+        SplitMapViewer?.CenterOnWorldPoint(x, z);
+        FullMapViewer?.CenterOnWorldPoint(x, z);
+    }
+
+    private void OnMapZoomInClick(object? sender, RoutedEventArgs e)
+    {
+        SplitMapViewer?.ZoomIn();
+        FullMapViewer?.ZoomIn();
+    }
+
+    private void OnMapZoomOutClick(object? sender, RoutedEventArgs e)
+    {
+        SplitMapViewer?.ZoomOut();
+        FullMapViewer?.ZoomOut();
+    }
+
+    private void OnMapResetViewClick(object? sender, RoutedEventArgs e)
+    {
+        SplitMapViewer?.ResetView();
+        FullMapViewer?.ResetView();
     }
 
     private void OnStatsFilterResetRequested()

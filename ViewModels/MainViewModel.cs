@@ -244,6 +244,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public ObservableCollection<WorldMapMarkerItem> VisibleMapMarkers { get; } = new();
 
+    // Selected Map Point / Coordinate Inspector
+    [ObservableProperty]
+    private SelectedMapPoint? _selectedMapPoint;
+
+    [ObservableProperty]
+    private MapPinRecord? _selectedPin;
+
+    public event Action<float, float>? CenterMapRequested;
+
     // Build Planner State
     private static readonly List<BuildPieceItem> EmptyBuildPieceList = new(0);
     private static readonly List<BuildResourceTotalItem> EmptyBuildResourceList = new(0);
@@ -976,8 +985,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     partial void OnShowCartographyExplorationChanged(bool value) => UpdateCurrentWorldMap();
     partial void OnShowMapPinsOnCanvasChanged(bool value) => RefreshMapMarkers();
     partial void OnShowKeyPointsOnCanvasChanged(bool value) => RefreshMapMarkers();
+    partial void OnSelectedPinChanged(MapPinRecord? value)
+    {
+        if (value != null)
+        {
+            SelectedMapPoint = SelectedMapPoint.FromPin(value, SelectedWorld);
+            CenterMapRequested?.Invoke(value.Position.X, value.Position.Z);
+        }
+    }
     partial void OnSelectedWorldChanged(WorldRecord? value)
     {
+        SelectedMapPoint = null;
+        SelectedPin = null;
         UpdateCurrentWorldMap();
         FilterWorldPins();
     }
@@ -1505,6 +1524,54 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private void SetWorldViewMode(string mode)
     {
         SelectedWorldViewMode = mode;
+    }
+
+    [RelayCommand]
+    private void PickMapCoordinate(object? param)
+    {
+        if (param is ValueTuple<float, float> coords)
+        {
+            SelectedMapPoint = SelectedMapPoint.FromWorldCoords(coords.Item1, 0f, coords.Item2, SelectedWorld);
+        }
+        else if (param is (float x, float z))
+        {
+            SelectedMapPoint = SelectedMapPoint.FromWorldCoords(x, 0f, z, SelectedWorld);
+        }
+    }
+
+    [RelayCommand]
+    private void SelectMarker(WorldMapMarkerItem? marker)
+    {
+        if (marker == null) return;
+        SelectedMapPoint = SelectedMapPoint.FromMarker(marker, SelectedWorld);
+        if (marker.AssociatedPin != null)
+        {
+            SelectedPin = marker.AssociatedPin;
+        }
+        CenterMapRequested?.Invoke(marker.WorldPos.X, marker.WorldPos.Z);
+    }
+
+    [RelayCommand]
+    private void SelectPinItem(MapPinRecord? pin)
+    {
+        if (pin == null) return;
+        SelectedPin = pin;
+    }
+
+    [RelayCommand]
+    private void ClearSelectedPoint()
+    {
+        SelectedMapPoint = null;
+        SelectedPin = null;
+    }
+
+    [RelayCommand]
+    private void CenterSelectedPoint()
+    {
+        if (SelectedMapPoint != null)
+        {
+            CenterMapRequested?.Invoke(SelectedMapPoint.WorldPos.X, SelectedMapPoint.WorldPos.Z);
+        }
     }
 
     private void InitializeBuildCatalog()
