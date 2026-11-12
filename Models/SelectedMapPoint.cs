@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Media;
 using ValheimCharacterApp.Services;
 
 namespace ValheimCharacterApp.Models;
@@ -24,6 +25,7 @@ public sealed class SelectedMapPoint
     public float? DistanceToHome { get; set; }
 
     public MapPinRecord? AssociatedPin { get; set; }
+    public ScaleTransform? MarkerScaleTransform { get; set; }
 
     public string CoordinatesDisplay => $"X: {WorldPos.X:N0}, Y: {WorldPos.Y:N0}, Z: {WorldPos.Z:N0}";
     public string DistanceToOriginDisplay => $"{DistanceToOrigin:N0}m";

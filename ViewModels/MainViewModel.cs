@@ -248,6 +248,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private SelectedMapPoint? _selectedMapPoint;
 
+    partial void OnSelectedMapPointChanged(SelectedMapPoint? value)
+    {
+        if (value != null)
+        {
+            value.MarkerScaleTransform = MarkerScaleTransform;
+        }
+    }
+
+    public Avalonia.Media.ScaleTransform MarkerScaleTransform { get; } = new(1.0, 1.0);
+
     [ObservableProperty]
     private MapPinRecord? _selectedPin;
 
@@ -1484,6 +1494,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                     "Spawn", "Bed Spawn Point", "🛏️", SelectedWorld.SpawnPoint,
                     "#1E3A2F", "#10B981", "#34D399");
                 marker.SelectCommand = SelectMarkerCommand;
+                marker.MarkerScaleTransform = MarkerScaleTransform;
                 VisibleMapMarkers.Add(marker);
             }
 
@@ -1493,6 +1504,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                     "Logout", "Last Logout Location", "🚪", SelectedWorld.LogoutPoint,
                     "#1E293B", "#38BDF8", "#7DD3FC");
                 marker.SelectCommand = SelectMarkerCommand;
+                marker.MarkerScaleTransform = MarkerScaleTransform;
                 VisibleMapMarkers.Add(marker);
             }
 
@@ -1502,6 +1514,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                     "Death", "Grave / Death Location", "💀", SelectedWorld.DeathPoint,
                     "#3A1E1E", "#EF4444", "#F87171");
                 marker.SelectCommand = SelectMarkerCommand;
+                marker.MarkerScaleTransform = MarkerScaleTransform;
                 VisibleMapMarkers.Add(marker);
             }
 
@@ -1511,6 +1524,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                     "Home", "Waystone / Home Location", "🏠", SelectedWorld.HomePoint,
                     "#2E1F3D", "#A855F7", "#C084FC");
                 marker.SelectCommand = SelectMarkerCommand;
+                marker.MarkerScaleTransform = MarkerScaleTransform;
                 VisibleMapMarkers.Add(marker);
             }
         }
@@ -1525,6 +1539,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             {
                 var marker = WorldMapMarkerItem.FromPin(pin);
                 marker.SelectCommand = SelectMarkerCommand;
+                marker.MarkerScaleTransform = MarkerScaleTransform;
                 VisibleMapMarkers.Add(marker);
             }
         }

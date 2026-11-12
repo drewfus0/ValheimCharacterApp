@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using Avalonia.Media;
 using ValheimCharacterApp.Services;
 
 namespace ValheimCharacterApp.Models;
@@ -32,6 +33,7 @@ public sealed class WorldMapMarkerItem
     public bool IsPin { get; set; }
     public MapPinRecord? AssociatedPin { get; set; }
     public ICommand? SelectCommand { get; set; }
+    public ScaleTransform? MarkerScaleTransform { get; set; }
 
     public string TooltipText => $"{IconRune} {Title}\nType: {Subtitle}\nCoordinates: {WorldPos.X:0}, {WorldPos.Y:0}, {WorldPos.Z:0}";
 

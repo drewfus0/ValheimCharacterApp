@@ -517,3 +517,6 @@ To satisfy the strict constraints:
      - Exposed `SelectCommand` directly on `WorldMapMarkerItem` and consolidated map layers under a single root canvas inside `WorldMapViewer`, preventing runtime type resolution failures (`ArgumentException: Unable to resolve type vm:MainViewModel`) when instantiating marker button templates in compiled Avalonia XAML upon switching to the Map tab.
    - [x] **Center-Preserving Window Resize**:
      - Updated `WorldMapViewer.ArrangeOverride` to calculate viewport dimension deltas ($\Delta W / 2, \Delta H / 2$) during window resize and adjust `PanOffsetX` and `PanOffsetY` proportionally, ensuring the content point at the center of the viewport remains anchored in the center regardless of zoom level or window dimensions.
+   - [x] **Constant Marker Size on Zoom**:
+     - Added `MarkerScaleTransform` (`ScaleTransform(1/ZoomScale, 1/ZoomScale)`) dynamically updated by `WorldMapViewer.ApplyTransform()` and applied to both `WorldMapMarkerItem` borders and the `SelectedMapPoint` selection reticle with `RenderTransformOrigin="50%,50%"`.
+     - Markers and selection beacon reticles remain a crisp, constant physical screen size ($20\text{px}$ for markers, $28\text{px}$ for beacon) across all zoom levels while remaining anchored to their exact in-game world coordinates.

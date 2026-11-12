@@ -33,6 +33,15 @@ public sealed class WorldMapViewer : Panel
     public static readonly StyledProperty<ICommand?> PickPointCommandProperty =
         AvaloniaProperty.Register<WorldMapViewer, ICommand?>(nameof(PickPointCommand));
 
+    public static readonly StyledProperty<ScaleTransform> MarkerScaleTransformProperty =
+        AvaloniaProperty.Register<WorldMapViewer, ScaleTransform>(nameof(MarkerScaleTransform));
+
+    public ScaleTransform MarkerScaleTransform
+    {
+        get => GetValue(MarkerScaleTransformProperty);
+        private set => SetValue(MarkerScaleTransformProperty, value);
+    }
+
     public double ZoomScale
     {
         get => GetValue(ZoomScaleProperty);
@@ -91,6 +100,7 @@ public sealed class WorldMapViewer : Panel
         ClipToBounds = true;
         Focusable = true;
         Cursor = new Cursor(StandardCursorType.Cross);
+        MarkerScaleTransform = new ScaleTransform(1.0, 1.0);
 
         _transformGroup.Children.Add(_scaleTransform);
         _transformGroup.Children.Add(_translateTransform);
@@ -234,6 +244,13 @@ public sealed class WorldMapViewer : Panel
         _scaleTransform.ScaleY = ZoomScale;
         _translateTransform.X = PanOffsetX;
         _translateTransform.Y = PanOffsetY;
+
+        if (MarkerScaleTransform != null)
+        {
+            double inv = ZoomScale > 0 ? 1.0 / ZoomScale : 1.0;
+            MarkerScaleTransform.ScaleX = inv;
+            MarkerScaleTransform.ScaleY = inv;
+        }
 
         ZoomDisplay = $"{Math.Round(ZoomScale * 100):0}%";
     }

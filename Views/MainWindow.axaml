@@ -1610,6 +1610,7 @@
                                             <controls:WorldMapViewer x:Name="SplitMapViewer"
                                                                      Background="#0C1017"
                                                                      PickPointCommand="{Binding PickMapCoordinateCommand}"
+                                                                     MarkerScaleTransform="{Binding MarkerScaleTransform}"
                                                                      IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                 <Canvas Width="1000" Height="1000">
                                                     <!-- 2048x2048 Fog of War Exploration Mask Bitmap -->
@@ -1641,6 +1642,8 @@
                                                                             BorderThickness="1.5"
                                                                             CornerRadius="10"
                                                                             Width="20" Height="20"
+                                                                            RenderTransformOrigin="50%,50%"
+                                                                            RenderTransform="{Binding MarkerScaleTransform}"
                                                                             ToolTip.Tip="{Binding TooltipText}">
                                                                         <TextBlock Text="{Binding IconRune}"
                                                                                    FontSize="10"
@@ -1657,7 +1660,9 @@
                                                     <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                         <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
                                                                 Width="28" Height="28" CornerRadius="14"
-                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2"
+                                                                RenderTransformOrigin="50%,50%"
+                                                                RenderTransform="{Binding SelectedMapPoint.MarkerScaleTransform}">
                                                             <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         </Border>
                                                     </Canvas>
@@ -1861,6 +1866,7 @@
                                             <controls:WorldMapViewer x:Name="FullMapViewer"
                                                                      Background="#0C1017"
                                                                      PickPointCommand="{Binding PickMapCoordinateCommand}"
+                                                                     MarkerScaleTransform="{Binding MarkerScaleTransform}"
                                                                      IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                 <Canvas Width="1000" Height="1000">
                                                     <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
@@ -1889,6 +1895,8 @@
                                                                             BorderThickness="1.5"
                                                                             CornerRadius="10"
                                                                             Width="20" Height="20"
+                                                                            RenderTransformOrigin="50%,50%"
+                                                                            RenderTransform="{Binding MarkerScaleTransform}"
                                                                             ToolTip.Tip="{Binding TooltipText}">
                                                                         <TextBlock Text="{Binding IconRune}"
                                                                                    FontSize="10"
@@ -1905,7 +1913,9 @@
                                                     <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
                                                         <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
                                                                 Width="28" Height="28" CornerRadius="14"
-                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2"
+                                                                RenderTransformOrigin="50%,50%"
+                                                                RenderTransform="{Binding SelectedMapPoint.MarkerScaleTransform}">
                                                             <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         </Border>
                                                     </Canvas>
