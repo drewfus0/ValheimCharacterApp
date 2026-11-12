@@ -1611,54 +1611,56 @@
                                                                      Background="#0C1017"
                                                                      PickPointCommand="{Binding PickMapCoordinateCommand}"
                                                                      IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <!-- 2048x2048 Fog of War Exploration Mask Bitmap -->
-                                                <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <Canvas Width="1000" Height="1000">
+                                                    <!-- 2048x2048 Fog of War Exploration Mask Bitmap -->
+                                                    <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
 
-                                                <!-- Overlaid Map Markers & Pins -->
-                                                <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <Canvas Width="1000" Height="1000" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.Styles>
-                                                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
-                                                            <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
-                                                            <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
-                                                        </Style>
-                                                    </ItemsControl.Styles>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="m:WorldMapMarkerItem">
-                                                            <Button Command="{Binding ((vm:MainViewModel)DataContext).SelectMarkerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                    CommandParameter="{Binding}"
-                                                                    Background="Transparent"
-                                                                    BorderThickness="0"
-                                                                    Padding="0"
-                                                                    Cursor="Hand">
-                                                                <Border Background="{Binding BadgeBg}"
-                                                                        BorderBrush="{Binding BadgeBorder}"
-                                                                        BorderThickness="1.5"
-                                                                        CornerRadius="10"
-                                                                        Width="20" Height="20"
-                                                                        ToolTip.Tip="{Binding TooltipText}">
-                                                                    <TextBlock Text="{Binding IconRune}"
-                                                                               FontSize="10"
-                                                                               Foreground="{Binding IconColor}"
-                                                                               HorizontalAlignment="Center"
-                                                                               VerticalAlignment="Center" />
-                                                                </Border>
-                                                            </Button>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
+                                                    <!-- Overlaid Map Markers & Pins -->
+                                                    <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <Canvas Width="1000" Height="1000" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.Styles>
+                                                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
+                                                                <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
+                                                                <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
+                                                            </Style>
+                                                        </ItemsControl.Styles>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                                                <Button Command="{Binding SelectCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Background="Transparent"
+                                                                        BorderThickness="0"
+                                                                        Padding="0"
+                                                                        Cursor="Hand">
+                                                                    <Border Background="{Binding BadgeBg}"
+                                                                            BorderBrush="{Binding BadgeBorder}"
+                                                                            BorderThickness="1.5"
+                                                                            CornerRadius="10"
+                                                                            Width="20" Height="20"
+                                                                            ToolTip.Tip="{Binding TooltipText}">
+                                                                        <TextBlock Text="{Binding IconRune}"
+                                                                                   FontSize="10"
+                                                                                   Foreground="{Binding IconColor}"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   VerticalAlignment="Center" />
+                                                                    </Border>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
 
-                                                <!-- Selection Reticle / Beacon -->
-                                                <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
-                                                            Width="28" Height="28" CornerRadius="14"
-                                                            Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
-                                                        <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
+                                                    <!-- Selection Reticle / Beacon -->
+                                                    <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
+                                                                Width="28" Height="28" CornerRadius="14"
+                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                            <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </Canvas>
                                                 </Canvas>
                                             </controls:WorldMapViewer>
 
@@ -1860,51 +1862,53 @@
                                                                      Background="#0C1017"
                                                                      PickPointCommand="{Binding PickMapCoordinateCommand}"
                                                                      IsVisible="{Binding CurrentWorldMapBitmap, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
-                                                <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
-                                                    <ItemsControl.ItemsPanel>
-                                                        <ItemsPanelTemplate>
-                                                            <Canvas Width="1000" Height="1000" />
-                                                        </ItemsPanelTemplate>
-                                                    </ItemsControl.ItemsPanel>
-                                                    <ItemsControl.Styles>
-                                                        <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
-                                                            <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
-                                                            <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
-                                                        </Style>
-                                                    </ItemsControl.Styles>
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate x:DataType="m:WorldMapMarkerItem">
-                                                            <Button Command="{Binding ((vm:MainViewModel)DataContext).SelectMarkerCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                    CommandParameter="{Binding}"
-                                                                    Background="Transparent"
-                                                                    BorderThickness="0"
-                                                                    Padding="0"
-                                                                    Cursor="Hand">
-                                                                <Border Background="{Binding BadgeBg}"
-                                                                        BorderBrush="{Binding BadgeBorder}"
-                                                                        BorderThickness="1.5"
-                                                                        CornerRadius="10"
-                                                                        Width="20" Height="20"
-                                                                        ToolTip.Tip="{Binding TooltipText}">
-                                                                    <TextBlock Text="{Binding IconRune}"
-                                                                               FontSize="10"
-                                                                               Foreground="{Binding IconColor}"
-                                                                               HorizontalAlignment="Center"
-                                                                               VerticalAlignment="Center" />
-                                                                </Border>
-                                                            </Button>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
+                                                <Canvas Width="1000" Height="1000">
+                                                    <Image Source="{Binding CurrentWorldMapBitmap}" Width="1000" Height="1000" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                    <ItemsControl ItemsSource="{Binding VisibleMapMarkers}" Width="1000" Height="1000">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <Canvas Width="1000" Height="1000" />
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.Styles>
+                                                            <Style Selector="ItemsControl > ContentPresenter" x:DataType="m:WorldMapMarkerItem">
+                                                                <Setter Property="Canvas.Left" Value="{Binding CanvasX}" />
+                                                                <Setter Property="Canvas.Top" Value="{Binding CanvasY}" />
+                                                            </Style>
+                                                        </ItemsControl.Styles>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="m:WorldMapMarkerItem">
+                                                                <Button Command="{Binding SelectCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Background="Transparent"
+                                                                        BorderThickness="0"
+                                                                        Padding="0"
+                                                                        Cursor="Hand">
+                                                                    <Border Background="{Binding BadgeBg}"
+                                                                            BorderBrush="{Binding BadgeBorder}"
+                                                                            BorderThickness="1.5"
+                                                                            CornerRadius="10"
+                                                                            Width="20" Height="20"
+                                                                            ToolTip.Tip="{Binding TooltipText}">
+                                                                        <TextBlock Text="{Binding IconRune}"
+                                                                                   FontSize="10"
+                                                                                   Foreground="{Binding IconColor}"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   VerticalAlignment="Center" />
+                                                                    </Border>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
 
-                                                <!-- Selection Reticle / Beacon -->
-                                                <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                                    <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
-                                                            Width="28" Height="28" CornerRadius="14"
-                                                            Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
-                                                        <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                                    </Border>
+                                                    <!-- Selection Reticle / Beacon -->
+                                                    <Canvas Width="1000" Height="1000" IsHitTestVisible="False" IsVisible="{Binding SelectedMapPoint, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                        <Border Canvas.Left="{Binding SelectedMapPoint.CanvasX}" Canvas.Top="{Binding SelectedMapPoint.CanvasY}"
+                                                                Width="28" Height="28" CornerRadius="14"
+                                                                Background="#40EAB308" BorderBrush="#FACC15" BorderThickness="2">
+                                                            <TextBlock Text="🎯" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                        </Border>
+                                                    </Canvas>
                                                 </Canvas>
                                             </controls:WorldMapViewer>
 

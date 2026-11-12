@@ -1480,30 +1480,38 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         {
             if (SelectedWorld.HasCustomSpawn)
             {
-                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                var marker = WorldMapMarkerItem.CreateKeyPoint(
                     "Spawn", "Bed Spawn Point", "🛏️", SelectedWorld.SpawnPoint,
-                    "#1E3A2F", "#10B981", "#34D399"));
+                    "#1E3A2F", "#10B981", "#34D399");
+                marker.SelectCommand = SelectMarkerCommand;
+                VisibleMapMarkers.Add(marker);
             }
 
             if (SelectedWorld.HasLogoutPoint)
             {
-                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                var marker = WorldMapMarkerItem.CreateKeyPoint(
                     "Logout", "Last Logout Location", "🚪", SelectedWorld.LogoutPoint,
-                    "#1E293B", "#38BDF8", "#7DD3FC"));
+                    "#1E293B", "#38BDF8", "#7DD3FC");
+                marker.SelectCommand = SelectMarkerCommand;
+                VisibleMapMarkers.Add(marker);
             }
 
             if (SelectedWorld.HasDeathPoint)
             {
-                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                var marker = WorldMapMarkerItem.CreateKeyPoint(
                     "Death", "Grave / Death Location", "💀", SelectedWorld.DeathPoint,
-                    "#3A1E1E", "#EF4444", "#F87171"));
+                    "#3A1E1E", "#EF4444", "#F87171");
+                marker.SelectCommand = SelectMarkerCommand;
+                VisibleMapMarkers.Add(marker);
             }
 
             if (SelectedWorld.HomePoint != (0f, 0f, 0f))
             {
-                VisibleMapMarkers.Add(WorldMapMarkerItem.CreateKeyPoint(
+                var marker = WorldMapMarkerItem.CreateKeyPoint(
                     "Home", "Waystone / Home Location", "🏠", SelectedWorld.HomePoint,
-                    "#2E1F3D", "#A855F7", "#C084FC"));
+                    "#2E1F3D", "#A855F7", "#C084FC");
+                marker.SelectCommand = SelectMarkerCommand;
+                VisibleMapMarkers.Add(marker);
             }
         }
 
@@ -1515,7 +1523,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 : SelectedWorld.Pins;
             foreach (var pin in pinsToShow)
             {
-                VisibleMapMarkers.Add(WorldMapMarkerItem.FromPin(pin));
+                var marker = WorldMapMarkerItem.FromPin(pin);
+                marker.SelectCommand = SelectMarkerCommand;
+                VisibleMapMarkers.Add(marker);
             }
         }
     }

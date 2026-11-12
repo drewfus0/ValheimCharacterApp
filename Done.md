@@ -513,3 +513,5 @@ To satisfy the strict constraints:
        - `🚪 Last Logout Location`
        - `💀 Grave / Death Location`
        - `🏠 Home / Waystone Point`
+   - [x] **Safe Direct Model Command Binding**:
+     - Exposed `SelectCommand` directly on `WorldMapMarkerItem` and consolidated map layers under a single root canvas inside `WorldMapViewer`, preventing runtime type resolution failures (`ArgumentException: Unable to resolve type vm:MainViewModel`) when instantiating marker button templates in compiled Avalonia XAML upon switching to the Map tab.
