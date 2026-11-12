@@ -515,3 +515,5 @@ To satisfy the strict constraints:
        - `🏠 Home / Waystone Point`
    - [x] **Safe Direct Model Command Binding**:
      - Exposed `SelectCommand` directly on `WorldMapMarkerItem` and consolidated map layers under a single root canvas inside `WorldMapViewer`, preventing runtime type resolution failures (`ArgumentException: Unable to resolve type vm:MainViewModel`) when instantiating marker button templates in compiled Avalonia XAML upon switching to the Map tab.
+   - [x] **Center-Preserving Window Resize**:
+     - Updated `WorldMapViewer.ArrangeOverride` to calculate viewport dimension deltas ($\Delta W / 2, \Delta H / 2$) during window resize and adjust `PanOffsetX` and `PanOffsetY` proportionally, ensuring the content point at the center of the viewport remains anchored in the center regardless of zoom level or window dimensions.

@@ -110,19 +110,48 @@ public sealed class WorldMapViewer : Panel
 
     protected override Size ArrangeOverride(Size finalSize)
     {
-        _lastArrangeSize = finalSize;
+        if (finalSize.Width < 10 || finalSize.Height < 10)
+        {
+            return finalSize;
+        }
+
+        if (!_hasInitializedExtent)
+        {
+            if (finalSize.Width > 50 && finalSize.Height > 50)
+            {
+                _hasInitializedExtent = true;
+                _lastArrangeSize = finalSize;
+                ResetView(finalSize.Width, finalSize.Height);
+            }
+        }
+        else if (_lastArrangeSize.Width > 10 && _lastArrangeSize.Height > 10)
+        {
+            double deltaW = finalSize.Width - _lastArrangeSize.Width;
+            double deltaH = finalSize.Height - _lastArrangeSize.Height;
+            if (Math.Abs(deltaW) > 0.05 || Math.Abs(deltaH) > 0.05)
+            {
+                // Preserve the center point on window resize
+                PanOffsetX += deltaW / 2.0;
+                PanOffsetY += deltaH / 2.0;
+                if (_isPanning)
+                {
+                    _panStartOffset = new Point(_panStartOffset.X + deltaW / 2.0, _panStartOffset.Y + deltaH / 2.0);
+                }
+                ApplyTransform();
+                _lastArrangeSize = finalSize;
+            }
+        }
+        else
+        {
+            _lastArrangeSize = finalSize;
+        }
+
         var contentRect = new Rect(0, 0, ContentSize, ContentSize);
         foreach (var child in Children)
         {
             child.RenderTransformOrigin = new RelativePoint(0, 0, RelativeUnit.Absolute);
             child.RenderTransform = _transformGroup;
             child.Arrange(contentRect);
-        }
-
-        if (!_hasInitializedExtent && finalSize.Width > 50 && finalSize.Height > 50)
-        {
-            _hasInitializedExtent = true;
-            ResetView(finalSize.Width, finalSize.Height);
         }
 
         return finalSize;
