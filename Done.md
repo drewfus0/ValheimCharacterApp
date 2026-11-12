@@ -465,7 +465,7 @@ To satisfy the strict constraints:
    - [x] **Comprehensive Project Documentation (`README.md`)**:
      - Complete feature breakdown with icons for Overview, 8×5 Inventory, Forge of Potential Oracle, Skills, Drop Counters with Star Grouping, Build Resources Planner with station upgrades, Achievements & Lore, World Explorer, and Save Folder Access.
      - Documented Safe Read-Only Guarantee, zero-dependency standalone execution, prerequisites, and build/publish instructions for Option 2.
-     - Added dedicated Sources, References & Acknowledgements section crediting and thanking upstream projects and open-source references (Melichor/ValheimSaveParser, jensbrak/Norn, Avalonia UI, CommunityToolkit, and Iron Gate Studio).
+     - Added dedicated Sources, References & Acknowledgements section crediting and thanking upstream projects and open-source references (Melichor/ValheimSaveParser, jensbrak/Norn, Valheim-Modding/Jotunn, Avalonia UI, CommunityToolkit, and Iron Gate Studio).
    - [x] **PowerShell Publish Automation Script (`scripts/publish.ps1`)**:
      - Single-command local release publisher running Option 2 (`dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`) and reporting output paths and binary size.
    - [x] **License**: Added standard permissive MIT `LICENSE` file.

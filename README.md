@@ -162,6 +162,8 @@ Valheim Character Vault stands on the shoulders of the passionate Valheim moddin
   - Invaluable reference for Valheim `.fch` binary deserialization, creature pseudo-drop counter mechanics (`m_pseudoDropCounters` formulas and guaranteed drop thresholds), achievement evaluation criteria, and the deterministic PRNG algorithms powering the Ashlands *Forge of Potential* upgrade oracle.
 - **[jensbrak/Norn](https://github.com/jensbrak/Norn)** by **[jensbrak](https://github.com/jensbrak)**
   - Excellent open-source reference for Valheim world save data structures, unpacking circular fog-of-war exploration masks (`mapBytes` / `Explored` and `ExploredOthers` byte streams), and coordinate transformations for player pins and world markers.
+- **[Valheim-Modding/Jotunn](https://github.com/Valheim-Modding/Jotunn)**
+  - The premier Valheim modding library and API; an indispensable reference for Valheim game data structures, prefab naming conventions, piece tables, localization token mappings, and item definitions.
 - **[AvaloniaUI/Avalonia](https://github.com/AvaloniaUI/Avalonia)**
   - The powerful, hardware-accelerated cross-platform UI framework that makes a responsive, zero-dependency dark Viking desktop experience possible across Windows and Linux.
 - **[CommunityToolkit / .NET](https://github.com/CommunityToolkit/dotnet)**
