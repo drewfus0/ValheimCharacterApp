@@ -594,6 +594,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             ? _allCharacterFiles
             : _allCharacterFiles.Where(f =>
                 RemoveDiacritics(f.Name).Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                RemoveDiacritics(f.StorageLabel).Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 RemoveDiacritics(f.Path).Contains(query, StringComparison.OrdinalIgnoreCase));
 
         foreach (var file in matches)

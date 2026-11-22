@@ -531,3 +531,10 @@ To satisfy the strict constraints:
       - Moved `RenderTransformOrigin="50%,50%"` and `RenderTransform="{Binding MarkerScaleTransform}"` directly onto the marker `Button` element (`Classes="map-marker"`) instead of the child `Border`.
       - Suppressed Avalonia's unstyled default `Button:pointerover` content presenter background, which previously expanded to $80\times 80\text{px}$ (4x the marker's size) at 4x zoom due to unscaled button bounds inside the zoomed canvas.
       - Styled a dedicated, crisp circular hover overlay (`Border.marker-hover`) with smooth opacity transitions (`DoubleTransition`), perfectly matching the $20\text{px}$ marker badge geometry across all zoom scales without oversized square artifacts.
+- [x] **Milestone 23: Columnar Character Picker Dropdown (Name, Last Save, Cloud/Local)**:
+    - [x] **Cloud vs. Local Save Classification (`Services/CharacterFileService.cs`)**:
+      - Extended `CharacterFileEntry` with `IsCloud`, `LastSaveDisplay`, `StorageLabel`, styled badge properties (`☁ Cloud` vs `💻 Local`), and detailed `TooltipText`.
+      - Tagged Steam Cloud (`userdata/<id>/892970/remote/characters`) saves as `Cloud` and local `IronGate/Valheim/characters*` saves as `Local` across Windows and Linux discovery paths.
+    - [x] **Aligned 3-Column Dropdown & Selection Template (`Views/MainWindow.axaml`, `ViewModels/MainViewModel.cs`)**:
+      - Replaced the single-line character dropdown with a 3-column `Grid` layout (`Name` | `Last Save` | `Cloud/Local`) with stretched `ComboBoxItem` alignment, monospace timestamp formatting (`yyyy-MM-dd HH:mm`), and color-coded Cloud/Local pills.
+      - Added a compact `SelectionBoxItemTemplate` for the closed dropdown and expanded fuzzy search filtering to also match `"cloud"` and `"local"`.

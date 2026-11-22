@@ -70,6 +70,12 @@
             <Setter Property="Margin" Value="0,0,6,6" />
             <Setter Property="Cursor" Value="Hand" />
         </Style>
+
+        <!-- Character Picker Dropdown Columnar Item Styling -->
+        <Style Selector="ComboBox.character-picker ComboBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
     </Window.Styles>
 
     <Window.Resources>
@@ -122,14 +128,77 @@
                              VerticalAlignment="Center"
                              ToolTip.Tip="Fuzzy search character saves (ignores accents/diacritics)" />
 
-                    <ComboBox ItemsSource="{Binding FilteredCharacterFiles}"
+                    <ComboBox Classes="character-picker"
+                              ItemsSource="{Binding FilteredCharacterFiles}"
                               SelectedItem="{Binding SelectedFile}"
-                              Width="240"
+                              Width="320"
                               Background="#1E2532"
                               BorderBrush="{StaticResource BorderMutedBrush}">
+                        <ComboBox.SelectionBoxItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               Foreground="#F1F5F9"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding LastSaveDisplay}"
+                                               Foreground="#94A3B8"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0" />
+                                    <Border Grid.Column="2"
+                                            Background="{Binding StorageBadgeBackground}"
+                                            BorderBrush="{Binding StorageBadgeBorder}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="5,1"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StorageBadgeText}"
+                                                   Foreground="{Binding StorageBadgeForeground}"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ComboBox.SelectionBoxItemTemplate>
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding DisplayName}" />
+                                <Grid ColumnDefinitions="*,126,76"
+                                      MinWidth="410"
+                                      ToolTip.Tip="{Binding TooltipText}">
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               Foreground="#F1F5F9"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,12,0" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding LastSaveDisplay}"
+                                               Foreground="#94A3B8"
+                                               FontSize="11.5"
+                                               FontFamily="Consolas, Menlo, monospace"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0" />
+                                    <Border Grid.Column="2"
+                                            Background="{Binding StorageBadgeBackground}"
+                                            BorderBrush="{Binding StorageBadgeBorder}"
+                                            BorderThickness="1"
+                                            CornerRadius="4"
+                                            Padding="6,2"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StorageBadgeText}"
+                                                   Foreground="{Binding StorageBadgeForeground}"
+                                                   FontSize="10.5"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" />
+                                    </Border>
+                                </Grid>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>

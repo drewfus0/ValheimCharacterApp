@@ -9,9 +9,16 @@ namespace ValheimCharacterApp.Services;
 
 public sealed class CharacterFileService
 {
-    public record CharacterFileEntry(string Name, string Path, DateTime LastModified, long SizeBytes)
+    public record CharacterFileEntry(string Name, string Path, DateTime LastModified, long SizeBytes, bool IsCloud = false)
     {
         public string DisplayName => $"{Name} ({LastModified:yyyy-MM-dd HH:mm})";
+        public string LastSaveDisplay => $"{LastModified:yyyy-MM-dd HH:mm}";
+        public string StorageLabel => IsCloud ? "Cloud" : "Local";
+        public string StorageBadgeText => IsCloud ? "☁ Cloud" : "💻 Local";
+        public string StorageBadgeBackground => IsCloud ? "#162A3E" : "#1F2937";
+        public string StorageBadgeBorder => IsCloud ? "#0284C7" : "#475569";
+        public string StorageBadgeForeground => IsCloud ? "#38BDF8" : "#CBD5E1";
+        public string TooltipText => $"{Name}\nLast Save: {LastModified:yyyy-MM-dd HH:mm:ss}\nStorage: {StorageLabel}\nFile: {Path}";
     }
 
     public static List<CharacterFileEntry> DiscoverCharacterFiles()
@@ -19,7 +26,7 @@ public sealed class CharacterFileService
         var found = new List<CharacterFileEntry>();
         var scannedPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        void ScanDirectory(string dir)
+        void ScanDirectory(string dir, bool isCloud)
         {
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir) || !scannedPaths.Add(dir)) return;
 
@@ -31,7 +38,7 @@ public sealed class CharacterFileService
                     var fi = new FileInfo(file);
                     string charName = Path.GetFileNameWithoutExtension(fi.Name);
 
-                    found.Add(new CharacterFileEntry(charName, fi.FullName, fi.LastWriteTime, fi.Length));
+                    found.Add(new CharacterFileEntry(charName, fi.FullName, fi.LastWriteTime, fi.Length, isCloud));
                 }
             }
             catch
@@ -44,8 +51,8 @@ public sealed class CharacterFileService
         string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (!string.IsNullOrEmpty(userProfile))
         {
-            ScanDirectory(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters"));
-            ScanDirectory(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters_local"));
+            ScanDirectory(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters"), isCloud: false);
+            ScanDirectory(Path.Combine(userProfile, "AppData", "LocalLow", "IronGate", "Valheim", "characters_local"), isCloud: false);
         }
 
         // 2. Windows Steam userdata
@@ -66,7 +73,7 @@ public sealed class CharacterFileService
                     foreach (var userDir in Directory.GetDirectories(sBase))
                     {
                         string charDir = Path.Combine(userDir, "892970", "remote", "characters");
-                        ScanDirectory(charDir);
+                        ScanDirectory(charDir, isCloud: true);
                     }
                 }
                 catch { }
@@ -77,8 +84,8 @@ public sealed class CharacterFileService
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (!string.IsNullOrEmpty(home))
         {
-            ScanDirectory(Path.Combine(home, ".config", "unity3d", "IronGate", "Valheim", "characters"));
-            ScanDirectory(Path.Combine(home, ".config", "unity3d", "IronGate", "Valheim", "characters_local"));
+            ScanDirectory(Path.Combine(home, ".config", "unity3d", "IronGate", "Valheim", "characters"), isCloud: false);
+            ScanDirectory(Path.Combine(home, ".config", "unity3d", "IronGate", "Valheim", "characters_local"), isCloud: false);
 
             string[] linuxSteamBases =
             {
@@ -94,7 +101,7 @@ public sealed class CharacterFileService
                     {
                         foreach (var uDir in Directory.GetDirectories(ls))
                         {
-                            ScanDirectory(Path.Combine(uDir, "892970", "remote", "characters"));
+                            ScanDirectory(Path.Combine(uDir, "892970", "remote", "characters"), isCloud: true);
                         }
                     }
                     catch { }
