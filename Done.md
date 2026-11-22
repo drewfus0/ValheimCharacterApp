@@ -538,3 +538,6 @@ To satisfy the strict constraints:
     - [x] **Aligned 3-Column Dropdown & Selection Template (`Views/MainWindow.axaml`, `ViewModels/MainViewModel.cs`)**:
       - Replaced the single-line character dropdown with a 3-column `Grid` layout (`Name` | `Last Save` | `Cloud/Local`) with stretched `ComboBoxItem` alignment, monospace timestamp formatting (`yyyy-MM-dd HH:mm`), and color-coded Cloud/Local pills.
       - Added a compact `SelectionBoxItemTemplate` for the closed dropdown and expanded fuzzy search filtering to also match `"cloud"` and `"local"`.
+- [x] **Milestone 24: Accurate Remote Server World-Name Correlation (`Services/FchParser.cs`)**:
+    - Fixed an issue where remote/friend server names from `m_knownWorlds` (such as `FinalVoyage`) were mismatched to ancient, barely explored `MapVer 3–4` worlds instead of the active `MapVer 8` server map record.
+    - Updated `PopulateStats` world correlation to restrict `m_knownWorlds` matching to modern map records (`MapVer >= 7`), prioritized by highest `MapVersion` and personal exploration/pin activity descending against unmatched `knownWorlds` sorted by playtime descending.

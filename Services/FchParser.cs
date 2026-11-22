@@ -871,14 +871,27 @@ public static partial class FchParser
             }
         }
 
-        // 3. For any worlds still named "World {id}" (unresolved from .fwl), correlate with remaining knownWorlds
-        var unresolvedWorlds = profile.Worlds.Where(w => w.WorldName.StartsWith("World ", StringComparison.OrdinalIgnoreCase)).ToList();
-        var unmatchedKnown = knownWorlds.Where(kvp => !matchedKnownWorlds.Contains(kvp.Key)).ToList();
+        // 3. For any worlds still named "World {id}" (unresolved from .fwl, e.g. dedicated/friend servers),
+        // correlate with remaining knownWorlds.
+        // Note: Valheim only began recording m_knownWorlds in SaveVersion >= 38 (MapVer >= 7; MapVer == 8 in Deep North/1.0+).
+        // Prioritize the newest MapVersion and highest personal exploration/activity, matched against playtime descending,
+        // so ancient pre-stat worlds (MapVer <= 6) do not steal names from recently played servers.
+        var unresolvedCandidates = profile.Worlds
+            .Where(w => w.WorldName.StartsWith("World ", StringComparison.OrdinalIgnoreCase) && (w.MapData?.Version ?? 0) >= 7)
+            .OrderByDescending(w => w.MapData?.Version ?? 0)
+            .ThenByDescending(w => (w.MapData?.OwnExploredCount ?? 0) + (w.Pins.Count * 50))
+            .ThenByDescending(w => w.MapData?.OthersExploredCount ?? 0)
+            .ToList();
 
-        for (int i = 0; i < Math.Min(unresolvedWorlds.Count, unmatchedKnown.Count); i++)
+        var unmatchedKnown = knownWorlds
+            .Where(kvp => !matchedKnownWorlds.Contains(kvp.Key))
+            .OrderByDescending(kvp => kvp.Value)
+            .ToList();
+
+        for (int i = 0; i < Math.Min(unresolvedCandidates.Count, unmatchedKnown.Count); i++)
         {
-            unresolvedWorlds[i].WorldName = unmatchedKnown[i].Key;
-            unresolvedWorlds[i].PlayTimeHours = unmatchedKnown[i].Value / 3600f;
+            unresolvedCandidates[i].WorldName = unmatchedKnown[i].Key;
+            unresolvedCandidates[i].PlayTimeHours = unmatchedKnown[i].Value / 3600f;
             matchedKnownWorlds.Add(unmatchedKnown[i].Key);
         }
 
