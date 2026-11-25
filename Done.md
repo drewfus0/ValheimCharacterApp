@@ -557,3 +557,6 @@ To satisfy the strict constraints:
     - [x] **Status Filter & Visual Badges (`Views/MainWindow.axaml`)**:
       - Added `BuildStatusFilters` dropdown (`All Statuses`, `Unlocked Only`, `Locked Only`, `Built Before`, `Unlocked (Not Built)`) to the Build catalog filter bar.
       - Added `✓ Unlocked` / `🔒 Locked`, `🔨 Built ×N`, and `Not Built` badges on each piece card, subtly dimming locked pieces.
+- [x] **Milestone 27: Two-Row Responsive Hero Status Header (`Views/MainWindow.axaml`)**:
+    - Refactored the top character status bar into a two-row layout so Guardian Power and long Active Food buff names never collide with the character identity, vitals bars, or survival badges.
+    - Row 0 holds Character Identity on the left and Vitals + Alive/Deaths badges on the right; Row 1 is a dedicated full-width wrapping buff strip (`⚡ Power` + `🍖 Active Foods` with a `"None"` fallback when empty).

@@ -219,114 +219,126 @@
         </Border>
 
         <!-- ================= HERO STATUS HEADER ================= -->
-        <Border Grid.Row="1" Background="{StaticResource BgCardHoverBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,0,0,1" Padding="20,12"
+        <Border Grid.Row="1" Background="{StaticResource BgCardHoverBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="0,0,0,1" Padding="20,10"
                 IsVisible="{Binding Profile, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <Grid ColumnDefinitions="Auto,*,Auto">
-                
-                <!-- Character Avatar & Basics -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-                    <Border Width="52" Height="52" CornerRadius="26" Background="#141923" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="2">
-                        <TextBlock Text="ᛟ" FontSize="26" Foreground="{StaticResource VikingGoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <SelectableTextBlock Text="{Binding Profile.Name}" FontSize="22" FontWeight="Bold" Foreground="#F8FAFC" />
-                            <Border Background="#2B3648" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                                <SelectableTextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.CheatsBrush}" />
+            <Grid RowDefinitions="Auto,Auto">
+
+                <!-- Row 0: Character Identity + Vitals & Survival Badges -->
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+
+                    <!-- Left: Character Avatar & Basics -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                        <Border Width="48" Height="48" CornerRadius="24" Background="#141923" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="2">
+                            <TextBlock Text="ᛟ" FontSize="24" Foreground="{StaticResource VikingGoldLightBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <SelectableTextBlock Text="{Binding Profile.Name}" FontSize="20" FontWeight="Bold" Foreground="#F8FAFC" />
+                                <Border Background="#2B3648" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                                    <SelectableTextBlock Text="{Binding Profile.CheatsDisplay}" FontSize="11" Foreground="{Binding Profile.CheatsBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <WrapPanel Orientation="Horizontal">
+                                <SelectableTextBlock Text="{Binding Profile.PlayerId, StringFormat='ID: {0}'}" Foreground="#94A3B8" FontSize="11.5" Margin="0,0,14,0" />
+                                <SelectableTextBlock Text="{Binding Profile.DateCreated, StringFormat='Created: {0:yyyy-MM-dd}'}" Foreground="#94A3B8" FontSize="11.5" Margin="0,0,14,0" />
+                                <SelectableTextBlock Text="{Binding Profile.StartSeed, StringFormat='Seed: {0}'}" Foreground="#94A3B8" FontSize="11.5" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Right: Vitals Bars & Survival Badges -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center" Margin="16,0,0,0">
+                        <!-- Health, Stamina & Eitr Bars -->
+                        <StackPanel VerticalAlignment="Center" Spacing="5" Width="300">
+                            <!-- Health -->
+                            <Grid ColumnDefinitions="58,*,66">
+                                <TextBlock Grid.Column="0" Text="HEALTH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentHealth}" Maximum="{Binding Profile.MaxHealth}" Height="11" MinWidth="0" Margin="8,0" Background="#281B1F" Foreground="{StaticResource HealthRedBrush}" CornerRadius="3" />
+                                <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- Stamina -->
+                            <Grid ColumnDefinitions="58,*,66">
+                                <TextBlock Grid.Column="0" Text="STAMINA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StaminaAmberBrush}" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentStamina}" Maximum="{Binding Profile.MaxStamina}" Height="11" MinWidth="0" Margin="8,0" Background="#2A241C" Foreground="{StaticResource StaminaAmberBrush}" CornerRadius="3" />
+                                <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                            <!-- Eitr -->
+                            <Grid ColumnDefinitions="58,*,66" IsVisible="{Binding Profile.HasEitr}">
+                                <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="11" MinWidth="0" Margin="8,0" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
+                                <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Days Alive & Death Count Badges -->
+                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                            <!-- Days Alive Badge -->
+                            <Border Background="#141E2C" BorderBrush="#23354D" BorderThickness="1" CornerRadius="8" Padding="12,5" MinWidth="102" VerticalAlignment="Center"
+                                    ToolTip.Tip="{Binding Profile.DaysAliveTooltip}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                        <TextBlock Text="☀️" FontSize="11" Foreground="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="ALIVE" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <SelectableTextBlock Text="{Binding Profile.CurrentDaysAliveDisplay}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Current streak" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Death Count Badge -->
+                            <Border Background="#20151C" BorderBrush="#3D212E" BorderThickness="1" CornerRadius="8" Padding="12,5" MinWidth="92" VerticalAlignment="Center"
+                                    ToolTip.Tip="{Binding Profile.TotalDeaths, StringFormat='Total character deaths: {0:N0}'}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
+                                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                                        <TextBlock Text="💀" FontSize="11" Foreground="#FB7185" VerticalAlignment="Center" />
+                                        <TextBlock Text="DEATHS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <SelectableTextBlock Text="{Binding Profile.TotalDeaths, StringFormat='{}{0:N0}'}" FontSize="15" FontWeight="Bold" Foreground="#FB7185" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Graves planted" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
+                                </StackPanel>
                             </Border>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="14">
-                            <SelectableTextBlock Text="{Binding Profile.PlayerId, StringFormat='ID: {0}'}" Foreground="#94A3B8" FontSize="12" />
-                            <SelectableTextBlock Text="{Binding Profile.DateCreated, StringFormat='Created: {0:yyyy-MM-dd}'}" Foreground="#94A3B8" FontSize="12" />
-                            <SelectableTextBlock Text="{Binding Profile.StartSeed, StringFormat='Seed: {0}'}" Foreground="#94A3B8" FontSize="12" />
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Vitals Bars & Survival Stats -->
-                <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,0">
-                    <!-- Health, Stamina & Eitr Bars -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="6" Width="310">
-                        <!-- Health -->
-                        <Grid ColumnDefinitions="60,*,68">
-                            <TextBlock Grid.Column="0" Text="HEALTH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource HealthRedBrush}" VerticalAlignment="Center" />
-                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentHealth}" Maximum="{Binding Profile.MaxHealth}" Height="12" MinWidth="0" Margin="10,0" Background="#281B1F" Foreground="{StaticResource HealthRedBrush}" CornerRadius="3" />
-                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.HealthDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </Grid>
-                        <!-- Stamina -->
-                        <Grid ColumnDefinitions="60,*,68">
-                            <TextBlock Grid.Column="0" Text="STAMINA" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StaminaAmberBrush}" VerticalAlignment="Center" />
-                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentStamina}" Maximum="{Binding Profile.MaxStamina}" Height="12" MinWidth="0" Margin="10,0" Background="#2A241C" Foreground="{StaticResource StaminaAmberBrush}" CornerRadius="3" />
-                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.StaminaDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </Grid>
-                        <!-- Eitr -->
-                        <Grid ColumnDefinitions="60,*,68" IsVisible="{Binding Profile.HasEitr}">
-                            <TextBlock Grid.Column="0" Text="EITR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource EitrVioletBrush}" VerticalAlignment="Center" />
-                            <ProgressBar Grid.Column="1" Value="{Binding Profile.CurrentEitr}" Maximum="{Binding Profile.MaxEitr}" Height="12" MinWidth="0" Margin="10,0" Background="#261A30" Foreground="{StaticResource EitrVioletBrush}" CornerRadius="3" />
-                            <SelectableTextBlock Grid.Column="2" Text="{Binding Profile.EitrDisplay}" FontSize="11" Foreground="#CBD5E1" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- Right: Days Alive & Death Count Badges -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="18,0,0,0" VerticalAlignment="Center">
-                        <!-- Days Alive Badge -->
-                        <Border Background="#141E2C" BorderBrush="#23354D" BorderThickness="1" CornerRadius="8" Padding="12,6" MinWidth="105" VerticalAlignment="Center"
-                                ToolTip.Tip="{Binding Profile.DaysAliveTooltip}">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                    <TextBlock Text="☀️" FontSize="11" Foreground="{StaticResource SuccessGreenBrush}" VerticalAlignment="Center" />
-                                    <TextBlock Text="ALIVE" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <SelectableTextBlock Text="{Binding Profile.CurrentDaysAliveDisplay}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource SuccessGreenBrush}" HorizontalAlignment="Center" />
-                                <TextBlock Text="Current streak" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Death Count Badge -->
-                        <Border Background="#20151C" BorderBrush="#3D212E" BorderThickness="1" CornerRadius="8" Padding="12,6" MinWidth="95" VerticalAlignment="Center"
-                                ToolTip.Tip="{Binding Profile.TotalDeaths, StringFormat='Total character deaths: {0:N0}'}">
-                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                    <TextBlock Text="💀" FontSize="11" Foreground="#FB7185" VerticalAlignment="Center" />
-                                    <TextBlock Text="DEATHS" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <SelectableTextBlock Text="{Binding Profile.TotalDeaths, StringFormat='{}{0:N0}'}" FontSize="16" FontWeight="Bold" Foreground="#FB7185" HorizontalAlignment="Center" />
-                                <TextBlock Text="Graves planted" FontSize="9" Foreground="#64748B" HorizontalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
                     </StackPanel>
                 </Grid>
 
-                <!-- Active Buffs & Guardian Power -->
-                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="6" HorizontalAlignment="Right">
-                    <Border Background="#1C2638" BorderBrush="{StaticResource ValheimCyanBrush}" BorderThickness="1" CornerRadius="6" Padding="10,5">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="⚡" FontSize="14" Foreground="{StaticResource ValheimCyanBrush}" />
-                            <TextBlock Text="Power:" Foreground="#94A3B8" FontSize="12" VerticalAlignment="Center" />
-                            <SelectableTextBlock Text="{Binding Profile.GuardianPowerDisplayName}" FontWeight="SemiBold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="12" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
+                <!-- Row 1: Guardian Power & Active Food Buffs Strip (dedicated full-width wrapping row) -->
+                <Border Grid.Row="1" BorderBrush="#233044" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,8,0,0">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Guardian Power Pill -->
+                        <Border Background="#1C2638" BorderBrush="{StaticResource ValheimCyanBrush}" BorderThickness="1" CornerRadius="5" Padding="9,3" Margin="0,0,12,2" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Text="⚡" FontSize="12" Foreground="{StaticResource ValheimCyanBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="Power:" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center" />
+                                <SelectableTextBlock Text="{Binding Profile.GuardianPowerDisplayName}" FontWeight="SemiBold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="11.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
 
-                    <!-- Active Foods -->
-                    <ItemsControl ItemsSource="{Binding ActiveFoods}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <StackPanel Orientation="Horizontal" Spacing="6" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#251F2A" BorderBrush="#50375E" BorderThickness="1" CornerRadius="4" Padding="6,2">
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <TextBlock Text="🍖" FontSize="10" />
-                                        <SelectableTextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="#E2E8F0" />
-                                        <SelectableTextBlock Text="{Binding DurationDisplay}" FontSize="10" Foreground="#A78BFA" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                        <!-- Active Foods Label + Wrapping Pills -->
+                        <TextBlock Text="Active Foods:" Foreground="#94A3B8" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,8,2" />
+
+                        <ItemsControl ItemsSource="{Binding ActiveFoods}" VerticalAlignment="Center">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#251F2A" BorderBrush="#50375E" BorderThickness="1" CornerRadius="5" Padding="8,3" Margin="0,0,6,2">
+                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                            <TextBlock Text="🍖" FontSize="11" VerticalAlignment="Center" />
+                                            <SelectableTextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center" />
+                                            <SelectableTextBlock Text="{Binding DurationDisplay}" FontSize="10.5" Foreground="#A78BFA" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock Text="None" FontSize="11.5" Foreground="#64748B" FontStyle="Italic" VerticalAlignment="Center" Margin="0,0,0,2"
+                                   IsVisible="{Binding !ActiveFoods.Count}" />
+                    </WrapPanel>
+                </Border>
             </Grid>
         </Border>
 
