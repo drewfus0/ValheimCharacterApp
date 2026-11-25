@@ -541,3 +541,11 @@ To satisfy the strict constraints:
 - [x] **Milestone 24: Accurate Remote Server World-Name Correlation (`Services/FchParser.cs`)**:
     - Fixed an issue where remote/friend server names from `m_knownWorlds` (such as `FinalVoyage`) were mismatched to ancient, barely explored `MapVer 3–4` worlds instead of the active `MapVer 8` server map record.
     - Updated `PopulateStats` world correlation to restrict `m_knownWorlds` matching to modern map records (`MapVer >= 7`), prioritized by highest `MapVersion` and personal exploration/pin activity descending against unmatched `knownWorlds` sorted by playtime descending.
+- [x] **Milestone 25: Concise Tab Names & Dedicated Achievements / Lore Compendium Tabs**:
+    - [x] **Streamlined Tab Bar (`Views/MainWindow.axaml`)**:
+      - Shortened tab labels to save horizontal space: `🎒 Inventory`, `⚔ Skills`, `📊 Stats`, `🎲 Drops`, `🏆 Achievements`, `📜 Lore`, `🌍 Maps`, `🧱 Build`.
+    - [x] **Dedicated `🏆 Achievements` Tab (`Models/CompendiumModels.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+      - Added a dedicated left summary sidebar displaying overall completion percentage & bar, unlocked vs. remaining counters, per-category progress bars (`AchievementCategorySummaries`), and top-5 **Closest to Unlocking** highlights alongside the full-width filterable achievement checklist.
+    - [x] **Dedicated `📜 Lore` Compendium Tab (`Models/CompendiumModels.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+      - Left panel: Runestones & Raven Tutorials switcher (`ᚱ Runestones` / `🐦 Raven Tutorials`) with dynamic runestone category filter and full-text search.
+      - Right panel: Discovery & Collection Tracker with sub-tabs for **🏆 Trophies** (collected vs. missing against canonical `ValheimGameData.Trophies` with progress bar & biome badges), **🗺️ Biomes & Milestones** (visited biomes + world keys/uniques), and **🧪 Materials & Recipes** (searchable localized unlocked materials & recipes).

@@ -485,8 +485,8 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- TAB 2: EQUIPMENT & INVENTORY -->
-            <TabItem Header="🎒 Equipment &amp; Bag">
+            <!-- TAB 2: INVENTORY -->
+            <TabItem Header="🎒 Inventory">
                 <Grid ColumnDefinitions="260,*,320" Margin="0,12,0,0">
                     
                     <!-- LEFT COLUMN: Equipped Gear Paper-Doll & Hotbar -->
@@ -826,7 +826,7 @@
             </TabItem>
 
             <!-- TAB 3: SKILLS -->
-            <TabItem Header="⚔ Skills &amp; Progression">
+            <TabItem Header="⚔ Skills">
                 <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
                     
                     <!-- Skill Search & Summary -->
@@ -923,8 +923,8 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 4: STATISTICS EXPLORER -->
-            <TabItem Header="📊 Statistics Explorer">
+            <!-- TAB 4: STATS -->
+            <TabItem Header="📊 Stats">
                 <Grid RowDefinitions="Auto,Auto,*" Margin="0,12,0,0">
                     
                     <!-- Stat Difficulty & Search Controls -->
@@ -1040,8 +1040,8 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 5: RARE CREATURE DROP COUNTERS -->
-            <TabItem Header="🎲 Drop Counters">
+            <!-- TAB 5: DROPS -->
+            <TabItem Header="🎲 Drops">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" Margin="0,12,0,0">
 
                     <!-- Row 0: KPI Summary Cards -->
@@ -1309,7 +1309,8 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="🏆 Achievements &amp; Lore">
+            <!-- TAB 6: ACHIEVEMENTS -->
+            <TabItem Header="🏆 Achievements">
                 <TabItem.Styles>
                     <Style Selector="Border.spoiler-target.blurred">
                         <Setter Property="Effect">
@@ -1320,12 +1321,81 @@
                         <Setter Property="Effect" Value="{x:Null}" />
                     </Style>
                 </TabItem.Styles>
-                <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
-                    
-                    <!-- LEFT COLUMN: Achievements with Part Breakdowns -->
-                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,8,0">
+                <Grid ColumnDefinitions="310,*" Margin="0,12,0,0">
+
+                    <!-- LEFT SIDEBAR: Overall Progress, Category Breakdown & Closest to Unlocking -->
+                    <ScrollViewer Grid.Column="0" Margin="0,0,10,0">
+                        <StackPanel Spacing="10">
+
+                            <!-- Overall Completion Card -->
+                            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="8">
+                                    <SelectableTextBlock Text="OVERALL COMPLETION" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <SelectableTextBlock Grid.Column="0" Text="{Binding AchievementCompletionPercent, StringFormat='{}{0}%'}" FontSize="28" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
+                                            <SelectableTextBlock Text="{Binding AchievementCompletedCount, StringFormat='✓ {0} Unlocked'}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessGreenBrush}" HorizontalAlignment="Right" />
+                                            <SelectableTextBlock Text="{Binding AchievementLockedCount, StringFormat='○ {0} Remaining'}" FontSize="11" Foreground="#94A3B8" HorizontalAlignment="Right" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ProgressBar Value="{Binding AchievementCompletionPercent}" Maximum="100" Height="7" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="3" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Category Breakdown Card -->
+                            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="8">
+                                    <SelectableTextBlock Text="CATEGORY PROGRESS" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <ItemsControl ItemsSource="{Binding AchievementCategorySummaries}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:AchievementCategorySummary">
+                                                <StackPanel Spacing="3" Margin="0,0,0,7">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <SelectableTextBlock Grid.Column="0" Text="{Binding Category}" FontSize="11" FontWeight="SemiBold" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis" />
+                                                        <SelectableTextBlock Grid.Column="1" Text="{Binding CountDisplay}" FontSize="11" FontWeight="Bold" Foreground="{Binding AccentColor}" />
+                                                    </Grid>
+                                                    <ProgressBar Value="{Binding Percent}" Maximum="100" Height="4" Background="#1D2838" Foreground="{Binding AccentColor}" CornerRadius="2" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Closest to Unlocking Card -->
+                            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14"
+                                    IsVisible="{Binding ClosestAchievements.Count}">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Spacing="2">
+                                        <SelectableTextBlock Text="CLOSEST TO UNLOCKING" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                        <TextBlock Text="In-progress milestones nearest to completion" FontSize="10" Foreground="#64748B" />
+                                    </StackPanel>
+                                    <ItemsControl ItemsSource="{Binding ClosestAchievements}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:AchievementItem">
+                                                <Border Background="#141C28" BorderBrush="#263346" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,6">
+                                                    <StackPanel Spacing="4">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <SelectableTextBlock Grid.Column="0" Text="{Binding Title}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                            <SelectableTextBlock Grid.Column="1" Text="{Binding ProgressPercent, StringFormat='{}{0}%'}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                        </Grid>
+                                                        <SelectableTextBlock Text="{Binding ProgressDisplay}" FontSize="10" Foreground="#94A3B8" />
+                                                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="4" Background="#1D2838" Foreground="{StaticResource ValheimCyanBrush}" CornerRadius="2" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- MAIN AREA: Achievements List with Filters & Detailed Checklists -->
+                    <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                         <Grid RowDefinitions="Auto,Auto,*">
-                            
+
                             <!-- Header & Summary -->
                             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
                                 <StackPanel Grid.Column="0" Spacing="2">
@@ -1341,7 +1411,7 @@
                                     <ComboBox Grid.Column="0"
                                               ItemsSource="{Binding AchievementStatusFilters}"
                                               SelectedItem="{Binding SelectedAchievementStatus}"
-                                              Width="120"
+                                              Width="130"
                                               Background="#1E2532"
                                               BorderBrush="{StaticResource BorderMutedBrush}"
                                               ToolTip.Tip="Filter by status (All, In Progress, Completed)" />
@@ -1351,7 +1421,7 @@
                                               Content="Show Hidden / Secret"
                                               FontSize="11"
                                               Foreground="#CBD5E1"
-                                              Margin="10,0"
+                                              Margin="12,0"
                                               VerticalAlignment="Center"
                                               ToolTip.Tip="Toggle displaying secret/hidden achievements" />
 
@@ -1389,7 +1459,7 @@
                                     <DataTemplate x:DataType="m:AchievementItem">
                                         <Border Classes="achievement-card" Background="{Binding TileBackground}" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1.5" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
                                             <Grid ColumnDefinitions="Auto,*">
-                                                
+
                                                 <!-- Left: Official In-Game Achievement Icon with spoiler-blur and fallback -->
                                                 <Border Grid.Column="0"
                                                         Width="48" Height="48"
@@ -1422,10 +1492,10 @@
 
                                                 <!-- Right: Header, Description, Progress, and Parts Breakdown -->
                                                 <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto">
-                                                    
+
                                                     <!-- Top Row: Title, Badges, Progress, Reveal Button -->
                                                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto">
-                                                        
+
                                                         <!-- Title & Badges & Description (Blurred if secret and unrevealed) -->
                                                         <Border Grid.Column="0" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
                                                             <StackPanel VerticalAlignment="Center" Spacing="2">
@@ -1466,93 +1536,134 @@
                                                         </Button>
                                                     </Grid>
 
-                                                <!-- Middle: Progress Bar -->
-                                                <Border Grid.Row="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
-                                                    <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
-                                                </Border>
+                                                    <!-- Middle: Progress Bar -->
+                                                    <Border Grid.Row="1" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                        <ProgressBar Value="{Binding ProgressPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource SuccessGreenBrush}" CornerRadius="2" Margin="0,8,0,4" />
+                                                    </Border>
 
-                                                <!-- Bottom: Structured Breakdown of Component Parts -->
-                                                <Border Grid.Row="2" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
-                                                    <StackPanel Margin="0,4,0,0">
-                                                        <ItemsControl ItemsSource="{Binding DisplayedParts}" IsVisible="{Binding HasParts}">
-                                                            <ItemsControl.ItemsPanel>
-                                                                <ItemsPanelTemplate>
-                                                                    <WrapPanel Orientation="Horizontal" />
-                                                                </ItemsPanelTemplate>
-                                                            </ItemsControl.ItemsPanel>
-                                                            <ItemsControl.ItemTemplate>
-                                                                <DataTemplate x:DataType="m:AchievementPartItem">
-                                                                    <Border Background="{Binding BadgeBackground}"
-                                                                            BorderBrush="{Binding BadgeBorderBrush}"
-                                                                            BorderThickness="1"
-                                                                            CornerRadius="4"
-                                                                            Padding="6,3"
-                                                                            Margin="0,0,6,6"
-                                                                            ToolTip.Tip="{Binding TooltipText}">
-                                                                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                                                            <TextBlock Text="{Binding BadgeIcon}"
-                                                                                       FontSize="10"
-                                                                                       FontWeight="Bold"
-                                                                                       Foreground="{Binding BadgeForeground}"
-                                                                                       VerticalAlignment="Center" />
-                                                                            <SelectableTextBlock Text="{Binding DisplayText}"
-                                                                                                 FontSize="10"
-                                                                                                 FontWeight="SemiBold"
-                                                                                                 Foreground="{Binding BadgeForeground}"
-                                                                                                 VerticalAlignment="Center" />
-                                                                        </StackPanel>
-                                                                    </Border>
-                                                                </DataTemplate>
-                                                            </ItemsControl.ItemTemplate>
-                                                        </ItemsControl>
+                                                    <!-- Bottom: Structured Breakdown of Component Parts -->
+                                                    <Border Grid.Row="2" Classes="spoiler-target" Classes.blurred="{Binding IsBlurred}" Background="Transparent">
+                                                        <StackPanel Margin="0,4,0,0">
+                                                            <ItemsControl ItemsSource="{Binding DisplayedParts}" IsVisible="{Binding HasParts}">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <WrapPanel Orientation="Horizontal" />
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="m:AchievementPartItem">
+                                                                        <Border Background="{Binding BadgeBackground}"
+                                                                                BorderBrush="{Binding BadgeBorderBrush}"
+                                                                                BorderThickness="1"
+                                                                                CornerRadius="4"
+                                                                                Padding="6,3"
+                                                                                Margin="0,0,6,6"
+                                                                                ToolTip.Tip="{Binding TooltipText}">
+                                                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding BadgeIcon}"
+                                                                                           FontSize="10"
+                                                                                           FontWeight="Bold"
+                                                                                           Foreground="{Binding BadgeForeground}"
+                                                                                           VerticalAlignment="Center" />
+                                                                                <SelectableTextBlock Text="{Binding DisplayText}"
+                                                                                                     FontSize="10"
+                                                                                                     FontWeight="SemiBold"
+                                                                                                     Foreground="{Binding BadgeForeground}"
+                                                                                                     VerticalAlignment="Center" />
+                                                                            </StackPanel>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
 
-                                                        <!-- Expand / Collapse Toggle for Large Checklists -->
-                                                        <Button Classes="chip-action"
-                                                                IsVisible="{Binding HasExpandableParts}"
-                                                                Command="{Binding TogglePartsExpandedCommand}"
-                                                                Content="{Binding ExpandPartsButtonText}"
-                                                                HorizontalAlignment="Left"
-                                                                Margin="0,2,0,0" />
+                                                            <!-- Expand / Collapse Toggle for Large Checklists -->
+                                                            <Button Classes="chip-action"
+                                                                    IsVisible="{Binding HasExpandableParts}"
+                                                                    Command="{Binding TogglePartsExpandedCommand}"
+                                                                    Content="{Binding ExpandPartsButtonText}"
+                                                                    HorizontalAlignment="Left"
+                                                                    Margin="0,2,0,0" />
 
-                                                        <!-- Fallback Text Breakdown if no individual parts are defined -->
-                                                        <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">
-                                                            <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                                                        </Border>
-                                                    </StackPanel>
-                                                </Border>
+                                                            <!-- Fallback Text Breakdown if no individual parts are defined -->
+                                                            <Border Background="#111822" CornerRadius="4" Padding="8,5" IsVisible="{Binding !HasParts}">
+                                                                <SelectableTextBlock Text="{Binding BreakdownSummary}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </Grid>
                                             </Grid>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
+                                        </Border>
+                                    </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
                         </Grid>
                     </Border>
+                </Grid>
+            </TabItem>
 
-                    <!-- RIGHT COLUMN: Compendium Runestones & Texts (Properly localized, no raw keys) -->
-                    <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="8,0,0,0">
+            <!-- TAB 7: LORE & COMPENDIUM -->
+            <TabItem Header="📜 Lore">
+                <Grid ColumnDefinitions="*,450" Margin="0,12,0,0">
+
+                    <!-- LEFT COLUMN: Runestones & Raven Tutorials -->
+                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,10,0">
                         <Grid RowDefinitions="Auto,Auto,*">
-                            
-                            <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,8">
-                                <SelectableTextBlock Text="COMPENDIUM RUNESTONES &amp; LORE TABLETS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
-                                <SelectableTextBlock Text="Ancient inscriptions, tutorials, and runestone verses discovered in the wild" FontSize="11" Foreground="#64748B" />
-                            </StackPanel>
 
-                            <!-- Compendium Search Box -->
-                            <TextBox Grid.Row="1"
-                                     Text="{Binding CompendiumSearchQuery}"
-                                     Watermark="🔍 Search runestones and lore inscriptions..."
-                                     Background="#1A222F"
-                                     BorderBrush="{StaticResource BorderMutedBrush}"
-                                     Margin="0,0,0,10" />
+                            <!-- Header & Sub-Tab Toggle -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <SelectableTextBlock Text="RUNESTONES &amp; RAVEN LORE" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="{Binding LoreTextSummary}" FontSize="11" Foreground="#94A3B8" />
+                                </StackPanel>
 
-                            <ScrollViewer Grid.Row="2">
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                    <Button Content="ᚱ Runestones"
+                                            Command="{Binding SetLoreTextSubTabCommand}"
+                                            CommandParameter="Runestones"
+                                            Background="#1E293B"
+                                            BorderBrush="{StaticResource VikingGoldBrush}"
+                                            BorderThickness="1"
+                                            Foreground="#F8FAFC"
+                                            FontSize="11"
+                                            Padding="10,5" />
+                                    <Button Content="🐦 Raven Tutorials"
+                                            Command="{Binding SetLoreTextSubTabCommand}"
+                                            CommandParameter="Tutorials"
+                                            Background="#1E293B"
+                                            BorderBrush="{StaticResource BorderMutedBrush}"
+                                            BorderThickness="1"
+                                            Foreground="#E2E8F0"
+                                            FontSize="11"
+                                            Padding="10,5" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Search & Runestone Category Filter -->
+                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                                <TextBox Grid.Column="0"
+                                         Classes="clearButton"
+                                         Text="{Binding CompendiumSearchQuery}"
+                                         Watermark="🔍 Search runestones, inscriptions, and raven tips..."
+                                         Background="#1A222F"
+                                         BorderBrush="{StaticResource BorderMutedBrush}" />
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding RunestoneCategories}"
+                                          SelectedItem="{Binding SelectedRunestoneCategory}"
+                                          IsVisible="{Binding IsLoreRunestonesSelected}"
+                                          Width="150"
+                                          Margin="8,0,0,0"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}"
+                                          ToolTip.Tip="Filter runestones by category" />
+                            </Grid>
+
+                            <!-- Runestones List -->
+                            <ScrollViewer Grid.Row="2" IsVisible="{Binding IsLoreRunestonesSelected}">
                                 <ItemsControl ItemsSource="{Binding FilteredRunestones}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="m:LoreTextItem">
                                             <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
                                                 <StackPanel Spacing="6">
-                                                    <!-- Title & Category Badge -->
                                                     <Grid ColumnDefinitions="*,Auto">
                                                         <StackPanel Grid.Column="0" Spacing="2">
                                                             <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" FontSize="13" />
@@ -1562,9 +1673,31 @@
                                                             <SelectableTextBlock Text="{Binding Category}" FontSize="9" Foreground="{StaticResource VikingGoldBrush}" />
                                                         </Border>
                                                     </Grid>
-
-                                                    <!-- Readable Story Paragraphs in Selectable Text -->
                                                     <SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="12" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <!-- Raven Tutorials List -->
+                            <ScrollViewer Grid.Row="2" IsVisible="{Binding IsLoreTutorialsSelected}">
+                                <ItemsControl ItemsSource="{Binding FilteredTutorials}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:LoreTextItem">
+                                            <Border Background="#161F2C" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                                <StackPanel Spacing="6">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <StackPanel Grid.Column="0" Spacing="2">
+                                                            <SelectableTextBlock Text="{Binding Title}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" FontSize="13" />
+                                                            <SelectableTextBlock Text="{Binding RawKey}" FontSize="9" Foreground="#64748B" />
+                                                        </StackPanel>
+                                                        <Border Grid.Column="1" Background="#1F2937" CornerRadius="3" Padding="6,2" VerticalAlignment="Top">
+                                                            <SelectableTextBlock Text="🐦 Raven Tip" FontSize="9" Foreground="#94A3B8" />
+                                                        </Border>
+                                                    </Grid>
+                                                    <SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="12" Margin="0,2,0,0" IsVisible="{Binding HasContent}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -1573,11 +1706,159 @@
                             </ScrollViewer>
                         </Grid>
                     </Border>
+
+                    <!-- RIGHT COLUMN: Discovery & Collection Tracker (Trophies, Biomes/Milestones, Materials & Recipes) -->
+                    <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+                            <!-- Header -->
+                            <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,10">
+                                <SelectableTextBlock Text="DISCOVERY &amp; COLLECTION TRACKER" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                <TextBlock Text="Trophies, visited biomes, world keys, and unlocked knowledge" FontSize="11" Foreground="#64748B" />
+                            </StackPanel>
+
+                            <!-- Sub-Tab Switcher -->
+                            <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10">
+                                <Button Content="🏆 Trophies"
+                                        Command="{Binding SetCompendiumTrackerSubTabCommand}"
+                                        CommandParameter="Trophies"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#1E293B"
+                                        BorderBrush="{StaticResource BorderMutedBrush}"
+                                        BorderThickness="1"
+                                        Foreground="#F8FAFC"
+                                        FontSize="11"
+                                        Padding="6,5"
+                                        Margin="0,0,4,0" />
+                                <Button Content="🗺️ Biomes"
+                                        Command="{Binding SetCompendiumTrackerSubTabCommand}"
+                                        CommandParameter="Biomes"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#1E293B"
+                                        BorderBrush="{StaticResource BorderMutedBrush}"
+                                        BorderThickness="1"
+                                        Foreground="#F8FAFC"
+                                        FontSize="11"
+                                        Padding="6,5"
+                                        Margin="2,0" />
+                                <Button Content="🧪 Recipes"
+                                        Command="{Binding SetCompendiumTrackerSubTabCommand}"
+                                        CommandParameter="Recipes"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Center"
+                                        Background="#1E293B"
+                                        BorderBrush="{StaticResource BorderMutedBrush}"
+                                        BorderThickness="1"
+                                        Foreground="#F8FAFC"
+                                        FontSize="11"
+                                        Padding="6,5"
+                                        Margin="4,0,0,0" />
+                            </UniformGrid>
+
+                            <!-- Tracker Search Filter -->
+                            <TextBox Grid.Row="2"
+                                     Classes="clearButton"
+                                     Text="{Binding CompendiumTrackerSearchQuery}"
+                                     Watermark="🔍 Filter trophies, milestones, materials, recipes..."
+                                     Background="#1A222F"
+                                     BorderBrush="{StaticResource BorderMutedBrush}"
+                                     Margin="0,0,0,10" />
+
+                            <!-- SUB-VIEW 1: Trophies Collected vs Missing -->
+                            <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding IsTrackerTrophiesSelected}">
+                                <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,8">
+                                    <SelectableTextBlock Text="{Binding TrophySummary}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessGreenBrush}" />
+                                    <ProgressBar Value="{Binding TrophyCompletionPercent}" Maximum="100" Height="5" Background="#1D2838" Foreground="{StaticResource VikingGoldBrush}" CornerRadius="2" />
+                                </StackPanel>
+                                <ScrollViewer Grid.Row="1">
+                                    <ItemsControl ItemsSource="{Binding FilteredCompendiumTrophies}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:CompendiumTrophyItem">
+                                                <Border Background="{Binding BadgeBackground}" BorderBrush="{Binding BadgeBorder}" BorderThickness="1" CornerRadius="5" Padding="9,6" Margin="0,0,0,5" Opacity="{Binding ItemOpacity}">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" FontSize="11" FontWeight="Bold" Foreground="{Binding IconForeground}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                        <SelectableTextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding TextForeground}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <Border Grid.Column="2" Background="#16202E" CornerRadius="3" Padding="5,1" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                            <SelectableTextBlock Text="{Binding Biome}" FontSize="9.5" Foreground="#94A3B8" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+
+                            <!-- SUB-VIEW 2: Biomes & Milestones -->
+                            <Grid Grid.Row="3" RowDefinitions="Auto,Auto,*" IsVisible="{Binding IsTrackerBiomesSelected}">
+                                <SelectableTextBlock Grid.Row="0" Text="{Binding BiomeSummary}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource ValheimCyanBrush}" Margin="0,0,0,8" />
+
+                                <ItemsControl Grid.Row="1" ItemsSource="{Binding CompendiumBiomes}" Margin="0,0,0,10">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="m:CompendiumBiomeItem">
+                                            <Border Background="{Binding BadgeBackground}" BorderBrush="{Binding BadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="0,0,6,6">
+                                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                                    <TextBlock Text="{Binding StatusIcon}" FontSize="10" FontWeight="Bold" Foreground="{Binding TextForeground}" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TextForeground}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <ScrollViewer Grid.Row="2">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="WORLD KEYS &amp; UNIQUE MILESTONES" FontSize="10" FontWeight="Bold" LetterSpacing="0.8" Foreground="#94A3B8" />
+                                        <ItemsControl ItemsSource="{Binding CompendiumMilestones}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="m:CompendiumEntryItem">
+                                                    <Border Background="#141C28" BorderBrush="#263346" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <SelectableTextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis" />
+                                                            <SelectableTextBlock Grid.Column="1" Text="{Binding RawKey}" FontSize="9.5" Foreground="#64748B" Margin="8,0,0,0" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+
+                            <!-- SUB-VIEW 3: Known Materials & Recipes -->
+                            <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding IsTrackerRecipesSelected}">
+                                <SelectableTextBlock Grid.Row="0" Text="{Binding MaterialsRecipesSummary}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource VikingGoldLightBrush}" Margin="0,0,0,8" />
+                                <ScrollViewer Grid.Row="1">
+                                    <ItemsControl ItemsSource="{Binding FilteredCompendiumEntries}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:CompendiumEntryItem">
+                                                <Border Background="#141C28" BorderBrush="#263346" BorderThickness="1" CornerRadius="4" Padding="8,5" Margin="0,0,0,4">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <SelectableTextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                        <Border Grid.Column="1" Background="{Binding BadgeBackground}" CornerRadius="3" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Kind}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding BadgeForeground}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+                    </Border>
                 </Grid>
             </TabItem>
 
-            <!-- TAB 6: WORLDS & MAP MARKERS -->
-            <TabItem Header="🌍 Visited Worlds &amp; Map Pins">
+            <!-- TAB 8: MAPS -->
+            <TabItem Header="🌍 Maps">
                 <Grid ColumnDefinitions="350,*" Margin="0,12,0,0">
                     
                     <!-- LEFT COLUMN: Visited Worlds List (With Play Times & Exploration Stats) -->
@@ -2295,8 +2576,8 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 8: BUILD RESOURCES PLANNER -->
-            <TabItem Header="🧱 Build Resources">
+            <!-- TAB 9: BUILD -->
+            <TabItem Header="🧱 Build">
                 <TabItem.Styles>
                     <Style Selector="ListBox.build-list ListBoxItem">
                         <Setter Property="Padding" Value="0" />

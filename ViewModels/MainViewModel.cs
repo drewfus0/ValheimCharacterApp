@@ -181,13 +181,72 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _achievementSummary = string.Empty;
 
+    [ObservableProperty]
+    private int _achievementCompletedCount;
+
+    [ObservableProperty]
+    private int _achievementLockedCount;
+
+    [ObservableProperty]
+    private int _achievementTotalCount;
+
+    [ObservableProperty]
+    private int _achievementCompletionPercent;
+
+    public ObservableCollection<AchievementCategorySummary> AchievementCategorySummaries { get; } = new();
+    public ObservableCollection<AchievementItem> ClosestAchievements { get; } = new();
+
     // Compendium & Stations
     [ObservableProperty]
     private string _compendiumSearchQuery = string.Empty;
 
+    [ObservableProperty]
+    private string _selectedRunestoneCategory = "All";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLoreRunestonesSelected))]
+    [NotifyPropertyChangedFor(nameof(IsLoreTutorialsSelected))]
+    private string _loreTextSubTab = "Runestones";
+
+    public bool IsLoreRunestonesSelected => LoreTextSubTab == "Runestones";
+    public bool IsLoreTutorialsSelected => LoreTextSubTab == "Tutorials";
+
+    [ObservableProperty]
+    private string _loreTextSummary = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTrackerTrophiesSelected))]
+    [NotifyPropertyChangedFor(nameof(IsTrackerBiomesSelected))]
+    [NotifyPropertyChangedFor(nameof(IsTrackerRecipesSelected))]
+    private string _compendiumTrackerSubTab = "Trophies";
+
+    public bool IsTrackerTrophiesSelected => CompendiumTrackerSubTab == "Trophies";
+    public bool IsTrackerBiomesSelected => CompendiumTrackerSubTab == "Biomes";
+    public bool IsTrackerRecipesSelected => CompendiumTrackerSubTab == "Recipes";
+
+    [ObservableProperty]
+    private string _compendiumTrackerSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _trophySummary = string.Empty;
+
+    [ObservableProperty]
+    private int _trophyCompletionPercent;
+
+    [ObservableProperty]
+    private string _biomeSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _materialsRecipesSummary = string.Empty;
+
     public ObservableCollection<CraftingStationItem> UnlockedStations { get; } = new();
+    public ObservableCollection<string> RunestoneCategories { get; } = new() { "All" };
     public ObservableCollection<LoreTextItem> FilteredRunestones { get; } = new();
     public ObservableCollection<LoreTextItem> FilteredTutorials { get; } = new();
+    public ObservableCollection<CompendiumTrophyItem> FilteredCompendiumTrophies { get; } = new();
+    public ObservableCollection<CompendiumBiomeItem> CompendiumBiomes { get; } = new();
+    public ObservableCollection<CompendiumEntryItem> CompendiumMilestones { get; } = new();
+    public ObservableCollection<CompendiumEntryItem> FilteredCompendiumEntries { get; } = new();
 
     // Visited Worlds & Map Markers
     public ObservableCollection<WorldRecord> Worlds { get; } = new();
@@ -992,6 +1051,26 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     partial void OnCompendiumSearchQueryChanged(string value) => FilterCompendium();
+    partial void OnSelectedRunestoneCategoryChanged(string value) => FilterCompendium();
+    partial void OnCompendiumTrackerSearchQueryChanged(string value) => FilterCompendiumTracker();
+
+    [RelayCommand]
+    private void SetLoreTextSubTab(string tab)
+    {
+        if (!string.IsNullOrWhiteSpace(tab))
+        {
+            LoreTextSubTab = tab;
+        }
+    }
+
+    [RelayCommand]
+    private void SetCompendiumTrackerSubTab(string tab)
+    {
+        if (!string.IsNullOrWhiteSpace(tab))
+        {
+            CompendiumTrackerSubTab = tab;
+        }
+    }
 
     partial void OnShowCartographyExplorationChanged(bool value) => UpdateCurrentWorldMap();
     partial void OnShowMapPinsOnCanvasChanged(bool value) => RefreshMapMarkers();
@@ -1175,7 +1254,38 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         int completed = Profile.Achievements.Count(a => a.IsCompleted);
         int total = Profile.Achievements.Count;
-        AchievementSummary = $"{completed} of {total} Completed ({(total > 0 ? completed * 100 / total : 0)}%)";
+        AchievementCompletedCount = completed;
+        AchievementTotalCount = total;
+        AchievementLockedCount = Math.Max(0, total - completed);
+        AchievementCompletionPercent = total > 0 ? (int)Math.Round(completed * 100.0 / total) : 0;
+        AchievementSummary = $"{completed} of {total} Completed ({AchievementCompletionPercent}%)";
+
+        // Update Category Breakdown Summary
+        AchievementCategorySummaries.Clear();
+        foreach (var grp in Profile.Achievements
+            .GroupBy(a => a.Category)
+            .OrderByDescending(g => g.Count(a => a.IsCompleted))
+            .ThenBy(g => g.Key))
+        {
+            AchievementCategorySummaries.Add(new AchievementCategorySummary
+            {
+                Category = grp.Key,
+                Completed = grp.Count(a => a.IsCompleted),
+                Total = grp.Count(),
+                AccentColor = grp.First().CategoryAccentColor
+            });
+        }
+
+        // Update Closest-to-Unlocking highlights (top 5 non-hidden or revealed incomplete achievements with progress > 0)
+        ClosestAchievements.Clear();
+        foreach (var closest in Profile.Achievements
+            .Where(a => !a.IsCompleted && (!a.IsHidden || ShowHiddenAchievements || a.IsLockedRevealed) && a.ProgressPercent > 0)
+            .OrderByDescending(a => a.ProgressPercent)
+            .ThenBy(a => a.Title)
+            .Take(5))
+        {
+            ClosestAchievements.Add(closest);
+        }
 
         var activeCategories = BuildActiveCategorySet(AchievementCategoryChips, out int activeCount);
         if (activeCount == 0)
@@ -1373,6 +1483,25 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     {
         if (Profile == null) return;
 
+        // Refresh dynamic runestone category list
+        var desiredCats = new List<string> { "All" };
+        desiredCats.AddRange(Profile.KnownRunestones
+            .Select(r => r.Category)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c));
+
+        if (!RunestoneCategories.SequenceEqual(desiredCats))
+        {
+            string prevCat = SelectedRunestoneCategory;
+            RunestoneCategories.Clear();
+            foreach (var c in desiredCats) RunestoneCategories.Add(c);
+            if (!RunestoneCategories.Contains(prevCat))
+            {
+                SelectedRunestoneCategory = "All";
+            }
+        }
+
         FilteredRunestones.Clear();
         FilteredTutorials.Clear();
 
@@ -1380,6 +1509,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         var runes = Profile.KnownRunestones.AsEnumerable();
         var tuts = Profile.KnownTutorials.AsEnumerable();
+
+        if (!string.IsNullOrEmpty(SelectedRunestoneCategory) && SelectedRunestoneCategory != "All")
+        {
+            runes = runes.Where(r => r.Category.Equals(SelectedRunestoneCategory, StringComparison.OrdinalIgnoreCase));
+        }
 
         if (!string.IsNullOrEmpty(query))
         {
@@ -1395,6 +1529,137 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         foreach (var r in runes) FilteredRunestones.Add(r);
         foreach (var t in tuts) FilteredTutorials.Add(t);
+
+        LoreTextSummary = $"{Profile.KnownRunestones.Count} Runestones • {Profile.KnownTutorials.Count} Raven Tutorials";
+        FilterCompendiumTracker();
+    }
+
+    private void FilterCompendiumTracker()
+    {
+        if (Profile == null) return;
+
+        string query = CompendiumTrackerSearchQuery.Trim();
+
+        // 1. Trophies Checklist (canonical ValheimGameData list + Compendium.Trophies + ItemPickups)
+        FilteredCompendiumTrophies.Clear();
+        var gd = ValheimGameData.Instance;
+        var ownedTrophies = new HashSet<string>(Profile.Compendium.Trophies, StringComparer.OrdinalIgnoreCase);
+        var pickedUpTokens = Profile.ItemPickups;
+
+        int collectedTrophies = 0;
+        int totalTrophies = gd.Trophies.Count;
+        var trophyItems = new List<CompendiumTrophyItem>(totalTrophies);
+
+        foreach (var t in gd.Trophies)
+        {
+            string prefabGuess = t.Token.Replace("$item_trophy_", "Trophy", StringComparison.OrdinalIgnoreCase).Replace("_", "");
+            bool isCollected =
+                (pickedUpTokens.TryGetValue(t.Token, out float cnt) && cnt > 0) ||
+                ownedTrophies.Contains(t.Token) ||
+                ownedTrophies.Any(ot => ot.Equals(prefabGuess, StringComparison.OrdinalIgnoreCase) ||
+                                        ItemDatabase.Instance.Localize(ot, ot).Equals(t.Name, StringComparison.OrdinalIgnoreCase));
+
+            if (isCollected) collectedTrophies++;
+
+            trophyItems.Add(new CompendiumTrophyItem
+            {
+                Name = t.Name,
+                Biome = t.Biome,
+                Token = t.Token,
+                IsCollected = isCollected
+            });
+        }
+
+        TrophyCompletionPercent = totalTrophies > 0 ? (int)Math.Round(collectedTrophies * 100.0 / totalTrophies) : 0;
+        TrophySummary = $"{collectedTrophies} / {totalTrophies} Collected ({TrophyCompletionPercent}%)";
+
+        var filteredTrophies = string.IsNullOrEmpty(query)
+            ? trophyItems
+            : trophyItems.Where(t =>
+                t.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                t.Biome.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        foreach (var item in filteredTrophies
+            .OrderByDescending(t => t.IsCollected)
+            .ThenBy(t => gd.GetBiomeRank(t.Biome))
+            .ThenBy(t => t.Name))
+        {
+            FilteredCompendiumTrophies.Add(item);
+        }
+
+        // 2. Biomes & Milestones
+        CompendiumBiomes.Clear();
+        var visitedBiomes = new HashSet<string>(Profile.Compendium.KnownBiomes, StringComparer.OrdinalIgnoreCase);
+        string[] canonicalBiomes = ["Meadows", "Black Forest", "Swamp", "Mountain", "Plains", "Ocean", "Mistlands", "Ashlands", "Deep North"];
+        int visitedCount = 0;
+        foreach (var b in canonicalBiomes)
+        {
+            bool visited = visitedBiomes.Contains(b) || visitedBiomes.Contains(b.Replace(" ", ""));
+            if (visited) visitedCount++;
+            CompendiumBiomes.Add(new CompendiumBiomeItem { Name = b, IsVisited = visited });
+        }
+        BiomeSummary = $"{visitedCount} / {canonicalBiomes.Length} Biomes Visited • {Profile.KnownWorldKeys.Count} World Keys";
+
+        CompendiumMilestones.Clear();
+        var milestones = Profile.KnownWorldKeys.Keys
+            .Concat(Profile.Compendium.Uniques)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(k => new CompendiumEntryItem
+            {
+                Name = FormatCompendiumKey(k),
+                RawKey = k,
+                Kind = "Milestone"
+            })
+            .OrderBy(m => m.Name);
+
+        foreach (var m in milestones)
+        {
+            if (string.IsNullOrEmpty(query) || m.Name.Contains(query, StringComparison.OrdinalIgnoreCase) || m.RawKey.Contains(query, StringComparison.OrdinalIgnoreCase))
+            {
+                CompendiumMilestones.Add(m);
+            }
+        }
+
+        // 3. Known Materials & Recipes
+        FilteredCompendiumEntries.Clear();
+        var allEntries = new List<CompendiumEntryItem>();
+        foreach (var mat in Profile.Compendium.KnownMaterials)
+        {
+            string loc = ItemDatabase.Instance.Localize(mat, FormatCompendiumKey(mat));
+            allEntries.Add(new CompendiumEntryItem { Name = loc, RawKey = mat, Kind = "Material" });
+        }
+        foreach (var rec in Profile.Compendium.KnownRecipes)
+        {
+            string loc = ItemDatabase.Instance.Localize(rec, FormatCompendiumKey(rec));
+            allEntries.Add(new CompendiumEntryItem { Name = loc, RawKey = rec, Kind = "Recipe" });
+        }
+
+        MaterialsRecipesSummary = $"{Profile.Compendium.KnownMaterials.Count} Materials • {Profile.Compendium.KnownRecipes.Count} Recipes";
+
+        var filteredEntries = string.IsNullOrEmpty(query)
+            ? allEntries
+            : allEntries.Where(e =>
+                e.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                e.RawKey.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                e.Kind.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+        foreach (var e in filteredEntries.OrderBy(e => e.Kind).ThenBy(e => e.Name))
+        {
+            FilteredCompendiumEntries.Add(e);
+        }
+    }
+
+    private static string FormatCompendiumKey(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        string cleaned = raw
+            .Replace("$item_", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("$piece_", "", StringComparison.OrdinalIgnoreCase)
+            .Replace("$", "")
+            .Replace("_", " ")
+            .Trim();
+        if (cleaned.Length == 0) return raw;
+        return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(cleaned.ToLowerInvariant());
     }
 
     private void FilterWorldPins()
