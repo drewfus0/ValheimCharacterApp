@@ -94,6 +94,43 @@ public sealed partial class BuildPieceItem : ObservableObject
     public IBrush TileBackground => SelectedQuantity > 0 ? SelectedCardBg : BaseTileBackground;
     public IBrush TileBorderBrush => SelectedQuantity > 0 ? SelectedCardBorder : BaseTileBorderBrush;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeText))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeBackground))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeBorder))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeForeground))]
+    [NotifyPropertyChangedFor(nameof(ShowNotBuiltBadge))]
+    [NotifyPropertyChangedFor(nameof(CardOpacity))]
+    private bool _hasCharacterStatus;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeText))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeBackground))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeBorder))]
+    [NotifyPropertyChangedFor(nameof(UnlockBadgeForeground))]
+    [NotifyPropertyChangedFor(nameof(ShowNotBuiltBadge))]
+    [NotifyPropertyChangedFor(nameof(CardOpacity))]
+    private bool _isUnlocked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBeenBuilt))]
+    [NotifyPropertyChangedFor(nameof(BuiltBadgeText))]
+    [NotifyPropertyChangedFor(nameof(ShowNotBuiltBadge))]
+    private int _builtCount;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowNotBuiltBadge))]
+    private bool _hasBuiltCountTracking;
+
+    public bool HasBeenBuilt => BuiltCount > 0;
+    public bool ShowNotBuiltBadge => HasCharacterStatus && HasBuiltCountTracking && IsUnlocked && BuiltCount == 0;
+    public string BuiltBadgeText => $"🔨 Built ×{BuiltCount:N0}";
+    public string UnlockBadgeText => IsUnlocked ? "✓ Unlocked" : "🔒 Locked";
+    public string UnlockBadgeBackground => IsUnlocked ? "#143825" : "#2D181B";
+    public string UnlockBadgeBorder => IsUnlocked ? "#22C55E" : "#991B1B";
+    public string UnlockBadgeForeground => IsUnlocked ? "#4ADE80" : "#F87171";
+    public double CardOpacity => (!HasCharacterStatus || IsUnlocked || IsSelectedInList) ? 1.0 : 0.72;
+
     public BuildPieceItem(
         string id,
         string token,

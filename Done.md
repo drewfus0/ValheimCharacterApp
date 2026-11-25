@@ -549,3 +549,11 @@ To satisfy the strict constraints:
     - [x] **Dedicated `📜 Lore` Compendium Tab (`Models/CompendiumModels.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
       - Left panel: Runestones & Raven Tutorials switcher (`ᚱ Runestones` / `🐦 Raven Tutorials`) with dynamic runestone category filter and full-text search.
       - Right panel: Discovery & Collection Tracker with sub-tabs for **🏆 Trophies** (collected vs. missing against canonical `ValheimGameData.Trophies` with progress bar & biome badges), **🗺️ Biomes & Milestones** (visited biomes + world keys/uniques), and **🧪 Materials & Recipes** (searchable localized unlocked materials & recipes).
+- [x] **Milestone 26: Build Tab Character Unlock & Built Status Filtering**:
+    - [x] **Per-Piece Unlock & Built Tracking (`Models/BuildPlannerModels.cs`, `ViewModels/MainViewModel.cs`)**:
+      - Added `HasCharacterStatus`, `IsUnlocked`, `BuiltCount`, and `HasBuiltCountTracking` properties to `BuildPieceItem`.
+      - Computes character unlock state by verifying all piece ingredients against `Compendium.KnownMaterials` and `ItemPickups` (plus `PiecesPlaced > 0` override).
+      - Reads exact placement counts from `Profile.PiecesPlaced` (`SaveVersion >= 46`) to distinguish pieces already built (`🔨 Built ×N`) from unlocked-but-unbuilt pieces (`Not Built`).
+    - [x] **Status Filter & Visual Badges (`Views/MainWindow.axaml`)**:
+      - Added `BuildStatusFilters` dropdown (`All Statuses`, `Unlocked Only`, `Locked Only`, `Built Before`, `Unlocked (Not Built)`) to the Build catalog filter bar.
+      - Added `✓ Unlocked` / `🔒 Locked`, `🔨 Built ×N`, and `Not Built` badges on each piece card, subtly dimming locked pieces.

@@ -341,7 +341,19 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private string _selectedBuildBiome = "All Biomes";
 
     [ObservableProperty]
+    private string _selectedBuildStatus = "All Statuses";
+
+    [ObservableProperty]
     private string _selectedBuildSort = "Category & Biome";
+
+    public string[] BuildStatusFilters { get; } =
+    [
+        "All Statuses",
+        "Unlocked Only",
+        "Locked Only",
+        "Built Before",
+        "Unlocked (Not Built)"
+    ];
 
     [ObservableProperty]
     private string _selectedBuildResourceSort = "Highest Quantity";
@@ -879,6 +891,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FilterAchievements();
         FilterCompendium();
         FilterWorldPins();
+        RefreshBuildPieceCharacterStatus();
         RecalculateBuildResources();
     }
 
@@ -1001,6 +1014,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnSelectedBuildStationChanged(string value) => FilterBuildPieces();
     partial void OnSelectedBuildBiomeChanged(string value) => FilterBuildPieces();
+    partial void OnSelectedBuildStatusChanged(string value) => FilterBuildPieces();
     partial void OnSelectedBuildSortChanged(string value) => FilterBuildPieces();
     partial void OnSelectedBuildResourceSortChanged(string value) => RecalculateBuildResources();
 
@@ -1900,6 +1914,63 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         _ => 8
     };
 
+    private void RefreshBuildPieceCharacterStatus()
+    {
+        if (Profile == null)
+        {
+            foreach (var piece in _allBuildPieces)
+            {
+                piece.HasCharacterStatus = false;
+                piece.IsUnlocked = false;
+                piece.BuiltCount = 0;
+                piece.HasBuiltCountTracking = false;
+            }
+            FilterBuildPieces();
+            return;
+        }
+
+        var knownMaterials = new HashSet<string>(Profile.Compendium.KnownMaterials, StringComparer.OrdinalIgnoreCase);
+        var itemPickups = Profile.ItemPickups;
+        var piecesPlaced = Profile.PiecesPlaced;
+        bool hasBuiltTracking = Profile.SaveVersion >= 46 || piecesPlaced.Count > 0;
+
+        bool IsMaterialKnown(BuildIngredientDef ing)
+        {
+            if (knownMaterials.Contains(ing.Token) || knownMaterials.Contains(ing.Name))
+            {
+                return true;
+            }
+            if (itemPickups.TryGetValue(ing.Token, out float picked) && picked > 0)
+            {
+                return true;
+            }
+            for (int i = 0; i < ing.Prefabs.Count; i++)
+            {
+                if (knownMaterials.Contains(ing.Prefabs[i]))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        foreach (var piece in _allBuildPieces)
+        {
+            int builtCount = piecesPlaced.TryGetValue(piece.Token, out float rawCount)
+                ? (int)Math.Round(rawCount)
+                : 0;
+
+            bool unlocked = builtCount > 0 || piece.Resources.Count == 0 || piece.Resources.All(IsMaterialKnown);
+
+            piece.HasCharacterStatus = true;
+            piece.HasBuiltCountTracking = hasBuiltTracking;
+            piece.BuiltCount = builtCount;
+            piece.IsUnlocked = unlocked;
+        }
+
+        FilterBuildPieces();
+    }
+
     private void FilterBuildPieces()
     {
         var activeCategories = BuildActiveCategorySet(BuildCategoryChips, out int activeCount);
@@ -1930,6 +2001,18 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         if (SelectedBuildBiome != "All Biomes")
         {
             queryItems = queryItems.Where(p => p.Biome.Equals(SelectedBuildBiome, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (Profile != null && SelectedBuildStatus != "All Statuses")
+        {
+            queryItems = SelectedBuildStatus switch
+            {
+                "Unlocked Only" => queryItems.Where(p => p.IsUnlocked),
+                "Locked Only" => queryItems.Where(p => !p.IsUnlocked),
+                "Built Before" => queryItems.Where(p => p.HasBeenBuilt),
+                "Unlocked (Not Built)" => queryItems.Where(p => p.IsUnlocked && !p.HasBeenBuilt),
+                _ => queryItems
+            };
         }
 
         string normQuery = BuildPieceItem.NormalizeSearch(BuildSearchQuery);
