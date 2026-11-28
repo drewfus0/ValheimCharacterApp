@@ -336,7 +336,7 @@ public static partial class FchParser
             profile.UsedCheats = pkg.ReadBool();
             long unixCreated = pkg.ReadLong();
             try { profile.DateCreated = DateTimeOffset.FromUnixTimeSeconds(unixCreated).LocalDateTime; }
-            catch { profile.DateCreated = DateTime.MinValue; }
+            catch { profile.DateCreated = new DateTime(2021, 2, 2); }
 
             if (profile.SaveVersion < 46 && profile.SaveVersion != 44)
             {
@@ -399,6 +399,11 @@ public static partial class FchParser
                     ItemsCrafted = new Dictionary<string, float>(profile.ItemsCrafted, StringComparer.OrdinalIgnoreCase)
                 });
             }
+        }
+        else
+        {
+            // Matches PlayerProfile.LoadPlayerFromDisk legacy fallback (Valheim EA launch date)
+            profile.DateCreated = new DateTime(2021, 2, 2);
         }
 
         bool hasPlayerData = pkg.ReadBool();

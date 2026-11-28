@@ -5,8 +5,8 @@ using ValheimCharacterApp.Models;
 namespace ValheimCharacterApp.Services;
 
 /// <summary>
-/// Replays Valheim 1.0.20+ Forge of Potential upgrade rolls deterministically using Unity's xorshift128 PRNG
-/// (matching InventoryGui.DoCrafting and Player.GetItemUpgradeChance).
+/// Replays Valheim 1.0.30+ Forge of Potential upgrade rolls deterministically using Unity's xorshift128 PRNG
+/// (matching InventoryGui.DoCrafting and Player.GetItemUpgradeChance, which seeds from PlayerProfile.m_dateCreated.GetHashCode()).
 /// </summary>
 public static class ForgeUpgradePredictor
 {
@@ -58,7 +58,10 @@ public static class ForgeUpgradePredictor
 
         var workingSeeds = new Dictionary<int, int>(profile.ItemUpgradeSeeds);
         int baseHash = ValheimHash.GetStableHashCode(item.PrefabName);
-        int nameHash = ValheimHash.GetStableHashCode(profile.Name);
+        DateTime effectiveDateCreated = profile.DateCreated == DateTime.MinValue
+            ? new DateTime(2021, 2, 2)
+            : profile.DateCreated;
+        int dateCreatedHash = effectiveDateCreated.GetHashCode();
 
         int currentLevel = Math.Max(1, item.Quality);
         var steps = new List<ForgeUpgradeStep>(8);
@@ -73,7 +76,7 @@ public static class ForgeUpgradePredictor
             bool usedSaved = workingSeeds.TryGetValue(key, out int seed);
             if (!usedSaved)
             {
-                seed = unchecked(nameHash + key);
+                seed = unchecked(dateCreatedHash + key);
             }
             else
             {

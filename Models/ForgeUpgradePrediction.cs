@@ -19,7 +19,7 @@ public sealed class ForgeUpgradeStep
     public string BadgeFg => Succeeded ? "#4ADE80" : "#F87171";
     public string SeedOriginTooltip => UsedSavedSeed
         ? $"Roll {Roll:0.0000} (from saved Forge of Potential seed in .fch)"
-        : $"Roll {Roll:0.0000} (derived from character name + item prefab + quality {TargetQuality})";
+        : $"Roll {Roll:0.0000} (derived from character creation date + item prefab + quality {TargetQuality})";
 }
 
 public sealed class ForgeUpgradePrediction
@@ -46,6 +46,6 @@ public sealed class ForgeUpgradePrediction
 
     public string HeadlineBrush => SafeUpgradesCount >= 3 ? "#4ADE80" : (SafeUpgradesCount >= 1 ? "#FBBF24" : "#F87171");
     public string SeedSourceNote => HasAnySavedSeed
-        ? "Replayed using saved Forge seed(s) + character name"
-        : "Replayed deterministically from character name";
+        ? "Replayed using saved Forge seed(s) + character creation date (1.0.30+)"
+        : "Replayed deterministically from character creation date (1.0.30+)";
 }

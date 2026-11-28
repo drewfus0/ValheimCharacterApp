@@ -560,3 +560,7 @@ To satisfy the strict constraints:
 - [x] **Milestone 27: Two-Row Responsive Hero Status Header (`Views/MainWindow.axaml`)**:
     - Refactored the top character status bar into a two-row layout so Guardian Power and long Active Food buff names never collide with the character identity, vitals bars, or survival badges.
     - Row 0 holds Character Identity on the left and Vitals + Alive/Deaths badges on the right; Row 1 is a dedicated full-width wrapping buff strip (`⚡ Power` + `🍖 Active Foods` with a `"None"` fallback when empty).
+- [x] **Milestone 28: Valheim 1.0.30+ Forge of Potential Seed Formula Update (`Services/ForgeUpgradePredictor.cs`, `Models/ForgeUpgradePrediction.cs`, `Services/FchParser.cs`)**:
+    - Updated initial upgrade seed derivation from `ValheimHash.GetStableHashCode(profile.Name) + key` to `profile.DateCreated.GetHashCode() + key` to match Valheim Patch 1.0.30 / 1.0.31 (`Player.GetItemUpgradeChance`).
+    - Added the exact legacy fallback `new DateTime(2021, 2, 2)` for `SaveVersion < 38` in `FchParser.cs` (matching `PlayerProfile.LoadPlayerFromDisk`).
+    - Updated Forge prediction tooltip and seed source notes in `ForgeUpgradePrediction.cs` to reflect creation-date seeding.
