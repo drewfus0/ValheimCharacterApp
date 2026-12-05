@@ -2763,8 +2763,21 @@
                                                             <ItemsControl ItemsSource="{Binding IngredientList}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate x:DataType="m:FoodIngredientEntry">
-                                                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,1">
-                                                                            <TextBlock Text="•" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2">
+                                                                            <Border Width="18" Height="18" CornerRadius="3" Background="#0D1420" Padding="1" VerticalAlignment="Center">
+                                                                                <Panel>
+                                                                                    <Image Source="{Binding IconBitmap}"
+                                                                                           Stretch="Uniform"
+                                                                                           IsVisible="{Binding HasIcon}"
+                                                                                           RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                                                    <TextBlock Text="•"
+                                                                                               FontSize="11"
+                                                                                               Foreground="#64748B"
+                                                                                               HorizontalAlignment="Center"
+                                                                                               VerticalAlignment="Center"
+                                                                                               IsVisible="{Binding !HasIcon}" />
+                                                                                </Panel>
+                                                                            </Border>
                                                                             <SelectableTextBlock Text="{Binding Quantity}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" IsVisible="{Binding HasQuantity}" />
                                                                             <SelectableTextBlock Text="{Binding Name}" FontSize="11" Foreground="#E2E8F0" VerticalAlignment="Center" />
                                                                         </StackPanel>

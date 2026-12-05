@@ -12,6 +12,8 @@ namespace ValheimCharacterApp.Models;
 public sealed record FoodIngredientEntry(string Quantity, string Name)
 {
     public bool HasQuantity => !string.IsNullOrEmpty(Quantity);
+    public Bitmap? IconBitmap => Services.FoodIconService.GetIngredientIcon(Name);
+    public bool HasIcon => IconBitmap != null;
 }
 
 public sealed partial class FoodRecipeItem : ObservableObject

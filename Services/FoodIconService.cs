@@ -24,6 +24,39 @@ public static class FoodIconService
         return IconCache.GetOrAdd(key, LoadIconBitmap);
     }
 
+    public static Bitmap? GetIngredientIcon(string ingredientName)
+    {
+        if (string.IsNullOrWhiteSpace(ingredientName))
+        {
+            return null;
+        }
+
+        string clean = ingredientName;
+        int parenIdx = clean.IndexOf('(');
+        if (parenIdx > 0) clean = clean.Substring(0, parenIdx);
+        int slashIdx = clean.IndexOf('/');
+        if (slashIdx > 0) clean = clean.Substring(0, slashIdx);
+
+        var sb = new System.Text.StringBuilder(clean.Length);
+        foreach (char c in clean)
+        {
+            if (char.IsLetterOrDigit(c)) sb.Append(char.ToLowerInvariant(c));
+        }
+
+        string slug = sb.ToString();
+        if (slug.Length == 0) return null;
+
+        slug = slug switch
+        {
+            "eggs" => "egg",
+            "sealmeat" => "sealblubber",
+            "anglerfish" => "rawfish",
+            _ => slug
+        };
+
+        return IconCache.GetOrAdd($"ing_{slug}", LoadIconBitmap);
+    }
+
     private static Bitmap? LoadIconBitmap(string key)
     {
         try

@@ -578,3 +578,6 @@ To satisfy the strict constraints:
       - Extracted 76 official 64×64 PNG food & feast icons directly from Valheim 1.0.31's `SoftRef` `IconAtlas` bundle into embedded Avalonia resources (`Assets/FoodIcons/`).
       - Added cached `FoodIconService` and displayed crisp in-game food icons on both recipe cards and 3-Slot Meal Planner slots (with graceful rune fallback).
       - Replaced comma-separated ingredient strings with a structured bulleted `IngredientList` (`• 3× Carrot`) inside each food card.
+    - [x] **Official In-Game Ingredient Icons (`Assets/FoodIcons/ing_*.png`, `Services/FoodIconService.cs`, `Models/FoodRecipeItem.cs`, `Views/MainWindow.axaml`)**:
+      - Extracted 61 official 32×32 PNG ingredient icons from Valheim 1.0.31's `IconAtlas` into embedded resources (`Assets/FoodIcons/ing_*.png`).
+      - Added `FoodIconService.GetIngredientIcon()` and displayed crisp `18×18` ingredient icons next to every ingredient in each recipe's `INGREDIENTS` list (with bullet fallback).
