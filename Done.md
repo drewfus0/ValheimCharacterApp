@@ -564,3 +564,13 @@ To satisfy the strict constraints:
     - Updated initial upgrade seed derivation from `ValheimHash.GetStableHashCode(profile.Name) + key` to `profile.DateCreated.GetHashCode() + key` to match Valheim Patch 1.0.30 / 1.0.31 (`Player.GetItemUpgradeChance`).
     - Added the exact legacy fallback `new DateTime(2021, 2, 2)` for `SaveVersion < 38` in `FchParser.cs` (matching `PlayerProfile.LoadPlayerFromDisk`).
     - Updated Forge prediction tooltip and seed source notes in `ForgeUpgradePrediction.cs` to reflect creation-date seeding.
+- [x] **Milestone 29: Dedicated `🍖 Food` Tab & 3-Slot Meal Planner**:
+    - [x] **Valheim 1.0.31 Food & Feast Recipe Catalog (`Assets/food_recipes.json`, `Services/ValheimGameData.cs`, `Models/FoodRecipeItem.cs`)**:
+      - Added 76 craftable foods & feasts spanning Meadows through Deep North with Health, Stamina, Eitr, Duration, HP Regen, Station & Level, Biome, Focus type, and Ingredients.
+    - [x] **Character Craftability & Inventory Matching (`ViewModels/MainViewModel.cs`)**:
+      - Matches each food's recipe tokens (including oven-baked dough/uncooked variants) against `Compendium.KnownRecipes` and `ItemsCrafted`, defaulting the view to **Craftable Only** for the active character.
+      - Displays live **In Bag** stack counts (`🎒 ×N`), **Active** buff status (`🔥 Active`), and cooked/eaten history counts.
+      - Computes the character's **Best Craftable** Health, Stamina, and Eitr foods automatically.
+    - [x] **Food Catalog & 3-Slot Meal Combo Planner UI (`Views/MainWindow.axaml`)**:
+      - Filterable by craftability (`Craftable Only`, `All Foods`, `Locked Only`, `In Bag`), Biome, Cooking Station, Focus chips (`Health`, `Stamina`, `Eitr`, `Balanced`, `Feast`), search query, and 7 sort orders.
+      - Interactive **3-Slot Meal Planner** sidebar lets players pick up to 3 foods to preview combined Max Health, Max Stamina, Max Eitr, and HP Regen (including base 25 HP / 50 Stamina).

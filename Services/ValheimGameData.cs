@@ -17,12 +17,14 @@ public sealed class ValheimGameData
     public record StatIndexEntry(string Key, int StatIndex, string Name, string Biome);
     public record BuildPieceResourceRaw(string Token, string Name, int Amount, string Biome, bool NonTeleportable, List<string> Prefabs);
     public record BuildPieceRaw(string Id, string Token, string Name, string Tool, string Category, string Station, string Biome, bool IsSeasonal, List<BuildPieceResourceRaw> Resources);
+    public record FoodRecipeRaw(string Token, List<string> RecipeTokens, string Name, string Biome, string Station, int StationLevel, int Health, int Stamina, int Eitr, int DurationMin, int Regen, string Focus, string Ingredients);
 
     public IReadOnlyList<string> BiomeOrder => _biomeOrder;
     public IReadOnlyDictionary<string, string> DropItemNames => _dropItemNames;
     public IReadOnlyList<CreatureDropsDef> CreatureDrops => _creatureDrops;
     public IReadOnlyDictionary<string, CreatureDropsDef> CreatureDropsByPrefab => _creatureDropsByPrefab;
     public IReadOnlyList<BuildPieceRaw> BuildPieces => _buildPieces;
+    public IReadOnlyList<FoodRecipeRaw> FoodRecipes => _foodRecipes;
 
     public IReadOnlyList<TokenEntry> Craftable => _craftable;
     public IReadOnlyList<TokenEntry> CraftableWeapons => _craftableWeapons;
@@ -59,12 +61,14 @@ public sealed class ValheimGameData
     private readonly List<StatIndexEntry> _treeVarieties = new();
     private readonly Dictionary<string, string> _upgradableItems = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<BuildPieceRaw> _buildPieces = new();
+    private readonly List<FoodRecipeRaw> _foodRecipes = new();
 
     private ValheimGameData()
     {
         LoadDropCounters();
         LoadAchievementLists();
         LoadBuildPieces();
+        LoadFoodRecipes();
     }
 
     public int GetBiomeRank(string biome)
@@ -295,6 +299,54 @@ public sealed class ValheimGameData
         catch (Exception ex)
         {
             Console.WriteLine($"Error loading build_pieces.json: {ex.Message}");
+        }
+    }
+
+    private void LoadFoodRecipes()
+    {
+        try
+        {
+            using var stream = OpenAssetStream("food_recipes.json");
+            if (stream == null) return;
+
+            using var doc = JsonDocument.Parse(stream);
+            if (!doc.RootElement.TryGetProperty("foods", out var foodsEl)) return;
+
+            foreach (var f in foodsEl.EnumerateArray())
+            {
+                string token = f.GetProperty("token").GetString() ?? "";
+                string name = f.GetProperty("name").GetString() ?? token;
+                string biome = f.TryGetProperty("biome", out var bEl) ? (bEl.GetString() ?? "") : "";
+                string station = f.TryGetProperty("station", out var sEl) ? (sEl.GetString() ?? "Cauldron") : "Cauldron";
+                int stationLevel = f.TryGetProperty("stationLevel", out var slEl) ? slEl.GetInt32() : 1;
+                int health = f.TryGetProperty("health", out var hEl) ? hEl.GetInt32() : 0;
+                int stamina = f.TryGetProperty("stamina", out var stEl) ? stEl.GetInt32() : 0;
+                int eitr = f.TryGetProperty("eitr", out var eEl) ? eEl.GetInt32() : 0;
+                int durationMin = f.TryGetProperty("durationMin", out var dEl) ? dEl.GetInt32() : 20;
+                int regen = f.TryGetProperty("regen", out var rEl) ? rEl.GetInt32() : 2;
+                string focus = f.TryGetProperty("focus", out var foEl) ? (foEl.GetString() ?? "Health") : "Health";
+                string ingredients = f.TryGetProperty("ingredients", out var iEl) ? (iEl.GetString() ?? "") : "";
+
+                var recipeTokens = new List<string>();
+                if (f.TryGetProperty("recipeTokens", out var rtArr))
+                {
+                    foreach (var rt in rtArr.EnumerateArray())
+                    {
+                        string t = rt.GetString() ?? "";
+                        if (!string.IsNullOrEmpty(t)) recipeTokens.Add(t);
+                    }
+                }
+                if (recipeTokens.Count == 0 && !string.IsNullOrEmpty(token))
+                {
+                    recipeTokens.Add(token);
+                }
+
+                _foodRecipes.Add(new FoodRecipeRaw(token, recipeTokens, name, biome, station, stationLevel, health, stamina, eitr, durationMin, regen, focus, ingredients));
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading food_recipes.json: {ex.Message}");
         }
     }
 }

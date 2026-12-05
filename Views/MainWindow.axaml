@@ -2588,7 +2588,278 @@
                 </Grid>
             </TabItem>
 
-            <!-- TAB 9: BUILD -->
+            <!-- TAB 9: FOOD -->
+            <TabItem Header="🍖 Food">
+                <Grid ColumnDefinitions="*,340" Margin="0,12,0,0">
+
+                    <!-- LEFT COLUMN: Craftable Food Catalog -->
+                    <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,10,0">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*">
+
+                            <!-- Header -->
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                <StackPanel Grid.Column="0" Spacing="1">
+                                    <SelectableTextBlock Text="CRAFTABLE FOOD &amp; FEAST RECIPES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="{Binding FoodCatalogSummary}" FontSize="11" Foreground="#94A3B8" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Search Box -->
+                            <TextBox Grid.Row="1"
+                                     Classes="clearButton"
+                                     Text="{Binding FoodSearchQuery}"
+                                     Watermark="🔍 Search foods, ingredients, stations, or biomes..."
+                                     Background="#1A222F"
+                                     BorderBrush="{StaticResource BorderMutedBrush}"
+                                     Margin="0,0,0,8" />
+
+                            <!-- Filter Dropdowns: Craftable Status, Biome, Station, Sort -->
+                            <Grid Grid.Row="2" ColumnDefinitions="*,*,*,*" Margin="0,0,0,8">
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding FoodUnlockFilters}"
+                                          SelectedItem="{Binding SelectedFoodUnlockFilter}"
+                                          HorizontalAlignment="Stretch"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}"
+                                          FontSize="11"
+                                          Margin="0,0,6,0"
+                                          ToolTip.Tip="Filter by character craftability or inventory" />
+
+                                <ComboBox Grid.Column="1"
+                                          ItemsSource="{Binding FoodBiomeFilters}"
+                                          SelectedItem="{Binding SelectedFoodBiome}"
+                                          HorizontalAlignment="Stretch"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}"
+                                          FontSize="11"
+                                          Margin="0,0,6,0"
+                                          ToolTip.Tip="Filter by biome" />
+
+                                <ComboBox Grid.Column="2"
+                                          ItemsSource="{Binding FoodStationFilters}"
+                                          SelectedItem="{Binding SelectedFoodStation}"
+                                          HorizontalAlignment="Stretch"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}"
+                                          FontSize="11"
+                                          Margin="0,0,6,0"
+                                          ToolTip.Tip="Filter by cooking station" />
+
+                                <ComboBox Grid.Column="3"
+                                          ItemsSource="{Binding FoodSortOptions}"
+                                          SelectedItem="{Binding SelectedFoodSort}"
+                                          HorizontalAlignment="Stretch"
+                                          Background="#1E2532"
+                                          BorderBrush="{StaticResource BorderMutedBrush}"
+                                          FontSize="11"
+                                          ToolTip.Tip="Sort foods" />
+                            </Grid>
+
+                            <!-- Focus Filter Chips -->
+                            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" Margin="0,0,0,6">
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,0,2,0">
+                                    <Button Classes="chip-action" Content="All" Command="{Binding SelectAllFoodFocusesCommand}" ToolTip.Tip="Show all food types" />
+                                    <Button Classes="chip-action" Content="None" Command="{Binding ClearAllFoodFocusesCommand}" ToolTip.Tip="Hide all food types" />
+                                </StackPanel>
+
+                                <ItemsControl Grid.Column="1"
+                                              ItemsSource="{Binding FoodFocusChips}"
+                                              ItemTemplate="{StaticResource CategoryChipTemplate}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </Grid>
+
+                            <!-- Food Recipe Cards List -->
+                            <ListBox Grid.Row="4" ItemsSource="{Binding FilteredFoodRecipes}" Background="Transparent">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="m:FoodRecipeItem">
+                                        <Border Background="{Binding TileBackground}"
+                                                BorderBrush="{Binding TileBorderBrush}"
+                                                BorderThickness="1.5"
+                                                CornerRadius="6"
+                                                Padding="10,8"
+                                                Margin="0,0,0,6"
+                                                Opacity="{Binding CardOpacity}">
+                                            <Grid ColumnDefinitions="*,Auto">
+                                                <!-- Left: Food Info, Stats & Ingredients -->
+                                                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,10,0">
+                                                    <!-- Title & Status Badges -->
+                                                    <WrapPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding FocusRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" />
+                                                        <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,6,0" />
+
+                                                        <Border Background="{Binding CraftableBadgeBg}" BorderBrush="{Binding CraftableBadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding CraftableBadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding CraftableBadgeFg}" />
+                                                        </Border>
+
+                                                        <Border Background="#162A3E" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" IsVisible="{Binding HasInBag}">
+                                                            <TextBlock Text="{Binding InBagBadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="#38BDF8" />
+                                                        </Border>
+
+                                                        <Border Background="#2D1F3D" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center" IsVisible="{Binding IsCurrentlyActive}">
+                                                            <TextBlock Text="🔥 Active" FontSize="9.5" FontWeight="Bold" Foreground="#D8B4FE" />
+                                                        </Border>
+                                                    </WrapPanel>
+
+                                                    <!-- Stat Pills: Health, Stamina, Eitr, Duration, Regen -->
+                                                    <WrapPanel Orientation="Horizontal">
+                                                        <Border Background="#2B161B" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                            <SelectableTextBlock Text="{Binding HealthText}" FontSize="10.5" FontWeight="Bold" Foreground="#FB7185" />
+                                                        </Border>
+                                                        <Border Background="#2B2412" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                            <SelectableTextBlock Text="{Binding StaminaText}" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24" />
+                                                        </Border>
+                                                        <Border Background="#251836" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding HasEitr}">
+                                                            <SelectableTextBlock Text="{Binding EitrText}" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC" />
+                                                        </Border>
+                                                        <Border Background="#1A2433" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                            <SelectableTextBlock Text="{Binding DurationText}" FontSize="10.5" Foreground="#CBD5E1" />
+                                                        </Border>
+                                                        <Border Background="#142921" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                            <SelectableTextBlock Text="{Binding RegenText}" FontSize="10.5" Foreground="#4ADE80" />
+                                                        </Border>
+                                                        <Border Background="#16202E" CornerRadius="3" Padding="5,2" Margin="0,0,5,2">
+                                                            <TextBlock Text="{Binding StationDisplay}" FontSize="9.5" Foreground="#94A3B8" />
+                                                        </Border>
+                                                        <Border Background="#182230" CornerRadius="3" Padding="5,2" Margin="0,0,5,2">
+                                                            <TextBlock Text="{Binding Biome}" FontSize="9.5" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                        </Border>
+                                                    </WrapPanel>
+
+                                                    <!-- Ingredients & History -->
+                                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                                        <SelectableTextBlock Text="{Binding Ingredients}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
+                                                        <SelectableTextBlock Text="{Binding HistoryDisplay}" FontSize="10" Foreground="#64748B" IsVisible="{Binding HasCraftedOrEaten}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Right: Add/Remove from 3-Slot Meal Planner -->
+                                                <Button Grid.Column="1"
+                                                        Content="{Binding MealButtonText}"
+                                                        Command="{Binding ToggleMealPlanCommand}"
+                                                        Background="#1E293B"
+                                                        BorderBrush="{StaticResource BorderMutedBrush}"
+                                                        BorderThickness="1"
+                                                        Foreground="#F8FAFC"
+                                                        FontSize="10.5"
+                                                        FontWeight="SemiBold"
+                                                        Padding="10,5"
+                                                        VerticalAlignment="Center"
+                                                        ToolTip.Tip="Toggle this food in the 3-slot meal combo planner" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- RIGHT COLUMN: Best Craftable Picks & 3-Slot Meal Planner -->
+                    <ScrollViewer Grid.Column="1">
+                        <StackPanel Spacing="10">
+
+                            <!-- Top Craftable Picks Card -->
+                            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="8">
+                                    <SelectableTextBlock Text="BEST CRAFTABLE FOR CHARACTER" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+
+                                    <Border Background="#1E1418" BorderBrush="#4C222A" BorderThickness="1" CornerRadius="5" Padding="10,7">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="❤️ TOP HEALTH" FontSize="9.5" FontWeight="Bold" Foreground="#FB7185" />
+                                            <SelectableTextBlock Text="{Binding BestCraftableHealthSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#1D1A12" BorderBrush="#4E3F18" BorderThickness="1" CornerRadius="5" Padding="10,7">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="⚡ TOP STAMINA" FontSize="9.5" FontWeight="Bold" Foreground="#FBBF24" />
+                                            <SelectableTextBlock Text="{Binding BestCraftableStaminaSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#1A1424" BorderBrush="#46286B" BorderThickness="1" CornerRadius="5" Padding="10,7">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="✨ TOP EITR" FontSize="9.5" FontWeight="Bold" Foreground="#C084FC" />
+                                            <SelectableTextBlock Text="{Binding BestCraftableEitrSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#F8FAFC" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 3-Slot Meal Combo Planner Card -->
+                            <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="14">
+                                <StackPanel Spacing="10">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel Grid.Column="0" Spacing="1">
+                                            <SelectableTextBlock Text="3-SLOT MEAL PLANNER" FontSize="12" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                            <SelectableTextBlock Text="{Binding MealSlotsHeader}" FontSize="10.5" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Clear" Command="{Binding ClearMealPlanCommand}" Background="#1E293B" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" Foreground="#CBD5E1" FontSize="10.5" Padding="8,3" VerticalAlignment="Center" />
+                                    </Grid>
+
+                                    <!-- Combined Stats Preview (including base 25 HP / 50 Stamina) -->
+                                    <UniformGrid Columns="2">
+                                        <Border Background="#201518" BorderBrush="#4C222A" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,4,4">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="MAX HEALTH" FontSize="9" FontWeight="Bold" Foreground="#FB7185" />
+                                                <SelectableTextBlock Text="{Binding MealTotalHealth, StringFormat='❤️ {0}'}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#1E1A11" BorderBrush="#4E3F18" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="4,0,0,4">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="MAX STAMINA" FontSize="9" FontWeight="Bold" Foreground="#FBBF24" />
+                                                <SelectableTextBlock Text="{Binding MealTotalStamina, StringFormat='⚡ {0}'}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#1A1424" BorderBrush="#46286B" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,4,4,0">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="MAX EITR" FontSize="9" FontWeight="Bold" Foreground="#C084FC" />
+                                                <SelectableTextBlock Text="{Binding MealTotalEitr, StringFormat='✨ {0}'}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Background="#13221A" BorderBrush="#1F4D34" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="4,4,0,0">
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="HP REGEN" FontSize="9" FontWeight="Bold" Foreground="#4ADE80" />
+                                                <SelectableTextBlock Text="{Binding MealTotalRegen, StringFormat='+{0} hp/t'}" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+
+                                    <TextBlock Text="Includes base 25 Health &amp; 50 Stamina. Click '+ Meal' on up to 3 foods." FontSize="10" Foreground="#64748B" TextWrapping="Wrap" />
+
+                                    <!-- Selected Meal Slots -->
+                                    <ItemsControl ItemsSource="{Binding SelectedMealFoods}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="m:FoodRecipeItem">
+                                                <Border Background="#141C28" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="9,6" Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="*,Auto">
+                                                        <StackPanel Grid.Column="0" Spacing="2">
+                                                            <SelectableTextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                                <TextBlock Text="{Binding HealthText}" FontSize="10" Foreground="#FB7185" />
+                                                                <TextBlock Text="{Binding StaminaText}" FontSize="10" Foreground="#FBBF24" />
+                                                                <TextBlock Text="{Binding EitrText}" FontSize="10" Foreground="#C084FC" IsVisible="{Binding HasEitr}" />
+                                                                <TextBlock Text="{Binding DurationText}" FontSize="10" Foreground="#94A3B8" />
+                                                            </StackPanel>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Content="✕" Command="{Binding ToggleMealPlanCommand}" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" Foreground="#94A3B8" FontSize="10" Padding="6,2" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 10: BUILD -->
             <TabItem Header="🧱 Build">
                 <TabItem.Styles>
                     <Style Selector="ListBox.build-list ListBoxItem">

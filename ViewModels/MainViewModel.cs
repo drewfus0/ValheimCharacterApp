@@ -395,6 +395,96 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _copyBuildListNotice = string.Empty;
 
+    // Food Catalog & 3-Slot Meal Planner State
+    private static readonly List<FoodRecipeItem> EmptyFoodList = new(0);
+    private static readonly string[] FoodFocusNames = ["Health", "Stamina", "Eitr", "Balanced", "Feast"];
+    private readonly List<FoodRecipeItem> _allFoodRecipes = new();
+
+    [ObservableProperty]
+    private string _foodSearchQuery = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedFoodUnlockFilter = "Craftable Only";
+
+    [ObservableProperty]
+    private string _selectedFoodBiome = "All Biomes";
+
+    [ObservableProperty]
+    private string _selectedFoodStation = "All Stations";
+
+    [ObservableProperty]
+    private string _selectedFoodSort = "Biome Progression";
+
+    public string[] FoodUnlockFilters { get; } =
+    [
+        "Craftable Only",
+        "All Foods",
+        "Locked Only",
+        "In Bag"
+    ];
+
+    public string[] FoodBiomeFilters { get; } =
+    [
+        "All Biomes", "Meadows", "Black Forest", "Ocean", "Swamp",
+        "Mountain", "Plains", "Mistlands", "Ashlands", "Deep North"
+    ];
+
+    public string[] FoodStationFilters { get; } =
+    [
+        "All Stations", "Cooking Station", "Cauldron", "Food Prep Table", "Stone Oven", "Smoker"
+    ];
+
+    public string[] FoodSortOptions { get; } =
+    [
+        "Biome Progression",
+        "Highest Health",
+        "Highest Stamina",
+        "Highest Eitr",
+        "Highest Total Stats",
+        "Longest Duration",
+        "Name (A - Z)"
+    ];
+
+    public IReadOnlyList<CategoryFilterChip> FoodFocusChips { get; }
+
+    [ObservableProperty]
+    private List<FoodRecipeItem> _filteredFoodRecipes = EmptyFoodList;
+
+    [ObservableProperty]
+    private string _foodCatalogSummary = string.Empty;
+
+    [ObservableProperty]
+    private int _craftableFoodCount;
+
+    [ObservableProperty]
+    private int _totalFoodCount;
+
+    [ObservableProperty]
+    private string _bestCraftableHealthSummary = "None unlocked";
+
+    [ObservableProperty]
+    private string _bestCraftableStaminaSummary = "None unlocked";
+
+    [ObservableProperty]
+    private string _bestCraftableEitrSummary = "None unlocked";
+
+    public ObservableCollection<FoodRecipeItem> SelectedMealFoods { get; } = new();
+
+    [ObservableProperty]
+    private int _mealTotalHealth = 25;
+
+    [ObservableProperty]
+    private int _mealTotalStamina = 50;
+
+    [ObservableProperty]
+    private int _mealTotalEitr;
+
+    [ObservableProperty]
+    private int _mealTotalRegen;
+
+    [ObservableProperty]
+    private string _mealSlotsHeader = "0 / 3 Meal Slots";
+
     // Saved Build Plans State
     public ObservableCollection<SavedBuildPlan> SavedBuildPlans { get; } = new();
 
@@ -597,6 +687,11 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         InitializeBuildCatalog();
         InitializeSavedBuildPlans();
+
+        FoodFocusChips = FoodFocusNames
+            .Select(f => new CategoryFilterChip(f, FoodRecipeItem.GetFocusPalette(f), FilterFoodRecipes))
+            .ToArray();
+        InitializeFoodCatalog();
 
         // Pre-populate 40 grid slots (8 columns x 5 rows)
         for (int i = 0; i < 40; i++)
@@ -893,6 +988,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         FilterWorldPins();
         RefreshBuildPieceCharacterStatus();
         RecalculateBuildResources();
+        RefreshFoodCharacterStatus();
     }
 
     [RelayCommand]
@@ -1017,6 +1113,218 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     partial void OnSelectedBuildStatusChanged(string value) => FilterBuildPieces();
     partial void OnSelectedBuildSortChanged(string value) => FilterBuildPieces();
     partial void OnSelectedBuildResourceSortChanged(string value) => RecalculateBuildResources();
+
+    [RelayCommand]
+    private void SelectAllFoodFocuses() => SetAllChips(FoodFocusChips, true, FilterFoodRecipes);
+
+    [RelayCommand]
+    private void ClearAllFoodFocuses() => SetAllChips(FoodFocusChips, false, FilterFoodRecipes);
+
+    partial void OnFoodSearchQueryChanged(string value) => FilterFoodRecipes();
+    partial void OnSelectedFoodUnlockFilterChanged(string value) => FilterFoodRecipes();
+    partial void OnSelectedFoodBiomeChanged(string value) => FilterFoodRecipes();
+    partial void OnSelectedFoodStationChanged(string value) => FilterFoodRecipes();
+    partial void OnSelectedFoodSortChanged(string value) => FilterFoodRecipes();
+
+    [RelayCommand]
+    private void ClearMealPlan()
+    {
+        foreach (var f in SelectedMealFoods)
+        {
+            f.IsInMealPlan = false;
+        }
+        SelectedMealFoods.Clear();
+        RecalculateMealTotals();
+    }
+
+    private void InitializeFoodCatalog()
+    {
+        _allFoodRecipes.Clear();
+        foreach (var raw in ValheimGameData.Instance.FoodRecipes)
+        {
+            _allFoodRecipes.Add(new FoodRecipeItem(
+                raw.Token,
+                raw.RecipeTokens,
+                raw.Name,
+                raw.Biome,
+                raw.Station,
+                raw.StationLevel,
+                raw.Health,
+                raw.Stamina,
+                raw.Eitr,
+                raw.DurationMin,
+                raw.Regen,
+                raw.Focus,
+                raw.Ingredients,
+                ToggleMealFood));
+        }
+        TotalFoodCount = _allFoodRecipes.Count;
+        FilterFoodRecipes();
+    }
+
+    private void ToggleMealFood(FoodRecipeItem food)
+    {
+        if (food.IsInMealPlan)
+        {
+            food.IsInMealPlan = false;
+            SelectedMealFoods.Remove(food);
+        }
+        else
+        {
+            if (SelectedMealFoods.Count >= 3)
+            {
+                var oldest = SelectedMealFoods[0];
+                oldest.IsInMealPlan = false;
+                SelectedMealFoods.RemoveAt(0);
+            }
+            food.IsInMealPlan = true;
+            SelectedMealFoods.Add(food);
+        }
+        RecalculateMealTotals();
+    }
+
+    private void RecalculateMealTotals()
+    {
+        int hp = 25; // Valheim base health
+        int stam = 50; // Valheim base stamina
+        int eitr = 0;
+        int regen = 0;
+
+        foreach (var f in SelectedMealFoods)
+        {
+            hp += f.Health;
+            stam += f.Stamina;
+            eitr += f.Eitr;
+            regen += f.Regen;
+        }
+
+        MealTotalHealth = hp;
+        MealTotalStamina = stam;
+        MealTotalEitr = eitr;
+        MealTotalRegen = regen;
+        MealSlotsHeader = $"{SelectedMealFoods.Count} / 3 Meal Slots";
+    }
+
+    private void RefreshFoodCharacterStatus()
+    {
+        if (Profile == null)
+        {
+            foreach (var f in _allFoodRecipes)
+            {
+                f.IsCraftable = false;
+                f.InBagCount = 0;
+                f.IsCurrentlyActive = false;
+                f.TimesCrafted = 0;
+                f.TimesEaten = 0;
+            }
+            CraftableFoodCount = 0;
+            BestCraftableHealthSummary = "Load a character";
+            BestCraftableStaminaSummary = "Load a character";
+            BestCraftableEitrSummary = "Load a character";
+            FilterFoodRecipes();
+            return;
+        }
+
+        var knownRecipes = new HashSet<string>(Profile.Compendium.KnownRecipes, StringComparer.OrdinalIgnoreCase);
+        var activeFoodNames = new HashSet<string>(Profile.ActiveFoods.Select(a => a.DisplayName), StringComparer.OrdinalIgnoreCase);
+
+        // Count food stacks in bag by localized display name
+        var bagByName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var inv in Profile.Inventory)
+        {
+            if (string.IsNullOrEmpty(inv.DisplayName)) continue;
+            bagByName[inv.DisplayName] = bagByName.TryGetValue(inv.DisplayName, out int existing)
+                ? existing + inv.Stack
+                : inv.Stack;
+        }
+
+        int craftableCount = 0;
+        foreach (var food in _allFoodRecipes)
+        {
+            int crafted = Profile.ItemsCrafted.TryGetValue(food.Token, out float cr) ? (int)Math.Round(cr) : 0;
+            int eaten = Profile.FoodsConsumed.TryGetValue(food.Token, out float ea) ? (int)Math.Round(ea) : 0;
+
+            bool unlocked = crafted > 0 || food.RecipeTokens.Any(rt => knownRecipes.Contains(rt));
+            if (unlocked) craftableCount++;
+
+            food.IsCraftable = unlocked;
+            food.InBagCount = bagByName.TryGetValue(food.Name, out int bagCnt) ? bagCnt : 0;
+            food.IsCurrentlyActive = activeFoodNames.Contains(food.Name);
+            food.TimesCrafted = crafted;
+            food.TimesEaten = eaten;
+        }
+
+        CraftableFoodCount = craftableCount;
+
+        var craftable = _allFoodRecipes.Where(f => f.IsCraftable).ToList();
+        var bestHp = craftable.OrderByDescending(f => f.Health).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+        var bestStam = craftable.OrderByDescending(f => f.Stamina).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+        var bestEitr = craftable.Where(f => f.Eitr > 0).OrderByDescending(f => f.Eitr).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+
+        BestCraftableHealthSummary = bestHp != null ? $"{bestHp.Name} (❤️ {bestHp.Health})" : "None unlocked";
+        BestCraftableStaminaSummary = bestStam != null ? $"{bestStam.Name} (⚡ {bestStam.Stamina})" : "None unlocked";
+        BestCraftableEitrSummary = bestEitr != null ? $"{bestEitr.Name} (✨ {bestEitr.Eitr})" : "None unlocked";
+
+        FilterFoodRecipes();
+    }
+
+    private void FilterFoodRecipes()
+    {
+        var activeFocuses = BuildActiveCategorySet(FoodFocusChips, out int activeCount);
+        if (activeCount == 0)
+        {
+            FilteredFoodRecipes = EmptyFoodList;
+            FoodCatalogSummary = $"0 shown • {CraftableFoodCount} of {TotalFoodCount} craftable";
+            return;
+        }
+
+        IEnumerable<FoodRecipeItem> query = _allFoodRecipes;
+
+        if (activeFocuses != null)
+        {
+            query = query.Where(f => activeFocuses.Contains(f.Focus));
+        }
+
+        query = SelectedFoodUnlockFilter switch
+        {
+            "Craftable Only" => query.Where(f => f.IsCraftable),
+            "Locked Only" => query.Where(f => !f.IsCraftable),
+            "In Bag" => query.Where(f => f.HasInBag),
+            _ => query
+        };
+
+        if (SelectedFoodBiome != "All Biomes")
+        {
+            query = query.Where(f => f.Biome.Equals(SelectedFoodBiome, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (SelectedFoodStation != "All Stations")
+        {
+            query = query.Where(f => f.Station.Equals(SelectedFoodStation, StringComparison.OrdinalIgnoreCase));
+        }
+
+        string normQuery = BuildPieceItem.NormalizeSearch(FoodSearchQuery);
+        if (normQuery.Length > 0)
+        {
+            query = query.Where(f => f.MatchesQuery(normQuery));
+        }
+
+        var gd = ValheimGameData.Instance;
+        query = SelectedFoodSort switch
+        {
+            "Highest Health" => query.OrderByDescending(f => f.Health).ThenByDescending(f => f.Stamina).ThenBy(f => f.Name),
+            "Highest Stamina" => query.OrderByDescending(f => f.Stamina).ThenByDescending(f => f.Health).ThenBy(f => f.Name),
+            "Highest Eitr" => query.OrderByDescending(f => f.Eitr).ThenByDescending(f => f.TotalStats).ThenBy(f => f.Name),
+            "Highest Total Stats" => query.OrderByDescending(f => f.TotalStats).ThenByDescending(f => f.DurationMin).ThenBy(f => f.Name),
+            "Longest Duration" => query.OrderByDescending(f => f.DurationMin).ThenByDescending(f => f.TotalStats).ThenBy(f => f.Name),
+            "Name (A - Z)" => query.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase),
+            _ => query.OrderByDescending(f => gd.GetBiomeRank(f.Biome)).ThenByDescending(f => f.TotalStats).ThenBy(f => f.Name)
+        };
+
+        var list = query.ToList();
+        FilteredFoodRecipes = list;
+        FoodCatalogSummary = $"{list.Count} shown • {CraftableFoodCount} of {TotalFoodCount} craftable";
+    }
 
     private static void SetAllChips(IReadOnlyList<CategoryFilterChip> chips, bool selected, Action refreshAction)
     {
