@@ -574,3 +574,7 @@ To satisfy the strict constraints:
     - [x] **Food Catalog & 3-Slot Meal Combo Planner UI (`Views/MainWindow.axaml`)**:
       - Filterable by craftability (`Craftable Only`, `All Foods`, `Locked Only`, `In Bag`), Biome, Cooking Station, Focus chips (`Health`, `Stamina`, `Eitr`, `Balanced`, `Feast`), search query, and 7 sort orders.
       - Interactive **3-Slot Meal Planner** sidebar lets players pick up to 3 foods to preview combined Max Health, Max Stamina, Max Eitr, and HP Regen (including base 25 HP / 50 Stamina).
+    - [x] **Official In-Game Food Icons & Structured Ingredient Lists (`Assets/FoodIcons/*.png`, `Services/FoodIconService.cs`, `Models/FoodRecipeItem.cs`, `Views/MainWindow.axaml`)**:
+      - Extracted 76 official 64×64 PNG food & feast icons directly from Valheim 1.0.31's `SoftRef` `IconAtlas` bundle into embedded Avalonia resources (`Assets/FoodIcons/`).
+      - Added cached `FoodIconService` and displayed crisp in-game food icons on both recipe cards and 3-Slot Meal Planner slots (with graceful rune fallback).
+      - Replaced comma-separated ingredient strings with a structured bulleted `IngredientList` (`• 3× Carrot`) inside each food card.

@@ -2,11 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace ValheimCharacterApp.Models;
+
+public sealed record FoodIngredientEntry(string Quantity, string Name)
+{
+    public bool HasQuantity => !string.IsNullOrEmpty(Quantity);
+}
 
 public sealed partial class FoodRecipeItem : ObservableObject
 {
@@ -54,6 +60,11 @@ public sealed partial class FoodRecipeItem : ObservableObject
     public int Regen { get; }
     public string Focus { get; }
     public string Ingredients { get; }
+    public IReadOnlyList<FoodIngredientEntry> IngredientList { get; }
+
+    public Bitmap? IconBitmap => Services.FoodIconService.GetIcon(Token);
+    public bool HasIcon => IconBitmap != null;
+    public double IconOpacity => (IsCraftable || IsInMealPlan || HasInBag) ? 1.0 : 0.65;
 
     public string FocusRune { get; }
     public IBrush BaseBackground { get; }
@@ -152,6 +163,7 @@ public sealed partial class FoodRecipeItem : ObservableObject
         Regen = regen;
         Focus = focus;
         Ingredients = ingredients;
+        IngredientList = ParseIngredients(ingredients);
         _onToggleMealPlan = onToggleMealPlan;
 
         var palette = GetFocusPalette(focus);
@@ -176,5 +188,26 @@ public sealed partial class FoodRecipeItem : ObservableObject
     {
         if (string.IsNullOrEmpty(normalizedQuery)) return true;
         return _searchIndex.Contains(normalizedQuery, StringComparison.Ordinal);
+    }
+
+    private static IReadOnlyList<FoodIngredientEntry> ParseIngredients(string raw)
+    {
+        var list = new List<FoodIngredientEntry>();
+        if (string.IsNullOrWhiteSpace(raw)) return list;
+
+        foreach (var segment in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            int spaceIdx = segment.IndexOf(' ');
+            if (spaceIdx > 0 && int.TryParse(segment.AsSpan(0, spaceIdx), out int qty))
+            {
+                string itemName = segment.Substring(spaceIdx + 1).Trim();
+                list.Add(new FoodIngredientEntry($"{qty}×", itemName));
+            }
+            else
+            {
+                list.Add(new FoodIngredientEntry(string.Empty, segment));
+            }
+        }
+        return list;
     }
 }

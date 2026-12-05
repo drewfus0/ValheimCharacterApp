@@ -2684,13 +2684,36 @@
                                                 Padding="10,8"
                                                 Margin="0,0,0,6"
                                                 Opacity="{Binding CardOpacity}">
-                                            <Grid ColumnDefinitions="*,Auto">
-                                                <!-- Left: Food Info, Stats & Ingredients -->
-                                                <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,10,0">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <!-- Left: Official In-Game Food Icon (with rune fallback) -->
+                                                <Border Grid.Column="0"
+                                                        Width="50" Height="50"
+                                                        CornerRadius="6"
+                                                        Background="#0E1520"
+                                                        BorderBrush="{Binding TileBorderBrush}"
+                                                        BorderThickness="1"
+                                                        Padding="3"
+                                                        VerticalAlignment="Top"
+                                                        Margin="0,2,12,0">
+                                                    <Panel>
+                                                        <Image Source="{Binding IconBitmap}"
+                                                               Stretch="Uniform"
+                                                               Opacity="{Binding IconOpacity}"
+                                                               IsVisible="{Binding HasIcon}"
+                                                               RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        <TextBlock Text="{Binding FocusRune}"
+                                                                   FontSize="22"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   IsVisible="{Binding !HasIcon}" />
+                                                    </Panel>
+                                                </Border>
+
+                                                <!-- Middle: Food Info, Stats & Structured Ingredients List -->
+                                                <StackPanel Grid.Column="1" Spacing="5" Margin="0,0,10,0">
                                                     <!-- Title & Status Badges -->
                                                     <WrapPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding FocusRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" />
-                                                        <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13.5" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,7,0" />
 
                                                         <Border Background="{Binding CraftableBadgeBg}" BorderBrush="{Binding CraftableBadgeBorder}" BorderThickness="1" CornerRadius="4" Padding="5,1" Margin="0,0,5,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding CraftableBadgeText}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding CraftableBadgeFg}" />
@@ -2730,15 +2753,30 @@
                                                         </Border>
                                                     </WrapPanel>
 
-                                                    <!-- Ingredients & History -->
-                                                    <StackPanel Orientation="Horizontal" Spacing="10">
-                                                        <SelectableTextBlock Text="{Binding Ingredients}" FontSize="11" Foreground="#CBD5E1" TextWrapping="Wrap" />
-                                                        <SelectableTextBlock Text="{Binding HistoryDisplay}" FontSize="10" Foreground="#64748B" IsVisible="{Binding HasCraftedOrEaten}" VerticalAlignment="Center" />
-                                                    </StackPanel>
+                                                    <!-- Ingredients List -->
+                                                    <Border Background="#111824" BorderBrush="#233044" BorderThickness="1" CornerRadius="4" Padding="8,5">
+                                                        <StackPanel Spacing="2">
+                                                            <Grid ColumnDefinitions="*,Auto">
+                                                                <TextBlock Grid.Column="0" Text="INGREDIENTS" FontSize="9" FontWeight="Bold" LetterSpacing="0.6" Foreground="#64748B" />
+                                                                <SelectableTextBlock Grid.Column="1" Text="{Binding HistoryDisplay}" FontSize="9.5" Foreground="#64748B" IsVisible="{Binding HasCraftedOrEaten}" />
+                                                            </Grid>
+                                                            <ItemsControl ItemsSource="{Binding IngredientList}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate x:DataType="m:FoodIngredientEntry">
+                                                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,1">
+                                                                            <TextBlock Text="•" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                                                            <SelectableTextBlock Text="{Binding Quantity}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" IsVisible="{Binding HasQuantity}" />
+                                                                            <SelectableTextBlock Text="{Binding Name}" FontSize="11" Foreground="#E2E8F0" VerticalAlignment="Center" />
+                                                                        </StackPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Border>
                                                 </StackPanel>
 
                                                 <!-- Right: Add/Remove from 3-Slot Meal Planner -->
-                                                <Button Grid.Column="1"
+                                                <Button Grid.Column="2"
                                                         Content="{Binding MealButtonText}"
                                                         Command="{Binding ToggleMealPlanCommand}"
                                                         Background="#1E293B"
@@ -2835,9 +2873,15 @@
                                     <ItemsControl ItemsSource="{Binding SelectedMealFoods}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="m:FoodRecipeItem">
-                                                <Border Background="#141C28" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="9,6" Margin="0,0,0,6">
-                                                    <Grid ColumnDefinitions="*,Auto">
-                                                        <StackPanel Grid.Column="0" Spacing="2">
+                                                <Border Background="#141C28" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="8,6" Margin="0,0,0,6">
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="4" Background="#0E1520" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                            <Panel>
+                                                                <Image Source="{Binding IconBitmap}" Stretch="Uniform" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                                <TextBlock Text="{Binding FocusRune}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasIcon}" />
+                                                            </Panel>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                                             <SelectableTextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
                                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                                 <TextBlock Text="{Binding HealthText}" FontSize="10" Foreground="#FB7185" />
@@ -2846,7 +2890,7 @@
                                                                 <TextBlock Text="{Binding DurationText}" FontSize="10" Foreground="#94A3B8" />
                                                             </StackPanel>
                                                         </StackPanel>
-                                                        <Button Grid.Column="1" Content="✕" Command="{Binding ToggleMealPlanCommand}" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" Foreground="#94A3B8" FontSize="10" Padding="6,2" VerticalAlignment="Center" />
+                                                        <Button Grid.Column="2" Content="✕" Command="{Binding ToggleMealPlanCommand}" Background="#1E293B" BorderBrush="#475569" BorderThickness="1" Foreground="#94A3B8" FontSize="10" Padding="6,2" VerticalAlignment="Center" />
                                                     </Grid>
                                                 </Border>
                                             </DataTemplate>
