@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Avalonia.Media.Imaging;
 
 namespace ValheimCharacterApp.Models;
 
@@ -38,4 +39,7 @@ public sealed class InventoryItem
     public int HotbarSlot => GridY == 0 ? GridX + 1 : 0;
 
     public string SlotDisplay => IsHotbar ? $"Hotbar #{HotbarSlot}" : $"Bag ({GridX + 1}, {GridY + 1})";
+
+    public Bitmap? IconBitmap => Services.GameIconService.GetItemIcon(PrefabName, DisplayName);
+    public bool HasIcon => IconBitmap != null;
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 
 namespace ValheimCharacterApp.Models;
@@ -60,6 +61,8 @@ public sealed class DropCounterItem
     public string ItemPrefab { get; init; } = string.Empty;
     public string ItemName { get; init; } = string.Empty;
     public string Category { get; init; } = "Trophies";
+    public Bitmap? IconBitmap => Services.GameIconService.GetItemIcon(ItemPrefab, ItemName);
+    public bool HasIcon => IconBitmap != null;
 
     public float FinalChance { get; init; }
     public bool ScalesWithStars { get; init; }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -72,6 +73,8 @@ public sealed partial class BuildPieceItem : ObservableObject
     public IReadOnlyList<BuildIngredientDef> Resources { get; }
 
     public string CategoryRune { get; }
+    public Bitmap? IconBitmap => Services.GameIconService.GetPieceIcon(Id, Token, Name);
+    public bool HasIcon => IconBitmap != null;
     public IBrush BaseTileBackground { get; }
     public IBrush BaseTileBorderBrush { get; }
     public IBrush CategoryAccentColor { get; }
@@ -398,6 +401,8 @@ public sealed class BuildResourceTotalItem
 
     public string Token { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
+    public Bitmap? IconBitmap => Services.GameIconService.GetItemIcon(null, Name, Token);
+    public bool HasIcon => IconBitmap != null;
     public string Biome { get; init; } = string.Empty;
     public bool HasBiome => !string.IsNullOrEmpty(Biome);
     public bool NonTeleportable { get; init; }

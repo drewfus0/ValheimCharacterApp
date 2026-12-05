@@ -1,4 +1,5 @@
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 
 namespace ValheimCharacterApp.Models;
 
@@ -19,6 +20,9 @@ public sealed class CompendiumTrophyItem
     public string Biome { get; set; } = string.Empty;
     public string Token { get; set; } = string.Empty;
     public bool IsCollected { get; set; }
+
+    public Bitmap? IconBitmap => Services.GameIconService.GetItemIcon(null, Name, Token);
+    public bool HasIcon => IconBitmap != null;
 
     public string StatusIcon => IsCollected ? "✓" : "✗";
     public string BadgeBackground => IsCollected ? "#143825" : "#1B2230";

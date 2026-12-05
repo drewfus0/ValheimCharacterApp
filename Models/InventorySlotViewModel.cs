@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -48,6 +49,9 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(DurabilityPercent))]
     [NotifyPropertyChangedFor(nameof(DurabilityColor))]
     [NotifyPropertyChangedFor(nameof(IconRune))]
+    [NotifyPropertyChangedFor(nameof(IconBitmap))]
+    [NotifyPropertyChangedFor(nameof(HasIcon))]
+    [NotifyPropertyChangedFor(nameof(ShowFallbackRune))]
     [NotifyPropertyChangedFor(nameof(SlotBorderBrush))]
     private InventoryItem? _item;
 
@@ -62,6 +66,9 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     public IBrush SlotBackground => IsSelected ? SelectedBackground : NormalBackground;
 
     public bool HasItem => Item != null;
+    public Bitmap? IconBitmap => Item?.IconBitmap;
+    public bool HasIcon => Item?.HasIcon ?? false;
+    public bool ShowFallbackRune => HasItem && !HasIcon;
 
     public string DisplayName => Item?.DisplayName ?? string.Empty;
     public int Stack => Item?.Stack ?? 0;

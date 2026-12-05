@@ -1,3 +1,5 @@
+using Avalonia.Media.Imaging;
+
 namespace ValheimCharacterApp.Models;
 
 public sealed class FoodBuff
@@ -11,4 +13,6 @@ public sealed class FoodBuff
     public float EitrBonus { get; set; }
 
     public string DurationDisplay => $"{RemainingSeconds / 60f:0.0} min";
+    public Bitmap? IconBitmap => Services.GameIconService.GetItemIcon(FoodName, DisplayName);
+    public bool HasIcon => IconBitmap != null;
 }

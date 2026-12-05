@@ -326,7 +326,8 @@
                                 <DataTemplate>
                                     <Border Background="#251F2A" BorderBrush="#50375E" BorderThickness="1" CornerRadius="5" Padding="8,3" Margin="0,0,6,2">
                                         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-                                            <TextBlock Text="🍖" FontSize="11" VerticalAlignment="Center" />
+                                            <Image Source="{Binding IconBitmap}" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                            <TextBlock Text="🍖" FontSize="11" VerticalAlignment="Center" IsVisible="{Binding !HasIcon}" />
                                             <SelectableTextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="SemiBold" Foreground="#E2E8F0" VerticalAlignment="Center" />
                                             <SelectableTextBlock Text="{Binding DurationDisplay}" FontSize="10.5" Foreground="#A78BFA" VerticalAlignment="Center" />
                                         </StackPanel>
@@ -509,59 +510,87 @@
 
                                 <!-- Helmet -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="HELMET" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <SelectableTextBlock Text="{Binding EquippedHelmet.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <SelectableTextBlock Text="{Binding EquippedHelmet.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedHelmet, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding EquippedHelmet.HasIcon, FallbackValue=False}">
+                                            <Image Source="{Binding EquippedHelmet.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="HELMET" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <SelectableTextBlock Text="{Binding EquippedHelmet.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" TextTrimming="CharacterEllipsis" />
+                                            <SelectableTextBlock Text="{Binding EquippedHelmet.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedHelmet, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Chest Armor -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="CHEST ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <SelectableTextBlock Text="{Binding EquippedChest.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <SelectableTextBlock Text="{Binding EquippedChest.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedChest, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding EquippedChest.HasIcon, FallbackValue=False}">
+                                            <Image Source="{Binding EquippedChest.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="CHEST ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <SelectableTextBlock Text="{Binding EquippedChest.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" TextTrimming="CharacterEllipsis" />
+                                            <SelectableTextBlock Text="{Binding EquippedChest.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedChest, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Legs Armor -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="LEGS ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <SelectableTextBlock Text="{Binding EquippedLegs.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <SelectableTextBlock Text="{Binding EquippedLegs.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedLegs, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding EquippedLegs.HasIcon, FallbackValue=False}">
+                                            <Image Source="{Binding EquippedLegs.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="LEGS ARMOR" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <SelectableTextBlock Text="{Binding EquippedLegs.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" TextTrimming="CharacterEllipsis" />
+                                            <SelectableTextBlock Text="{Binding EquippedLegs.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedLegs, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Cape -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="CAPE / SHOULDER" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <SelectableTextBlock Text="{Binding EquippedCape.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <SelectableTextBlock Text="{Binding EquippedCape.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedCape, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding EquippedCape.HasIcon, FallbackValue=False}">
+                                            <Image Source="{Binding EquippedCape.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="CAPE / SHOULDER" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <SelectableTextBlock Text="{Binding EquippedCape.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" TextTrimming="CharacterEllipsis" />
+                                            <SelectableTextBlock Text="{Binding EquippedCape.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedCape, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Utility -->
                                 <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
-                                    <StackPanel Spacing="3">
-                                        <TextBlock Text="UTILITY (BELT / WISHBONE)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
-                                        <SelectableTextBlock Text="{Binding EquippedUtility.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" />
-                                        <SelectableTextBlock Text="{Binding EquippedUtility.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedUtility, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                    </StackPanel>
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center" IsVisible="{Binding EquippedUtility.HasIcon, FallbackValue=False}">
+                                            <Image Source="{Binding EquippedUtility.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <TextBlock Text="UTILITY (BELT / WISHBONE)" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" />
+                                            <SelectableTextBlock Text="{Binding EquippedUtility.DisplayName, FallbackValue='None'}" FontWeight="Bold" Foreground="{StaticResource ValheimCyanBrush}" TextTrimming="CharacterEllipsis" />
+                                            <SelectableTextBlock Text="{Binding EquippedUtility.SlotDisplay}" FontSize="11" Foreground="#64748B" IsVisible="{Binding EquippedUtility, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                        </StackPanel>
+                                    </Grid>
                                 </Border>
 
                                 <!-- Hotbar List -->
                                 <SelectableTextBlock Text="HOTBAR QUICK SLOTS (1–8)" FontSize="12" FontWeight="Bold" LetterSpacing="0.5" Foreground="{StaticResource VikingGoldBrush}" Margin="0,6,0,0" />
                                 <ItemsControl ItemsSource="{Binding HotbarItems}">
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
+                                        <DataTemplate x:DataType="m:InventoryItem">
                                             <Border Background="#141C28" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" Margin="0,0,0,4">
-                                                <Grid ColumnDefinitions="24,*,Auto">
-                                                    <TextBlock Grid.Column="0" Text="{Binding HotbarSlot, StringFormat='[{0}]'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" />
-                                                    <SelectableTextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
-                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding ShowStack}" />
+                                                <Grid ColumnDefinitions="24,Auto,*,Auto">
+                                                    <TextBlock Grid.Column="0" Text="{Binding HotbarSlot, StringFormat='[{0}]'}" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" VerticalAlignment="Center" />
+                                                    <Border Grid.Column="1" Width="20" Height="20" CornerRadius="3" Background="#0E1520" Padding="1" Margin="0,0,6,0" VerticalAlignment="Center" IsVisible="{Binding HasIcon}">
+                                                        <Image Source="{Binding IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                    </Border>
+                                                    <SelectableTextBlock Grid.Column="2" Text="{Binding DisplayName}" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                    <SelectableTextBlock Grid.Column="3" Text="{Binding Stack, StringFormat='x{0}'}" Foreground="#94A3B8" IsVisible="{Binding ShowStack}" VerticalAlignment="Center" Margin="4,0,0,0" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -633,8 +662,9 @@
                                                             <!-- Hotbar Slot Badge [1-8] in top-left -->
                                                             <TextBlock Text="{Binding HotbarLabel}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" Margin="4,2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
 
-                                                            <!-- Item Icon Rune in Center -->
-                                                            <TextBlock Text="{Binding IconRune}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasItem}" />
+                                                            <!-- Official In-Game Item Icon (with rune fallback) -->
+                                                            <Image Source="{Binding IconBitmap}" Width="38" Height="38" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                            <TextBlock Text="{Binding IconRune}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding ShowFallbackRune}" />
 
                                                             <!-- Equipped Badge in Top-Right -->
                                                             <Border Background="#451A25" CornerRadius="2" Padding="2,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,3,0" IsVisible="{Binding IsEquipped}">
@@ -682,11 +712,15 @@
                                         <Border Background="#18212E" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                                             <Grid ColumnDefinitions="Auto,*,Auto,Auto">
                                                 
-                                                <!-- Category Icon (replaces the 'True' text) -->
-                                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="4" Background="#232E3F" Margin="0,0,10,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Category, StringFormat='{}{0}'}"
-                                                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                               FontSize="14" Foreground="{StaticResource VikingGoldBrush}" />
+                                                <!-- Official Item Icon (with category fallback) -->
+                                                <Border Grid.Column="0" Width="36" Height="36" CornerRadius="5" Background="#0E1520" BorderBrush="#232E3F" BorderThickness="1" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                    <Panel>
+                                                        <Image Source="{Binding IconBitmap}" Stretch="Uniform" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        <TextBlock Text="{Binding Category, StringFormat='{}{0}'}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   FontSize="10" Foreground="{StaticResource VikingGoldBrush}"
+                                                                   IsVisible="{Binding !HasIcon}" />
+                                                    </Panel>
                                                 </Border>
 
                                                 <!-- Name, Slot & Crafter -->
@@ -731,9 +765,16 @@
 
                                 <Border Background="#1C2534" CornerRadius="6" Padding="12" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1">
                                     <StackPanel Spacing="6">
-                                        <SelectableTextBlock Text="{Binding SelectedItem.DisplayName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
-                                        <SelectableTextBlock Text="{Binding SelectedItem.PrefabName, StringFormat='Prefab: {0}'}" FontSize="11" Foreground="#64748B" />
-                                        <SelectableTextBlock Text="{Binding SelectedItem.Description}" TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="12" Margin="0,6,0,0" />
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="6" Background="#0E1520" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" Padding="3" Margin="0,0,12,0" VerticalAlignment="Center" IsVisible="{Binding SelectedItem.HasIcon, FallbackValue=False}">
+                                                <Image Source="{Binding SelectedItem.IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                                <SelectableTextBlock Text="{Binding SelectedItem.DisplayName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" TextWrapping="Wrap" />
+                                                <SelectableTextBlock Text="{Binding SelectedItem.PrefabName, StringFormat='Prefab: {0}'}" FontSize="11" Foreground="#64748B" />
+                                            </StackPanel>
+                                        </Grid>
+                                        <SelectableTextBlock Text="{Binding SelectedItem.Description}" TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="12" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Border>
 
@@ -1212,9 +1253,14 @@
                                             VerticalAlignment="Stretch"
                                             ToolTip.Tip="{Binding FullTooltip}">
                                         <Grid RowDefinitions="Auto,Auto,*,Auto">
-                                            <!-- Top Row: Category Rune, Item Name & Top-Right Status Badge -->
+                                            <!-- Top Row: Official Drop Icon / Category Rune, Item Name & Top-Right Status Badge -->
                                             <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-                                                <TextBlock Grid.Column="0" Text="{Binding CategoryRune}" FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                <Border Grid.Column="0" Width="28" Height="28" CornerRadius="4" Background="#0E1520" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <Panel>
+                                                        <Image Source="{Binding IconBitmap}" Stretch="Uniform" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        <TextBlock Text="{Binding CategoryRune}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasIcon}" />
+                                                    </Panel>
+                                                </Border>
                                                 <SelectableTextBlock Grid.Column="1"
                                                                      Text="{Binding ItemName}"
                                                                      FontSize="13"
@@ -1788,11 +1834,14 @@
                                     <ItemsControl ItemsSource="{Binding FilteredCompendiumTrophies}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="m:CompendiumTrophyItem">
-                                                <Border Background="{Binding BadgeBackground}" BorderBrush="{Binding BadgeBorder}" BorderThickness="1" CornerRadius="5" Padding="9,6" Margin="0,0,0,5" Opacity="{Binding ItemOpacity}">
-                                                    <Grid ColumnDefinitions="Auto,*,Auto">
-                                                        <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" FontSize="11" FontWeight="Bold" Foreground="{Binding IconForeground}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                                        <SelectableTextBlock Grid.Column="1" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding TextForeground}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                                        <Border Grid.Column="2" Background="#16202E" CornerRadius="3" Padding="5,1" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                <Border Background="{Binding BadgeBackground}" BorderBrush="{Binding BadgeBorder}" BorderThickness="1" CornerRadius="5" Padding="9,5" Margin="0,0,0,5" Opacity="{Binding ItemOpacity}">
+                                                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                                        <TextBlock Grid.Column="0" Text="{Binding StatusIcon}" FontSize="11" FontWeight="Bold" Foreground="{Binding IconForeground}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                        <Border Grid.Column="1" Width="22" Height="22" CornerRadius="3" Background="#0D1420" Padding="1" Margin="0,0,7,0" VerticalAlignment="Center" IsVisible="{Binding HasIcon}">
+                                                            <Image Source="{Binding IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        </Border>
+                                                        <SelectableTextBlock Grid.Column="2" Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding TextForeground}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                        <Border Grid.Column="3" Background="#16202E" CornerRadius="3" Padding="5,1" VerticalAlignment="Center" Margin="6,0,0,0">
                                                             <SelectableTextBlock Text="{Binding Biome}" FontSize="9.5" Foreground="#94A3B8" />
                                                         </Border>
                                                     </Grid>
@@ -3126,11 +3175,18 @@
                                                     Margin="0,0,0,6"
                                                     Opacity="{Binding CardOpacity}"
                                                     ToolTip.Tip="{Binding FullTooltip}">
-                                                <Grid ColumnDefinitions="*,Auto">
-                                                    <!-- Left: Piece Info & Recipe Preview -->
-                                                    <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                                    <!-- Left: Official Build Piece Icon -->
+                                                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="5" Background="#0E1520" BorderBrush="{Binding TileBorderBrush}" BorderThickness="1" Padding="2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                        <Panel>
+                                                            <Image Source="{Binding IconBitmap}" Stretch="Uniform" IsVisible="{Binding HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                            <TextBlock Text="{Binding CategoryRune}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !HasIcon}" />
+                                                        </Panel>
+                                                    </Border>
+
+                                                    <!-- Middle: Piece Info & Recipe Preview -->
+                                                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center" Margin="0,0,8,0">
                                                         <WrapPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding CategoryRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,5,0" />
                                                             <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" VerticalAlignment="Center" Margin="0,0,6,0" />
 
                                                             <!-- Character Unlock Status Badge -->
@@ -3180,7 +3236,7 @@
                                                     </StackPanel>
 
                                                     <!-- Right: Quick-Add Buttons (+1, +5, +10) -->
-                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                                         <Button Classes="qty-btn primary" Content="+1" Command="{Binding AddOneCommand}" ToolTip.Tip="Add 1 to build list" />
                                                         <Button Classes="qty-btn" Content="+5" Command="{Binding AddFiveCommand}" ToolTip.Tip="Add 5 to build list" />
                                                         <Button Classes="qty-btn" Content="+10" Command="{Binding AddTenCommand}" ToolTip.Tip="Add 10 to build list" />
@@ -3377,9 +3433,14 @@
                                                     Padding="10,8"
                                                     Margin="0,0,0,6">
                                                 <StackPanel Spacing="6">
-                                                    <!-- Top Row: Piece Name & Remove Button -->
+                                                    <!-- Top Row: Piece Icon, Name & Remove Button -->
                                                     <Grid ColumnDefinitions="Auto,*,Auto">
-                                                        <TextBlock Grid.Column="0" Text="{Binding Piece.CategoryRune}" FontSize="13" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                        <Border Grid.Column="0" Width="28" Height="28" CornerRadius="4" Background="#0E1520" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                            <Panel>
+                                                                <Image Source="{Binding Piece.IconBitmap}" Stretch="Uniform" IsVisible="{Binding Piece.HasIcon}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                                <TextBlock Text="{Binding Piece.CategoryRune}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !Piece.HasIcon}" />
+                                                            </Panel>
+                                                        </Border>
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                                             <SelectableTextBlock Text="{Binding Piece.Name}" FontWeight="Bold" FontSize="13" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
                                                             <SelectableTextBlock Text="{Binding Piece.StationDisplay}" FontSize="10" Foreground="#94A3B8" />
@@ -3538,9 +3599,12 @@
                                                     Margin="0,0,0,6"
                                                     ToolTip.Tip="{Binding ContributorsTooltip}">
                                                 <StackPanel Spacing="4">
-                                                    <!-- Top Row: Material Name + Badges | Total Quantity -->
-                                                    <Grid ColumnDefinitions="*,Auto">
-                                                        <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                                                    <!-- Top Row: Material Icon, Name + Badges | Total Quantity -->
+                                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                                        <Border Grid.Column="0" Width="26" Height="26" CornerRadius="4" Background="#0E1520" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding HasIcon}">
+                                                            <Image Source="{Binding IconBitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                        </Border>
+                                                        <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
                                                             <SelectableTextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13.5" Foreground="#F8FAFC" Margin="0,0,6,0" VerticalAlignment="Center" />
 
                                                             <Border Background="#361822" BorderBrush="#BE123C" BorderThickness="1" CornerRadius="3" Padding="4,1" Margin="0,0,4,0" VerticalAlignment="Center" IsVisible="{Binding NonTeleportable}">
@@ -3552,7 +3616,7 @@
                                                             </Border>
                                                         </WrapPanel>
 
-                                                        <Border Grid.Column="1"
+                                                        <Border Grid.Column="2"
                                                                 Background="#241E12"
                                                                 BorderBrush="{StaticResource VikingGoldBrush}"
                                                                 BorderThickness="1"

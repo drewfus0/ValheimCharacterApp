@@ -581,3 +581,13 @@ To satisfy the strict constraints:
     - [x] **Official In-Game Ingredient Icons (`Assets/FoodIcons/ing_*.png`, `Services/FoodIconService.cs`, `Models/FoodRecipeItem.cs`, `Views/MainWindow.axaml`)**:
       - Extracted 61 official 32×32 PNG ingredient icons from Valheim 1.0.31's `IconAtlas` into embedded resources (`Assets/FoodIcons/ing_*.png`).
       - Added `FoodIconService.GetIngredientIcon()` and displayed crisp `18×18` ingredient icons next to every ingredient in each recipe's `INGREDIENTS` list (with bullet fallback).
+- [x] **Milestone 30: Full In-Game Icon Library Across Inventory, Drops, Build, Lore & Header**:
+    - [x] **Complete IconAtlas Extraction (`Assets/GameIcons/*.png`, `Assets/game_icons_index.json`, `Services/GameIconService.cs`)**:
+      - Extracted all **1,412 official 48×48 PNG item, weapon, armor, trophy, resource, food, and build-piece icons** from Valheim 1.0.31's `SoftRef` `IconAtlas` bundle into embedded Avalonia resources (~5.08 MB total).
+      - Built unified O(1)-indexed, cached `GameIconService` with prefab, token, display-name, and alias resolution.
+    - [x] **App-Wide Icon Integration (`Models/*`, `Views/MainWindow.axaml`)**:
+      - **`🎒 Inventory`**: Added official icons to the 8×5 visual inventory grid, Equipped Gear cards, Hotbar quick slots, List/Table view, and Item Inspector.
+      - **`🎲 Drops`**: Added official drop/trophy icons to every rare drop counter card.
+      - **`🧱 Build`**: Added official piece icons to the Build Catalog and Selected Pieces list, plus material icons on the Total Resources shopping list.
+      - **`📜 Lore`**: Added official trophy icons to the Trophies checklist.
+      - **Character Header**: Added official food icons to Active Food buff pills.
