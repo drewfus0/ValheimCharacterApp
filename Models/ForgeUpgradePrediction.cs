@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Avalonia.Media.Imaging;
 
 namespace ValheimCharacterApp.Models;
 
@@ -32,6 +33,20 @@ public sealed class ForgeUpgradePrediction
     public bool HasAnySavedSeed { get; init; }
     public bool IsSupportedSaveVersion { get; init; }
     public List<ForgeUpgradeStep> Steps { get; init; } = new();
+
+    public string RequiredIdolPrefab { get; init; } = string.Empty;
+    public string RequiredIdolName { get; init; } = string.Empty;
+    public int RequiredIdolAmount { get; init; } = 1;
+    public int InBagIdolCount { get; init; }
+
+    public bool HasRequiredIdol => !string.IsNullOrEmpty(RequiredIdolName);
+    public Bitmap? IdolIconBitmap => Services.GameIconService.GetItemIcon(RequiredIdolPrefab, RequiredIdolName);
+    public bool HasIdolIcon => IdolIconBitmap != null;
+    public bool HasEnoughIdols => InBagIdolCount >= RequiredIdolAmount;
+    public string IdolBagSummary => InBagIdolCount > 0 ? $"🎒 {InBagIdolCount:N0} in bag" : "0 in bag";
+    public string IdolBagFg => HasEnoughIdols ? "#4ADE80" : "#94A3B8";
+    public string IdolBagBg => HasEnoughIdols ? "#143825" : "#1E2532";
+    public string IdolBagBorder => HasEnoughIdols ? "#22C55E" : "#334155";
 
     public string Headline => !IsSupportedSaveVersion
         ? "Requires Valheim 1.0.20+ save (PlayerData v34)"

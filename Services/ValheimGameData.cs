@@ -18,6 +18,7 @@ public sealed class ValheimGameData
     public record BuildPieceResourceRaw(string Token, string Name, int Amount, string Biome, bool NonTeleportable, List<string> Prefabs);
     public record BuildPieceRaw(string Id, string Token, string Name, string Tool, string Category, string Station, string Biome, bool IsSeasonal, List<BuildPieceResourceRaw> Resources);
     public record FoodRecipeRaw(string Token, List<string> RecipeTokens, string Name, string Biome, string Station, int StationLevel, int Health, int Stamina, int Eitr, int DurationMin, int Regen, string Focus, string Ingredients, string Effect);
+    public record ForgeIdolDef(string IdolPrefab, string IdolName, int Amount);
 
     public IReadOnlyList<string> BiomeOrder => _biomeOrder;
     public IReadOnlyDictionary<string, string> DropItemNames => _dropItemNames;
@@ -25,6 +26,7 @@ public sealed class ValheimGameData
     public IReadOnlyDictionary<string, CreatureDropsDef> CreatureDropsByPrefab => _creatureDropsByPrefab;
     public IReadOnlyList<BuildPieceRaw> BuildPieces => _buildPieces;
     public IReadOnlyList<FoodRecipeRaw> FoodRecipes => _foodRecipes;
+    public IReadOnlyDictionary<string, ForgeIdolDef> ForgeIdolsByPrefab => _forgeIdolsByPrefab;
 
     public IReadOnlyList<TokenEntry> Craftable => _craftable;
     public IReadOnlyList<TokenEntry> CraftableWeapons => _craftableWeapons;
@@ -62,6 +64,7 @@ public sealed class ValheimGameData
     private readonly Dictionary<string, string> _upgradableItems = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<BuildPieceRaw> _buildPieces = new();
     private readonly List<FoodRecipeRaw> _foodRecipes = new();
+    private readonly Dictionary<string, ForgeIdolDef> _forgeIdolsByPrefab = new(StringComparer.OrdinalIgnoreCase);
 
     private ValheimGameData()
     {
@@ -69,6 +72,7 @@ public sealed class ValheimGameData
         LoadAchievementLists();
         LoadBuildPieces();
         LoadFoodRecipes();
+        LoadForgeIdols();
     }
 
     public int GetBiomeRank(string biome)
@@ -348,6 +352,32 @@ public sealed class ValheimGameData
         catch (Exception ex)
         {
             Console.WriteLine($"Error loading food_recipes.json: {ex.Message}");
+        }
+    }
+
+    private void LoadForgeIdols()
+    {
+        try
+        {
+            using var stream = OpenAssetStream("forge_idols.json");
+            if (stream == null) return;
+
+            using var doc = JsonDocument.Parse(stream);
+            foreach (var prop in doc.RootElement.EnumerateObject())
+            {
+                var obj = prop.Value;
+                string idolPrefab = obj.GetProperty("idolPrefab").GetString() ?? "";
+                string idolName = obj.GetProperty("idolName").GetString() ?? idolPrefab;
+                int amount = obj.TryGetProperty("amount", out var aEl) ? aEl.GetInt32() : 1;
+                if (!string.IsNullOrEmpty(idolPrefab))
+                {
+                    _forgeIdolsByPrefab[prop.Name] = new ForgeIdolDef(idolPrefab, idolName, Math.Max(1, amount));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading forge_idols.json: {ex.Message}");
         }
     }
 }

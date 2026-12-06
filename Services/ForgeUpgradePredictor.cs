@@ -18,7 +18,8 @@ public static class ForgeUpgradePredictor
     public static bool IsUpgradableAtForge(string prefabName)
     {
         if (string.IsNullOrEmpty(prefabName)) return false;
-        return ValheimGameData.Instance.UpgradableItems.ContainsKey(prefabName);
+        return ValheimGameData.Instance.UpgradableItems.ContainsKey(prefabName) ||
+               ValheimGameData.Instance.ForgeIdolsByPrefab.ContainsKey(prefabName);
     }
 
     public static (float RollValue, int NextSeed) Roll(int seed)
@@ -46,13 +47,30 @@ public static class ForgeUpgradePredictor
             return null;
         }
 
+        ValheimGameData.Instance.ForgeIdolsByPrefab.TryGetValue(item.PrefabName, out var idolDef);
+        int inBagIdols = 0;
+        if (idolDef != null)
+        {
+            foreach (var inv in profile.Inventory)
+            {
+                if (inv.PrefabName.Equals(idolDef.IdolPrefab, StringComparison.OrdinalIgnoreCase))
+                {
+                    inBagIdols += inv.Stack;
+                }
+            }
+        }
+
         if (profile.PlayerDataVersion < 34)
         {
             return new ForgeUpgradePrediction
             {
                 PrefabName = item.PrefabName,
                 StartingQuality = item.Quality,
-                IsSupportedSaveVersion = false
+                IsSupportedSaveVersion = false,
+                RequiredIdolPrefab = idolDef?.IdolPrefab ?? string.Empty,
+                RequiredIdolName = idolDef?.IdolName ?? string.Empty,
+                RequiredIdolAmount = idolDef?.Amount ?? 1,
+                InBagIdolCount = inBagIdols
             };
         }
 
@@ -134,7 +152,11 @@ public static class ForgeUpgradePredictor
             BreaksAtQuality = breaksAt,
             HasAnySavedSeed = anySaved,
             IsSupportedSaveVersion = true,
-            Steps = steps
+            Steps = steps,
+            RequiredIdolPrefab = idolDef?.IdolPrefab ?? string.Empty,
+            RequiredIdolName = idolDef?.IdolName ?? string.Empty,
+            RequiredIdolAmount = idolDef?.Amount ?? 1,
+            InBagIdolCount = inBagIdols
         };
     }
 }

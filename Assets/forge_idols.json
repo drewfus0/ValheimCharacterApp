@@ -1,0 +1,1646 @@
+{
+  "ArmorAshlandsMediumChest": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorAshlandsMediumlegs": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBerserkerChest": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBerserkerLegs": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBerserkerUndeadChest": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBerserkerUndeadLegs": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBronzeChest": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorBronzeLegs": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorCarapaceChest": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorCarapaceLegs": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthHeavyChest": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthHeavylegs": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthMageChest": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthMagelegs": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthMediumChest": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDeepNorthMediumlegs": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress1": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress10": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress2": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress3": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress4": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress5": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress6": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress7": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress8": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorDress9": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorFenringChest": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorFenringLegs": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorFlametalChest": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorFlametalLegs": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorHarvester1": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorHarvester2": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorIronChest": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorIronLegs": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorLeatherChest": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorLeatherLegs": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorLoxChest": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorLoxLegs": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorMageChest": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorMageChest_Ashlands": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorMageLegs": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorMageLegs_Ashlands": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorPaddedCuirass": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorPaddedGreaves": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorRagsChest": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorRagsLegs": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorRootChest": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorRootLegs": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTrollLeatherChest": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTrollLeatherLegs": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic1": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic10": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic2": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic3": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic4": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic5": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic6": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic7": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic8": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorTunic9": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorWolfChest": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ArmorWolfLegs": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirBlackmetal": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirHimminAfl": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AtgeirWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBerzerkr": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBerzerkrBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBerzerkrLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBerzerkrNature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBlackMetal": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeEarly": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeFlint": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeJotunBane": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeStone": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "AxeWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Battleaxe": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeBlackmetal": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeCrystal": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeSkullSplittur": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BattleaxeWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Bow": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowAshlands": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowAshlandsBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowAshlandsRoot": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowAshlandsStorm": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowDraugrFang": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowFineWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowHuntsman": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "BowSpineSnap": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeAsh": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeAsksvin": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeDeepNorth": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeDeepNorthMage": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeDeerHide": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeFeather": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeLinen": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeLox": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeOdin": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeTrollHide": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CapeWolf": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Club": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowArbalest": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowRipper": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowRipperBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowRipperLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "CrossbowRipperNature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Cultivator": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Feaster": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistBjornClaw": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistBjornUndeadClaw": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistFenrirClaw": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "FistGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Hammer": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetAshlandsMediumHood": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetBerserkerHood": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetBerserkerUndead": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetBronze": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetCarapace": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetCelebration": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetDNHeavy": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetDNMage": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetDNMediumHood": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetDrake": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetFenring": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetFishingHat": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetFlametal": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat1": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat10": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat2": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat3": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat4": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat5": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat6": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat7": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat8": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetHat9": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetIron": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetLeather": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetLox": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetMage": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetMage_Ashlands": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetOdin": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetPadded": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetPointyHat": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetRoot": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetRootCrown": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetStrawHat": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetSweatBand": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "HelmetTrollLeather": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Hoe": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeBlackMetal": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeChitin": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeCopper": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeFlint": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeSilver": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeSkollAndHati": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeVoid": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "KnifeWood": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceEldner": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceEldnerBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceEldnerLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceEldnerNature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceNeedle": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceSilver": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "MaceWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "PickaxeBlackMetal": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "PickaxeBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "PickaxeIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Scythe": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldBanded": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldBlackmetal": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldBlackmetalTower": {
+    "idolPrefab": "Upgrader4Armor",
+    "idolName": "Black Metal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldBoneTower": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldBronzeBuckler": {
+    "idolPrefab": "Upgrader1Armor",
+    "idolName": "Bronze Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldCarapace": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldCarapaceBuckler": {
+    "idolPrefab": "Upgrader5Armor",
+    "idolName": "Black Marble Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldFlametal": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldFlametalTower": {
+    "idolPrefab": "Upgrader6Armor",
+    "idolName": "Flametal Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldGold": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldGoldBuckler": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldGoldTower": {
+    "idolPrefab": "Upgrader7Armor",
+    "idolName": "Bloodgold Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldIronBuckler": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldIronSquare": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldIronTower": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldRoots": {
+    "idolPrefab": "Upgrader2Armor",
+    "idolName": "Iron Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldSerpentscale": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldSilver": {
+    "idolPrefab": "Upgrader3Armor",
+    "idolName": "Silver Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldWood": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "ShieldWoodTower": {
+    "idolPrefab": "Upgrader0Armor",
+    "idolName": "Wooden Protection Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "Shovel": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeDemolisher": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeStagbreaker": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SledgeWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearCarapace": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearElderbark": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearFlint": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearSplitner": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearSplitner_Blood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearSplitner_Lightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearSplitner_Nature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearWolfFang": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SpearWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffClusterbomb": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffFireball": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffFrostOrbs": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffGreenRoots": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffIceShards": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffOrbofAhri": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffRedTroll": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffShield": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffSkeleton": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffSpiritCaller": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "StaffThunderBlood": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordBlackmetal": {
+    "idolPrefab": "Upgrader4Weapon",
+    "idolName": "Black Metal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordBronze": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordDyrnwyn": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordIron": {
+    "idolPrefab": "Upgrader2Weapon",
+    "idolName": "Iron Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordMistwalker": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordNiedhogg": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordNiedhoggBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordNiedhoggLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordNiedhoggNature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordSilver": {
+    "idolPrefab": "Upgrader3Weapon",
+    "idolName": "Silver Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "SwordWood": {
+    "idolPrefab": "Upgrader0Weapon",
+    "idolName": "Wooden Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordGold": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordGold_BloodLightning": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordGold_FrostFire": {
+    "idolPrefab": "Upgrader7Weapon",
+    "idolName": "Bloodgold Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordKrom": {
+    "idolPrefab": "Upgrader5Weapon",
+    "idolName": "Black Marble Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordSlayer": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordSlayerBlood": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordSlayerLightning": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordSlayerNature": {
+    "idolPrefab": "Upgrader6Weapon",
+    "idolName": "Flametal Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  },
+  "THSwordWood": {
+    "idolPrefab": "Upgrader1Weapon",
+    "idolName": "Bronze Battle Idol",
+    "amount": 1,
+    "amountPerLevel": 0
+  }
+}

@@ -75,6 +75,22 @@ public static class GameIconService
         ["bonefragments"] = "bonefragments",
         ["fragrantbundle"] = "spiceforests",
         ["pungentpebbles"] = "spiceswamps",
+        ["upgrader0weapon"] = "upgrader0",
+        ["upgrader1weapon"] = "upgrader1",
+        ["upgrader2weapon"] = "upgrader2",
+        ["upgrader3weapon"] = "upgrader3",
+        ["upgrader4weapon"] = "upgrader4",
+        ["upgrader5weapon"] = "upgrader5",
+        ["upgrader6weapon"] = "upgrader6",
+        ["upgrader7weapon"] = "upgrader7",
+        ["upgrader0armor"] = "upgrader0a",
+        ["upgrader1armor"] = "upgrader1a",
+        ["upgrader2armor"] = "upgrader2a",
+        ["upgrader3armor"] = "upgrader3a",
+        ["upgrader4armor"] = "upgrader4a",
+        ["upgrader5armor"] = "upgrader5a",
+        ["upgrader6armor"] = "upgrader6a",
+        ["upgrader7armor"] = "upgrader7a",
     };
 
     public static Bitmap? GetItemIcon(string? prefabName, string? displayName = null, string? token = null)

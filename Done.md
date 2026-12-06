@@ -593,3 +593,9 @@ To satisfy the strict constraints:
       - **Character Header**: Added official food icons to Active Food buff pills.
     - [x] **Meads & Potions in Food Tab (`Assets/food_recipes.json`, `Services/GameIconService.cs`, `Services/FoodIconService.cs`, `Models/FoodRecipeItem.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
       - Added all 21 craftable Valheim Meads & Potions (Healing, Stamina, Eitr, Resistances, Tasty, Fire Resistance Barley Wine, and Bog Witch tonics/brews) with `🧪 Potion` focus chip, `Mead Ketill` station filter, craftability matching against `$item_meadbase*` / `$item_mead*` in `KnownRecipes`, official in-game potion & ingredient icons, and teal effect pills.
+- [x] **Milestone 31: Required Forge of Potential Idol in Inventory Item Inspector**:
+    - [x] **Exact Valheim 1.0.31 Item-to-Idol Mapping (`Assets/forge_idols.json`, `Services/ValheimGameData.cs`)**:
+      - Extracted all 274 official `ItemPrefab -> Idol` mappings directly from Valheim 1.0.31's `SoftRef` recipes (incorporating Patch 1.0.30's idol pairing fixes) covering all 16 Battle and Protection Idols (`Wooden` through `Bloodgold`).
+    - [x] **Idol Display, Icon & Bag Count (`Models/ForgeUpgradePrediction.cs`, `Services/ForgeUpgradePredictor.cs`, `Services/GameIconService.cs`, `Views/MainWindow.axaml`)**:
+      - Mapped all 16 `Upgrader0..7Weapon/Armor` prefabs to their official in-game Idol icons (`upgrader0..7.png` & `upgrader0a..7a.png`).
+      - Displayed a dedicated **Required Idol** row inside the Item Inspector's **Forge of Potential Oracle** card showing the Idol's official icon, localized name, and live `🎒 N in bag` count.
