@@ -599,3 +599,7 @@ To satisfy the strict constraints:
     - [x] **Idol Display, Icon & Bag Count (`Models/ForgeUpgradePrediction.cs`, `Services/ForgeUpgradePredictor.cs`, `Services/GameIconService.cs`, `Views/MainWindow.axaml`)**:
       - Mapped all 16 `Upgrader0..7Weapon/Armor` prefabs to their official in-game Idol icons (`upgrader0..7.png` & `upgrader0a..7a.png`).
       - Displayed a dedicated **Required Idol** row inside the Item Inspector's **Forge of Potential Oracle** card showing the Idol's official icon, localized name, and live `🎒 N in bag` count.
+- [x] **Milestone 32: Manual World Links Manager & Persistent Storage (`Services/WorldLinkStorageService.cs`, `Services/FchParser.cs`, `Models/WorldRecord.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+    - Added `WorldLinkStorageService` storing manual `WorldId -> WorldName` overrides in `%LOCALAPPDATA%\ValheimCharacterApp\world_links.json` (shared across sessions & characters without touching `.fch` / `.fwl` saves).
+    - Refactored `FchParser.ResolveWorldLinks(profile)` with explicit priority: **📌 Manual** > **💾 Local `.fwl`** > **🔮 Auto-Match** > **○ Unlinked**, displaying link-source badges on every realm card.
+    - Added **`🔗 World Links`** view mode in the **`🌍 Maps`** tab showing the two raw `.fch` lists side by side (`m_worldData` Map Records vs. `m_knownWorlds` Playtime Stats), with custom name editing, 1-click linking, and reset-to-auto controls.

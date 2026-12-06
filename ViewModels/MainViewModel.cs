@@ -295,11 +295,35 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(IsSplitView))]
     [NotifyPropertyChangedFor(nameof(IsMapOnlyView))]
     [NotifyPropertyChangedFor(nameof(IsPinsOnlyView))]
-    private string _selectedWorldViewMode = "Split"; // "Split", "MapOnly", "PinsOnly"
+    [NotifyPropertyChangedFor(nameof(IsLinksView))]
+    private string _selectedWorldViewMode = "Split"; // "Split", "MapOnly", "PinsOnly", "Links"
 
     public bool IsSplitView => SelectedWorldViewMode == "Split";
     public bool IsMapOnlyView => SelectedWorldViewMode == "MapOnly";
     public bool IsPinsOnlyView => SelectedWorldViewMode == "PinsOnly";
+    public bool IsLinksView => SelectedWorldViewMode == "Links";
+
+    // World Links Manager (separate m_worldData vs m_knownWorlds lists + manual overrides)
+    public string WorldLinksStoragePath => WorldLinkStorageService.Instance.GetStorageFilePath();
+    public ObservableCollection<WorldRecord> MapWorldRecords { get; } = new();
+    public ObservableCollection<KnownWorldPlaytimeEntry> KnownWorldPlaytimes { get; } = new();
+
+    [ObservableProperty]
+    private WorldRecord? _selectedLinkMapRecord;
+
+    partial void OnSelectedLinkMapRecordChanged(WorldRecord? value)
+    {
+        if (value != null)
+        {
+            ManualWorldLinkNameInput = value.LinkSource == "Unlinked" ? string.Empty : value.WorldName;
+        }
+    }
+
+    [ObservableProperty]
+    private string _manualWorldLinkNameInput = string.Empty;
+
+    [ObservableProperty]
+    private string _worldLinkStatusNotice = string.Empty;
 
     public ObservableCollection<WorldMapMarkerItem> VisibleMapMarkers { get; } = new();
 
@@ -943,6 +967,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         Worlds.Clear();
         foreach (var w in Profile.Worlds) Worlds.Add(w);
         SelectedWorld = Worlds.FirstOrDefault();
+        RefreshWorldLinkLists();
 
         // Stations
         UnlockedStations.Clear();
@@ -989,6 +1014,106 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         RefreshBuildPieceCharacterStatus();
         RecalculateBuildResources();
         RefreshFoodCharacterStatus();
+    }
+
+    private void RefreshWorldLinkLists(long? preserveMapUid = null)
+    {
+        MapWorldRecords.Clear();
+        KnownWorldPlaytimes.Clear();
+        if (Profile == null) return;
+
+        long targetUid = preserveMapUid ?? SelectedLinkMapRecord?.WorldId ?? SelectedWorld?.WorldId ?? 0;
+
+        foreach (var w in Profile.Worlds.Where(w => w.WorldId != 0))
+        {
+            MapWorldRecords.Add(w);
+        }
+
+        SelectedLinkMapRecord = MapWorldRecords.FirstOrDefault(w => w.WorldId == targetUid)
+                                ?? MapWorldRecords.FirstOrDefault();
+
+        foreach (var kvp in Profile.KnownWorldPlayTimes.OrderByDescending(k => k.Value))
+        {
+            var linked = Profile.Worlds.FirstOrDefault(w =>
+                w.WorldId != 0 && w.WorldName.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase));
+
+            KnownWorldPlaytimes.Add(new KnownWorldPlaytimeEntry
+            {
+                WorldName = kvp.Key,
+                PlayTimeHours = kvp.Value / 3600f,
+                LinkedWorldId = linked?.WorldId,
+                LinkedSource = linked?.LinkSourceBadge ?? string.Empty,
+                LinkToSelectedCommand = LinkKnownWorldToSelectedCommand
+            });
+        }
+    }
+
+    private void ReapplyWorldLinksAndRefresh(long? keepSelectedUid)
+    {
+        if (Profile == null) return;
+
+        long prevSelectedWorldId = keepSelectedUid ?? SelectedWorld?.WorldId ?? 0;
+        FchParser.ResolveWorldLinks(Profile);
+
+        Worlds.Clear();
+        foreach (var w in Profile.Worlds) Worlds.Add(w);
+
+        SelectedWorld = Worlds.FirstOrDefault(w => w.WorldId == prevSelectedWorldId && prevSelectedWorldId != 0)
+                        ?? Worlds.FirstOrDefault();
+
+        RefreshWorldLinkLists(prevSelectedWorldId);
+    }
+
+    [RelayCommand]
+    private void SaveManualWorldLink()
+    {
+        if (SelectedLinkMapRecord == null || SelectedLinkMapRecord.WorldId == 0)
+        {
+            WorldLinkStatusNotice = "Select a map record (left list) first.";
+            return;
+        }
+
+        string name = ManualWorldLinkNameInput.Trim();
+        if (string.IsNullOrEmpty(name))
+        {
+            WorldLinkStatusNotice = "Enter a world/server name or click 'Link' on a playtime entry.";
+            return;
+        }
+
+        long uid = SelectedLinkMapRecord.WorldId;
+        WorldLinkStorageService.Instance.SetLink(uid, name);
+        ReapplyWorldLinksAndRefresh(uid);
+        WorldLinkStatusNotice = $"✓ Saved manual link: UID {uid} → \"{name}\"";
+    }
+
+    [RelayCommand]
+    private void RemoveManualWorldLink()
+    {
+        if (SelectedLinkMapRecord == null || SelectedLinkMapRecord.WorldId == 0) return;
+
+        long uid = SelectedLinkMapRecord.WorldId;
+        bool removed = WorldLinkStorageService.Instance.RemoveLink(uid);
+        ReapplyWorldLinksAndRefresh(uid);
+        WorldLinkStatusNotice = removed
+            ? $"Removed manual link for UID {uid} (reverted to auto / .fwl)."
+            : $"UID {uid} does not have a manual link saved.";
+    }
+
+    [RelayCommand]
+    private void LinkKnownWorldToSelected(string? worldName)
+    {
+        if (string.IsNullOrWhiteSpace(worldName)) return;
+        if (SelectedLinkMapRecord == null || SelectedLinkMapRecord.WorldId == 0)
+        {
+            WorldLinkStatusNotice = "Select a map record on the left first, then click Link.";
+            return;
+        }
+
+        long uid = SelectedLinkMapRecord.WorldId;
+        ManualWorldLinkNameInput = worldName;
+        WorldLinkStorageService.Instance.SetLink(uid, worldName);
+        ReapplyWorldLinksAndRefresh(uid);
+        WorldLinkStatusNotice = $"✓ Linked UID {uid} → \"{worldName}\" (saved to world_links.json)";
     }
 
     [RelayCommand]

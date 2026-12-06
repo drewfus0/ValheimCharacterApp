@@ -1967,7 +1967,12 @@
                                                 <Grid ColumnDefinitions="*,Auto">
                                                     <StackPanel Grid.Column="0" Spacing="2">
                                                         <SelectableTextBlock Text="{Binding WorldName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="15" />
-                                                        <SelectableTextBlock Text="{Binding WorldId, StringFormat='UID: {0}'}" FontSize="10" Foreground="#64748B" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <SelectableTextBlock Text="{Binding WorldId, StringFormat='UID: {0}'}" FontSize="10" Foreground="#64748B" VerticalAlignment="Center" />
+                                                            <Border Background="{Binding LinkSourceBg}" CornerRadius="3" Padding="5,1" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding LinkSourceBadge}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding LinkSourceFg}" />
+                                                            </Border>
+                                                        </StackPanel>
                                                     </StackPanel>
 
                                                     <Border Grid.Column="1" Background="#263346" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="8,4" VerticalAlignment="Top">
@@ -2058,6 +2063,10 @@
                                     </Button>
                                     <Button Command="{Binding SetWorldViewModeCommand}" CommandParameter="PinsOnly" Padding="8,4" Background="#1E2532" BorderBrush="{StaticResource BorderMutedBrush}" CornerRadius="4">
                                         <TextBlock Text="📍 Pins List" FontSize="11" Foreground="#F8FAFC" />
+                                    </Button>
+                                    <Button Command="{Binding SetWorldViewModeCommand}" CommandParameter="Links" Padding="8,4" Background="#1E2532" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4"
+                                            ToolTip.Tip="Inspect separate m_worldData &amp; m_knownWorlds lists and manually link remote servers">
+                                        <TextBlock Text="🔗 World Links" FontSize="11" Foreground="{StaticResource VikingGoldLightBrush}" />
                                     </Button>
                                 </StackPanel>
                             </Grid>
@@ -2658,6 +2667,155 @@
                                             </ListBox>
                                         </Grid>
                                     </Border>
+                                </Grid>
+
+                                <!-- MODE 4: World Links Manager (Separate m_worldData vs m_knownWorlds Lists + Manual Link Editor) -->
+                                <Grid RowDefinitions="Auto,*" IsVisible="{Binding IsLinksView}">
+
+                                    <!-- Top Storage Path & Status Banner -->
+                                    <Border Grid.Row="0" Background="#131B26" BorderBrush="#263449" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,10">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="MANUAL WORLD LINKS (PERSISTED ACROSS SESSIONS &amp; CHARACTERS)" FontSize="11" FontWeight="Bold" LetterSpacing="0.6" Foreground="{StaticResource VikingGoldBrush}" />
+                                                <SelectableTextBlock Text="{Binding WorldLinksStoragePath, StringFormat='Saved locally at: {0}'}" FontSize="10" Foreground="#94A3B8" />
+                                                <SelectableTextBlock Text="{Binding WorldLinkStatusNotice}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource SuccessGreenBrush}"
+                                                                     IsVisible="{Binding WorldLinkStatusNotice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                                <Border Background="#2B2210" CornerRadius="3" Padding="6,2"><TextBlock Text="📌 Manual" FontSize="9.5" Foreground="#FBBF24" /></Border>
+                                                <Border Background="#143025" CornerRadius="3" Padding="6,2"><TextBlock Text="💾 Local .fwl" FontSize="9.5" Foreground="#34D399" /></Border>
+                                                <Border Background="#17253B" CornerRadius="3" Padding="6,2"><TextBlock Text="🔮 Auto" FontSize="9.5" Foreground="#60A5FA" /></Border>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Side-by-Side Lists: Map Records (m_worldData) | Playtime Stats (m_knownWorlds) & Editor -->
+                                    <Grid Grid.Row="1" ColumnDefinitions="*,*">
+
+                                        <!-- LEFT: Map Records in .fch (keyed by WorldId) -->
+                                        <Border Grid.Column="0" Background="#131A24" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,6,0">
+                                            <Grid RowDefinitions="Auto,*">
+                                                <StackPanel Grid.Row="0" Spacing="2" Margin="0,0,0,8">
+                                                    <SelectableTextBlock Text="1. MAP RECORDS IN .FCH (m_worldData)" FontSize="12" FontWeight="Bold" LetterSpacing="0.6" Foreground="{StaticResource ValheimCyanBrush}" />
+                                                    <TextBlock Text="Keyed by numeric World UID — click a map record to edit its linked name" FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" />
+                                                </StackPanel>
+
+                                                <ListBox Grid.Row="1" ItemsSource="{Binding MapWorldRecords}" SelectedItem="{Binding SelectedLinkMapRecord}" Background="Transparent">
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:WorldRecord">
+                                                            <Border Background="#172130" BorderBrush="#2A394E" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,6">
+                                                                <StackPanel Spacing="3">
+                                                                    <Grid ColumnDefinitions="*,Auto">
+                                                                        <SelectableTextBlock Grid.Column="0" Text="{Binding WorldName}" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                                        <Border Grid.Column="1" Background="{Binding LinkSourceBg}" CornerRadius="3" Padding="6,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                                            <TextBlock Text="{Binding LinkSourceBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding LinkSourceFg}" />
+                                                                        </Border>
+                                                                    </Grid>
+                                                                    <WrapPanel Orientation="Horizontal">
+                                                                        <SelectableTextBlock Text="{Binding WorldId, StringFormat='UID: {0}'}" FontSize="10" Foreground="#94A3B8" Margin="0,0,10,0" />
+                                                                        <SelectableTextBlock Text="{Binding MapVersionDisplay, StringFormat='Map {0}'}" FontSize="10" Foreground="#60A5FA" Margin="0,0,10,0" />
+                                                                        <SelectableTextBlock Text="{Binding PinCount, StringFormat='{}{0} pins'}" FontSize="10" Foreground="#CBD5E1" Margin="0,0,10,0" />
+                                                                        <SelectableTextBlock Text="{Binding ExplorationDisplay}" FontSize="10" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                                    </WrapPanel>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                            </Grid>
+                                        </Border>
+
+                                        <!-- RIGHT: Link Editor + Playtime Entries in .fch (m_knownWorlds) -->
+                                        <Border Grid.Column="1" Background="#131A24" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="6,0,0,0">
+                                            <Grid RowDefinitions="Auto,Auto,*">
+
+                                                <!-- Manual Link Editor Card -->
+                                                <Border Grid.Row="0" Background="#182232" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                                    <StackPanel Spacing="6">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <SelectableTextBlock Grid.Column="0" Text="{Binding SelectedLinkMapRecord.WorldId, StringFormat='EDIT LINK FOR UID: {0}', FallbackValue='Select a map record on the left'}" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" VerticalAlignment="Center" />
+                                                            <Border Grid.Column="1" Background="{Binding SelectedLinkMapRecord.LinkSourceBg, FallbackValue='#1C222D'}" CornerRadius="3" Padding="6,1" IsVisible="{Binding SelectedLinkMapRecord, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                                <TextBlock Text="{Binding SelectedLinkMapRecord.LinkSourceBadge}" FontSize="9.5" FontWeight="SemiBold" Foreground="{Binding SelectedLinkMapRecord.LinkSourceFg}" />
+                                                            </Border>
+                                                        </Grid>
+
+                                                        <Grid ColumnDefinitions="*,Auto,Auto">
+                                                            <TextBox Grid.Column="0"
+                                                                     Text="{Binding ManualWorldLinkNameInput}"
+                                                                     Watermark="Enter world/server name (e.g. FinalVoyage)..."
+                                                                     Background="#0E1520"
+                                                                     BorderBrush="{StaticResource BorderMutedBrush}"
+                                                                     FontSize="11.5"
+                                                                     Margin="0,0,6,0" />
+                                                            <Button Grid.Column="1"
+                                                                    Content="🔗 Save Link"
+                                                                    Command="{Binding SaveManualWorldLinkCommand}"
+                                                                    Background="#1E3A2F"
+                                                                    BorderBrush="#22C55E"
+                                                                    BorderThickness="1"
+                                                                    Foreground="#4ADE80"
+                                                                    FontSize="11"
+                                                                    FontWeight="SemiBold"
+                                                                    Padding="10,5"
+                                                                    Margin="0,0,6,0" />
+                                                            <Button Grid.Column="2"
+                                                                    Content="✕ Reset"
+                                                                    Command="{Binding RemoveManualWorldLinkCommand}"
+                                                                    Background="#2A1A1E"
+                                                                    BorderBrush="#991B1B"
+                                                                    BorderThickness="1"
+                                                                    Foreground="#FCA5A5"
+                                                                    FontSize="11"
+                                                                    Padding="8,5"
+                                                                    ToolTip.Tip="Remove manual link override and revert to .fwl / auto-match" />
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- Playtime List Header -->
+                                                <StackPanel Grid.Row="1" Spacing="2" Margin="0,0,0,8">
+                                                    <SelectableTextBlock Text="2. PLAYTIME STATS IN .FCH (m_knownWorlds)" FontSize="12" FontWeight="Bold" LetterSpacing="0.6" Foreground="{StaticResource VikingGoldBrush}" />
+                                                    <TextBlock Text="Keyed by World Name — click 'Link' to bind any world name to the selected map record on the left" FontSize="10.5" Foreground="#64748B" TextWrapping="Wrap" />
+                                                </StackPanel>
+
+                                                <!-- Playtime Entries List -->
+                                                <ScrollViewer Grid.Row="2">
+                                                    <ItemsControl ItemsSource="{Binding KnownWorldPlaytimes}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="m:KnownWorldPlaytimeEntry">
+                                                                <Border Background="#172130" BorderBrush="#2A394E" BorderThickness="1" CornerRadius="5" Padding="10,7" Margin="0,0,0,6">
+                                                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                                                        <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                                                            <SelectableTextBlock Text="{Binding WorldName}" FontSize="13" FontWeight="Bold" Foreground="#F8FAFC" />
+                                                                            <SelectableTextBlock Text="{Binding LinkSummary}" FontSize="10" Foreground="{Binding LinkSummaryFg}" />
+                                                                        </StackPanel>
+
+                                                                        <Border Grid.Column="1" Background="#241E12" BorderBrush="{StaticResource VikingGoldBrush}" BorderThickness="1" CornerRadius="4" Padding="7,3" Margin="8,0" VerticalAlignment="Center">
+                                                                            <SelectableTextBlock Text="{Binding PlayTimeDisplay}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                                        </Border>
+
+                                                                        <Button Grid.Column="2"
+                                                                                Content="🔗 Link"
+                                                                                Command="{Binding LinkToSelectedCommand}"
+                                                                                CommandParameter="{Binding WorldName}"
+                                                                                Background="#1E293B"
+                                                                                BorderBrush="#38BDF8"
+                                                                                BorderThickness="1"
+                                                                                Foreground="#7DD3FC"
+                                                                                FontSize="10.5"
+                                                                                FontWeight="SemiBold"
+                                                                                Padding="9,4"
+                                                                                VerticalAlignment="Center"
+                                                                                ToolTip.Tip="Link this world name &amp; playtime to the selected map record on the left" />
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
                                 </Grid>
                             </Grid>
                         </Grid>

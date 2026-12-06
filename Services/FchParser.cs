@@ -846,8 +846,8 @@ public static partial class FchParser
         BuildStatIndexes(profile);
 
         // Resolve World Names and Play Times
-        var discoveredWorlds = CharacterFileService.DiscoverWorlds();
         var knownWorlds = diffKnownWorlds.Count > 0 ? diffKnownWorlds[0] : new Dictionary<string, float>();
+        profile.KnownWorldPlayTimes = new Dictionary<string, float>(knownWorlds, StringComparer.OrdinalIgnoreCase);
 
         float totalSecs = 0;
         foreach (var kvp in knownWorlds)
@@ -856,16 +856,48 @@ public static partial class FchParser
         }
         profile.TotalHoursPlayed = totalSecs / 3600f;
 
-        // 1. Try to match by WorldId from discovered local/steam .fwl files
+        ResolveWorldLinks(profile);
+    }
+
+    public static void ResolveWorldLinks(CharacterProfile profile)
+    {
+        var discoveredWorlds = CharacterFileService.DiscoverWorlds();
+        var manualLinks = WorldLinkStorageService.Instance.LoadLinks();
+        var knownWorlds = profile.KnownWorldPlayTimes;
+
+        // Remove any previously synthesized stats-only entries (WorldId == 0) before re-resolving
+        profile.Worlds.RemoveAll(w => w.WorldId == 0);
+
+        // Reset names, playtimes, and link sources for all real .fch map records
         foreach (var w in profile.Worlds)
         {
-            if (discoveredWorlds.TryGetValue(w.WorldId, out string? realName) && !string.IsNullOrWhiteSpace(realName))
+            w.WorldName = $"World {w.WorldId}";
+            w.PlayTimeHours = 0f;
+            w.LinkSource = "Unlinked";
+        }
+
+        // 1. Apply manual user links (highest priority, persisted in world_links.json)
+        foreach (var w in profile.Worlds)
+        {
+            if (manualLinks.TryGetValue(w.WorldId, out string? manualName) && !string.IsNullOrWhiteSpace(manualName))
             {
-                w.WorldName = realName;
+                w.WorldName = manualName;
+                w.LinkSource = "Manual";
             }
         }
 
-        // 2. Match by exact WorldName against knownWorlds
+        // 2. Match remaining worlds by WorldId from discovered local/steam .fwl files
+        foreach (var w in profile.Worlds)
+        {
+            if (w.LinkSource != "Unlinked") continue;
+            if (discoveredWorlds.TryGetValue(w.WorldId, out string? realName) && !string.IsNullOrWhiteSpace(realName))
+            {
+                w.WorldName = realName;
+                w.LinkSource = "LocalFwl";
+            }
+        }
+
+        // 3. Match playtime by exact WorldName against knownWorlds
         var matchedKnownWorlds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var w in profile.Worlds)
         {
@@ -876,13 +908,10 @@ public static partial class FchParser
             }
         }
 
-        // 3. For any worlds still named "World {id}" (unresolved from .fwl, e.g. dedicated/friend servers),
-        // correlate with remaining knownWorlds.
-        // Note: Valheim only began recording m_knownWorlds in SaveVersion >= 38 (MapVer >= 7; MapVer == 8 in Deep North/1.0+).
-        // Prioritize the newest MapVersion and highest personal exploration/activity, matched against playtime descending,
-        // so ancient pre-stat worlds (MapVer <= 6) do not steal names from recently played servers.
+        // 4. For any worlds still unlinked (e.g. dedicated/friend servers without a manual link or local .fwl),
+        // correlate modern map records (MapVer >= 7) with remaining knownWorlds by MapVersion & activity vs playtime.
         var unresolvedCandidates = profile.Worlds
-            .Where(w => w.WorldName.StartsWith("World ", StringComparison.OrdinalIgnoreCase) && (w.MapData?.Version ?? 0) >= 7)
+            .Where(w => w.LinkSource == "Unlinked" && (w.MapData?.Version ?? 0) >= 7)
             .OrderByDescending(w => w.MapData?.Version ?? 0)
             .ThenByDescending(w => (w.MapData?.OwnExploredCount ?? 0) + (w.Pins.Count * 50))
             .ThenByDescending(w => w.MapData?.OthersExploredCount ?? 0)
@@ -897,10 +926,11 @@ public static partial class FchParser
         {
             unresolvedCandidates[i].WorldName = unmatchedKnown[i].Key;
             unresolvedCandidates[i].PlayTimeHours = unmatchedKnown[i].Value / 3600f;
+            unresolvedCandidates[i].LinkSource = "Auto";
             matchedKnownWorlds.Add(unmatchedKnown[i].Key);
         }
 
-        // 4. Add any remaining known worlds from diffKnownWorlds that aren't in profile.Worlds
+        // 5. Add any remaining known worlds from m_knownWorlds that aren't linked to a map record
         foreach (var kvp in knownWorlds)
         {
             if (!matchedKnownWorlds.Contains(kvp.Key) && !profile.Worlds.Any(w => w.WorldName.Equals(kvp.Key, StringComparison.OrdinalIgnoreCase)))
@@ -909,7 +939,8 @@ public static partial class FchParser
                 {
                     WorldId = 0,
                     WorldName = kvp.Key,
-                    PlayTimeHours = kvp.Value / 3600f
+                    PlayTimeHours = kvp.Value / 3600f,
+                    LinkSource = "StatsOnly"
                 });
             }
         }
