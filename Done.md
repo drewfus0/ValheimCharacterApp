@@ -591,3 +591,5 @@ To satisfy the strict constraints:
       - **`🧱 Build`**: Added official piece icons to the Build Catalog and Selected Pieces list, plus material icons on the Total Resources shopping list.
       - **`📜 Lore`**: Added official trophy icons to the Trophies checklist.
       - **Character Header**: Added official food icons to Active Food buff pills.
+    - [x] **Meads & Potions in Food Tab (`Assets/food_recipes.json`, `Services/GameIconService.cs`, `Services/FoodIconService.cs`, `Models/FoodRecipeItem.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+      - Added all 21 craftable Valheim Meads & Potions (Healing, Stamina, Eitr, Resistances, Tasty, Fire Resistance Barley Wine, and Bog Witch tonics/brews) with `🧪 Potion` focus chip, `Mead Ketill` station filter, craftability matching against `$item_meadbase*` / `$item_mead*` in `KnownRecipes`, official in-game potion & ingredient icons, and teal effect pills.

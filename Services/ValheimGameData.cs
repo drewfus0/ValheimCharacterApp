@@ -17,7 +17,7 @@ public sealed class ValheimGameData
     public record StatIndexEntry(string Key, int StatIndex, string Name, string Biome);
     public record BuildPieceResourceRaw(string Token, string Name, int Amount, string Biome, bool NonTeleportable, List<string> Prefabs);
     public record BuildPieceRaw(string Id, string Token, string Name, string Tool, string Category, string Station, string Biome, bool IsSeasonal, List<BuildPieceResourceRaw> Resources);
-    public record FoodRecipeRaw(string Token, List<string> RecipeTokens, string Name, string Biome, string Station, int StationLevel, int Health, int Stamina, int Eitr, int DurationMin, int Regen, string Focus, string Ingredients);
+    public record FoodRecipeRaw(string Token, List<string> RecipeTokens, string Name, string Biome, string Station, int StationLevel, int Health, int Stamina, int Eitr, int DurationMin, int Regen, string Focus, string Ingredients, string Effect);
 
     public IReadOnlyList<string> BiomeOrder => _biomeOrder;
     public IReadOnlyDictionary<string, string> DropItemNames => _dropItemNames;
@@ -326,6 +326,7 @@ public sealed class ValheimGameData
                 int regen = f.TryGetProperty("regen", out var rEl) ? rEl.GetInt32() : 2;
                 string focus = f.TryGetProperty("focus", out var foEl) ? (foEl.GetString() ?? "Health") : "Health";
                 string ingredients = f.TryGetProperty("ingredients", out var iEl) ? (iEl.GetString() ?? "") : "";
+                string effect = f.TryGetProperty("effect", out var efEl) ? (efEl.GetString() ?? "") : "";
 
                 var recipeTokens = new List<string>();
                 if (f.TryGetProperty("recipeTokens", out var rtArr))
@@ -341,7 +342,7 @@ public sealed class ValheimGameData
                     recipeTokens.Add(token);
                 }
 
-                _foodRecipes.Add(new FoodRecipeRaw(token, recipeTokens, name, biome, station, stationLevel, health, stamina, eitr, durationMin, regen, focus, ingredients));
+                _foodRecipes.Add(new FoodRecipeRaw(token, recipeTokens, name, biome, station, stationLevel, health, stamina, eitr, durationMin, regen, focus, ingredients, effect));
             }
         }
         catch (Exception ex)

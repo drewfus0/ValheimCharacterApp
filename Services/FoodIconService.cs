@@ -21,7 +21,8 @@ public static class FoodIconService
         }
 
         string key = itemToken.TrimStart('$');
-        return IconCache.GetOrAdd(key, LoadIconBitmap);
+        var bmp = IconCache.GetOrAdd(key, LoadIconBitmap);
+        return bmp ?? GameIconService.GetItemIcon(null, null, itemToken);
     }
 
     public static Bitmap? GetIngredientIcon(string ingredientName)
@@ -54,7 +55,8 @@ public static class FoodIconService
             _ => slug
         };
 
-        return IconCache.GetOrAdd($"ing_{slug}", LoadIconBitmap);
+        var bmp = IconCache.GetOrAdd($"ing_{slug}", LoadIconBitmap);
+        return bmp ?? GameIconService.GetItemIcon(null, clean);
     }
 
     private static Bitmap? LoadIconBitmap(string key)

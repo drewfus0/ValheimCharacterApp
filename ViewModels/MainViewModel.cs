@@ -397,7 +397,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     // Food Catalog & 3-Slot Meal Planner State
     private static readonly List<FoodRecipeItem> EmptyFoodList = new(0);
-    private static readonly string[] FoodFocusNames = ["Health", "Stamina", "Eitr", "Balanced", "Feast"];
+    private static readonly string[] FoodFocusNames = ["Health", "Stamina", "Eitr", "Balanced", "Feast", "Potion"];
     private readonly List<FoodRecipeItem> _allFoodRecipes = new();
 
     [ObservableProperty]
@@ -431,7 +431,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public string[] FoodStationFilters { get; } =
     [
-        "All Stations", "Cooking Station", "Cauldron", "Food Prep Table", "Stone Oven", "Smoker"
+        "All Stations", "Cooking Station", "Cauldron", "Food Prep Table", "Stone Oven", "Smoker", "Mead Ketill"
     ];
 
     public string[] FoodSortOptions { get; } =
@@ -1156,6 +1156,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
                 raw.Regen,
                 raw.Focus,
                 raw.Ingredients,
+                raw.Effect,
                 ToggleMealFood));
         }
         TotalFoodCount = _allFoodRecipes.Count;
@@ -1256,10 +1257,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
         CraftableFoodCount = craftableCount;
 
-        var craftable = _allFoodRecipes.Where(f => f.IsCraftable).ToList();
-        var bestHp = craftable.OrderByDescending(f => f.Health).ThenByDescending(f => f.TotalStats).FirstOrDefault();
-        var bestStam = craftable.OrderByDescending(f => f.Stamina).ThenByDescending(f => f.TotalStats).FirstOrDefault();
-        var bestEitr = craftable.Where(f => f.Eitr > 0).OrderByDescending(f => f.Eitr).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+        var craftableFoods = _allFoodRecipes.Where(f => f.IsCraftable && f.IsFood).ToList();
+        var bestHp = craftableFoods.OrderByDescending(f => f.Health).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+        var bestStam = craftableFoods.OrderByDescending(f => f.Stamina).ThenByDescending(f => f.TotalStats).FirstOrDefault();
+        var bestEitr = craftableFoods.Where(f => f.Eitr > 0).OrderByDescending(f => f.Eitr).ThenByDescending(f => f.TotalStats).FirstOrDefault();
 
         BestCraftableHealthSummary = bestHp != null ? $"{bestHp.Name} (❤️ {bestHp.Health})" : "None unlocked";
         BestCraftableStaminaSummary = bestStam != null ? $"{bestStam.Name} (⚡ {bestStam.Stamina})" : "None unlocked";

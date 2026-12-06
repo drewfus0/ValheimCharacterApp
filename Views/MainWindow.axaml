@@ -2648,7 +2648,7 @@
                             <!-- Header -->
                             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
                                 <StackPanel Grid.Column="0" Spacing="1">
-                                    <SelectableTextBlock Text="CRAFTABLE FOOD &amp; FEAST RECIPES" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
+                                    <SelectableTextBlock Text="CRAFTABLE FOODS, FEASTS &amp; POTIONS" FontSize="13" FontWeight="Bold" LetterSpacing="1" Foreground="{StaticResource VikingGoldBrush}" />
                                     <SelectableTextBlock Text="{Binding FoodCatalogSummary}" FontSize="11" Foreground="#94A3B8" />
                                 </StackPanel>
                             </Grid>
@@ -2657,7 +2657,7 @@
                             <TextBox Grid.Row="1"
                                      Classes="clearButton"
                                      Text="{Binding FoodSearchQuery}"
-                                     Watermark="🔍 Search foods, ingredients, stations, or biomes..."
+                                     Watermark="🔍 Search foods, potions, meads, ingredients, or biomes..."
                                      Background="#1A222F"
                                      BorderBrush="{StaticResource BorderMutedBrush}"
                                      Margin="0,0,0,8" />
@@ -2777,21 +2777,24 @@
                                                         </Border>
                                                     </WrapPanel>
 
-                                                    <!-- Stat Pills: Health, Stamina, Eitr, Duration, Regen -->
+                                                    <!-- Stat Pills: Food Stats OR Potion Effect, Duration, Station, Biome -->
                                                     <WrapPanel Orientation="Horizontal">
-                                                        <Border Background="#2B161B" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                        <Border Background="#11292F" BorderBrush="#1F5B6B" BorderThickness="1" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding HasEffect}">
+                                                            <SelectableTextBlock Text="{Binding Effect, StringFormat='🧪 {0}'}" FontSize="10.5" FontWeight="SemiBold" Foreground="#2DD4BF" />
+                                                        </Border>
+                                                        <Border Background="#2B161B" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding IsFood}">
                                                             <SelectableTextBlock Text="{Binding HealthText}" FontSize="10.5" FontWeight="Bold" Foreground="#FB7185" />
                                                         </Border>
-                                                        <Border Background="#2B2412" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                        <Border Background="#2B2412" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding IsFood}">
                                                             <SelectableTextBlock Text="{Binding StaminaText}" FontSize="10.5" FontWeight="Bold" Foreground="#FBBF24" />
                                                         </Border>
                                                         <Border Background="#251836" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding HasEitr}">
                                                             <SelectableTextBlock Text="{Binding EitrText}" FontSize="10.5" FontWeight="Bold" Foreground="#C084FC" />
                                                         </Border>
-                                                        <Border Background="#1A2433" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                        <Border Background="#1A2433" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding ShowDuration}">
                                                             <SelectableTextBlock Text="{Binding DurationText}" FontSize="10.5" Foreground="#CBD5E1" />
                                                         </Border>
-                                                        <Border Background="#142921" CornerRadius="3" Padding="6,2" Margin="0,0,5,2">
+                                                        <Border Background="#142921" CornerRadius="3" Padding="6,2" Margin="0,0,5,2" IsVisible="{Binding IsFood}">
                                                             <SelectableTextBlock Text="{Binding RegenText}" FontSize="10.5" Foreground="#4ADE80" />
                                                         </Border>
                                                         <Border Background="#16202E" CornerRadius="3" Padding="5,2" Margin="0,0,5,2">
@@ -2837,10 +2840,11 @@
                                                     </Border>
                                                 </StackPanel>
 
-                                                <!-- Right: Add/Remove from 3-Slot Meal Planner -->
+                                                <!-- Right: Add/Remove from 3-Slot Meal Planner (Food/Feasts only) -->
                                                 <Button Grid.Column="2"
                                                         Content="{Binding MealButtonText}"
                                                         Command="{Binding ToggleMealPlanCommand}"
+                                                        IsVisible="{Binding IsFood}"
                                                         Background="#1E293B"
                                                         BorderBrush="{StaticResource BorderMutedBrush}"
                                                         BorderThickness="1"

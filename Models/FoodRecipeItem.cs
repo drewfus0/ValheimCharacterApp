@@ -36,6 +36,9 @@ public sealed partial class FoodRecipeItem : ObservableObject
     private static readonly (string Rune, IBrush Bg, IBrush Border, IBrush Accent) FeastPalette =
         ("🍽️", new ImmutableSolidColorBrush(Color.Parse("#142019")), new ImmutableSolidColorBrush(Color.Parse("#23573E")), new ImmutableSolidColorBrush(Color.Parse("#34D399")));
 
+    private static readonly (string Rune, IBrush Bg, IBrush Border, IBrush Accent) PotionPalette =
+        ("🧪", new ImmutableSolidColorBrush(Color.Parse("#111F24")), new ImmutableSolidColorBrush(Color.Parse("#1F5B6B")), new ImmutableSolidColorBrush(Color.Parse("#2DD4BF")));
+
     public static (string Rune, IBrush Background, IBrush Border, IBrush Accent) GetFocusPalette(string focus) =>
         focus switch
         {
@@ -44,6 +47,7 @@ public sealed partial class FoodRecipeItem : ObservableObject
             "Eitr" => EitrPalette,
             "Balanced" => BalancedPalette,
             "Feast" => FeastPalette,
+            "Potion" => PotionPalette,
             _ => HealthPalette
         };
 
@@ -61,10 +65,15 @@ public sealed partial class FoodRecipeItem : ObservableObject
     public int DurationMin { get; }
     public int Regen { get; }
     public string Focus { get; }
+    public string Effect { get; }
+    public bool IsPotion => Focus.Equals("Potion", StringComparison.OrdinalIgnoreCase);
+    public bool IsFood => !IsPotion;
+    public bool HasEffect => !string.IsNullOrEmpty(Effect);
+    public bool ShowDuration => DurationMin > 0;
     public string Ingredients { get; }
     public IReadOnlyList<FoodIngredientEntry> IngredientList { get; }
 
-    public Bitmap? IconBitmap => Services.FoodIconService.GetIcon(Token);
+    public Bitmap? IconBitmap => Services.FoodIconService.GetIcon(Token) ?? Services.GameIconService.GetItemIcon(null, Name, Token);
     public bool HasIcon => IconBitmap != null;
     public double IconOpacity => (IsCraftable || IsInMealPlan || HasInBag) ? 1.0 : 0.65;
 
@@ -150,6 +159,7 @@ public sealed partial class FoodRecipeItem : ObservableObject
         int regen,
         string focus,
         string ingredients,
+        string effect = "",
         Action<FoodRecipeItem>? onToggleMealPlan = null)
     {
         Token = token;
@@ -164,6 +174,7 @@ public sealed partial class FoodRecipeItem : ObservableObject
         DurationMin = durationMin;
         Regen = regen;
         Focus = focus;
+        Effect = effect;
         Ingredients = ingredients;
         IngredientList = ParseIngredients(ingredients);
         _onToggleMealPlan = onToggleMealPlan;
@@ -174,12 +185,14 @@ public sealed partial class FoodRecipeItem : ObservableObject
         BaseBorderBrush = palette.Border;
         FocusAccentColor = palette.Accent;
 
-        var sb = new StringBuilder(128);
+        var sb = new StringBuilder(160);
         sb.Append(BuildPieceItem.NormalizeSearch(name)).Append(' ')
           .Append(BuildPieceItem.NormalizeSearch(biome)).Append(' ')
           .Append(BuildPieceItem.NormalizeSearch(station)).Append(' ')
           .Append(BuildPieceItem.NormalizeSearch(focus)).Append(' ')
+          .Append(BuildPieceItem.NormalizeSearch(effect)).Append(' ')
           .Append(BuildPieceItem.NormalizeSearch(ingredients));
+        if (IsPotion) sb.Append(" mead potion brew tonic");
         _searchIndex = sb.ToString();
     }
 
