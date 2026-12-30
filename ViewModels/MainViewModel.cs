@@ -102,6 +102,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _hasDeeperPockets;
 
+    public Bitmap? WiderPocketsIcon => GameIconService.GetItemIcon("pocketicon1");
+    public Bitmap? DeeperPocketsIcon => GameIconService.GetItemIcon("pocketicon2");
+
     public ObservableCollection<InventorySlotViewModel> InventoryGridSlots { get; } = new();
     public ObservableCollection<InventoryItem> FilteredInventory { get; } = new();
     public ObservableCollection<InventoryItem> HotbarItems { get; } = new();

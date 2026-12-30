@@ -578,6 +578,49 @@
                                     </Grid>
                                 </Border>
 
+                                <!-- Pocket Upgrades (Wider & Deeper Pockets) -->
+                                <SelectableTextBlock Text="POCKET UPGRADES" FontSize="12" FontWeight="Bold" LetterSpacing="0.5" Foreground="{StaticResource VikingGoldBrush}" Margin="0,6,0,0" />
+
+                                <!-- Wider Pockets Card -->
+                                <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10"
+                                        ToolTip.Tip="A convenient belt pouch to store your items. Expands inventory from 8×4 (32) to 8×5 (40 slots).">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <Image Source="{Binding WiderPocketsIcon}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <SelectableTextBlock Text="Wider Pockets" FontWeight="Bold" Foreground="#F8FAFC" FontSize="12" />
+                                            <TextBlock Text="+8 slots (Row 5)" FontSize="10" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding HasWiderPockets}">
+                                            <TextBlock Text="✓ UNLOCKED" FontSize="9" FontWeight="Bold" Foreground="#4ADE80" />
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#1E2532" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding !HasWiderPockets}">
+                                            <TextBlock Text="LOCKED" FontSize="9" FontWeight="Bold" Foreground="#64748B" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Deeper Pockets Card -->
+                                <Border Background="#1A2230" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="1" CornerRadius="6" Padding="10"
+                                        ToolTip.Tip="A practical belt bag to store your items. Expands inventory to 8×6 (48 slots).">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Border Grid.Column="0" Width="34" Height="34" CornerRadius="5" Background="#0E1520" Padding="2" Margin="0,0,10,0" VerticalAlignment="Center">
+                                            <Image Source="{Binding DeeperPocketsIcon}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                            <SelectableTextBlock Text="Deeper Pockets" FontWeight="Bold" Foreground="#F8FAFC" FontSize="12" />
+                                            <TextBlock Text="+8 slots (Row 6)" FontSize="10" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding HasDeeperPockets}">
+                                            <TextBlock Text="✓ UNLOCKED" FontSize="9" FontWeight="Bold" Foreground="#4ADE80" />
+                                        </Border>
+                                        <Border Grid.Column="2" Background="#1E2532" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" IsVisible="{Binding !HasDeeperPockets}">
+                                            <TextBlock Text="LOCKED" FontSize="9" FontWeight="Bold" Foreground="#64748B" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+
                                 <!-- Hotbar List -->
                                 <SelectableTextBlock Text="HOTBAR QUICK SLOTS (1–8)" FontSize="12" FontWeight="Bold" LetterSpacing="0.5" Foreground="{StaticResource VikingGoldBrush}" Margin="0,6,0,0" />
                                 <ItemsControl ItemsSource="{Binding HotbarItems}">
@@ -649,22 +692,34 @@
                                         <Border Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="8,3"
                                                 IsVisible="{Binding HasWiderPockets}"
                                                 ToolTip.Tip="Wider Pockets unlocked — A convenient belt pouch to store your items (+1 row / +8 slots).">
-                                            <TextBlock Text="✓ Wider Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <Image Source="{Binding WiderPocketsIcon}" Width="14" Height="14" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <TextBlock Text="✓ Wider Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Border>
                                         <Border Background="#151C28" BorderBrush="#2A3444" BorderThickness="1" CornerRadius="4" Padding="8,3"
                                                 IsVisible="{Binding !HasWiderPockets}"
                                                 ToolTip.Tip="Wider Pockets not yet unlocked (+1 row / +8 slots).">
-                                            <TextBlock Text="○ Wider Pockets" FontSize="11" Foreground="#64748B" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <Image Source="{Binding WiderPocketsIcon}" Width="14" Height="14" Stretch="Uniform" Opacity="0.35" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <TextBlock Text="○ Wider Pockets" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Border>
                                         <Border Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="8,3"
                                                 IsVisible="{Binding HasDeeperPockets}"
                                                 ToolTip.Tip="Deeper Pockets unlocked — A practical belt bag to store your items (+1 row / +8 slots).">
-                                            <TextBlock Text="✓ Deeper Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <Image Source="{Binding DeeperPocketsIcon}" Width="14" Height="14" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <TextBlock Text="✓ Deeper Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Border>
                                         <Border Background="#151C28" BorderBrush="#2A3444" BorderThickness="1" CornerRadius="4" Padding="8,3"
                                                 IsVisible="{Binding !HasDeeperPockets}"
                                                 ToolTip.Tip="Deeper Pockets not yet unlocked (+1 row / +8 slots).">
-                                            <TextBlock Text="○ Deeper Pockets" FontSize="11" Foreground="#64748B" />
+                                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                                                <Image Source="{Binding DeeperPocketsIcon}" Width="14" Height="14" Stretch="Uniform" Opacity="0.35" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <TextBlock Text="○ Deeper Pockets" FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                                            </StackPanel>
                                         </Border>
                                     </StackPanel>
 
