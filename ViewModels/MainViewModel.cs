@@ -973,6 +973,12 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         UnlockedStations.Clear();
         foreach (var st in Profile.UnlockedStations) UnlockedStations.Add(st);
 
+        // Precompute Forge of Potential upgrade predictions for all inventory items
+        foreach (var inv in Profile.Inventory)
+        {
+            inv.ForgePrediction = ForgeUpgradePredictor.Predict(inv, Profile);
+        }
+
         // Paper-doll equipped slots
         EquippedHelmet = Profile.Inventory.FirstOrDefault(i => i.IsEquipped && i.PrefabName.Contains("Helmet", StringComparison.OrdinalIgnoreCase));
         EquippedChest = Profile.Inventory.FirstOrDefault(i => i.IsEquipped && (i.PrefabName.Contains("Chest", StringComparison.OrdinalIgnoreCase) || i.PrefabName.Contains("Cuirass", StringComparison.OrdinalIgnoreCase) || i.PrefabName.Contains("Armor", StringComparison.OrdinalIgnoreCase) && !i.PrefabName.Contains("Legs", StringComparison.OrdinalIgnoreCase)));
@@ -1004,7 +1010,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         FilterInventory();
-        SelectedItemForgePrediction = ForgeUpgradePredictor.Predict(SelectedItem, Profile);
+        SelectedItemForgePrediction = SelectedItem?.ForgePrediction ?? ForgeUpgradePredictor.Predict(SelectedItem, Profile);
         FilterSkills();
         FilterStats();
         FilterDropCounters();

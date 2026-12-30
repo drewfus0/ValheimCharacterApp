@@ -10,6 +10,8 @@ namespace ValheimCharacterApp.Models;
 public sealed partial class InventorySlotViewModel : ObservableObject
 {
     private static readonly IBrush SelectedBorderBrush = Brush.Parse("#E5A93C");
+    private static readonly IBrush ForgeSafeBorderBrush = Brush.Parse("#228B56");
+    private static readonly IBrush ForgeZeroBorderBrush = Brush.Parse("#7F2B33");
     private static readonly IBrush ItemBorderBrush = Brush.Parse("#2E3B4E");
     private static readonly IBrush EmptyBorderBrush = Brush.Parse("#1A222F");
 
@@ -53,6 +55,13 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasIcon))]
     [NotifyPropertyChangedFor(nameof(ShowFallbackRune))]
     [NotifyPropertyChangedFor(nameof(SlotBorderBrush))]
+    [NotifyPropertyChangedFor(nameof(IsForgeUpgradable))]
+    [NotifyPropertyChangedFor(nameof(HasSafeForgeUpgrades))]
+    [NotifyPropertyChangedFor(nameof(ForgeBadgeText))]
+    [NotifyPropertyChangedFor(nameof(ForgeBadgeBackground))]
+    [NotifyPropertyChangedFor(nameof(ForgeBadgeBorder))]
+    [NotifyPropertyChangedFor(nameof(ForgeBadgeForeground))]
+    [NotifyPropertyChangedFor(nameof(SlotTooltip))]
     private InventoryItem? _item;
 
     [ObservableProperty]
@@ -61,9 +70,23 @@ public sealed partial class InventorySlotViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SlotBackground))]
     private bool _isSelected;
 
-    public IBrush SlotBorderBrush => IsSelected ? SelectedBorderBrush : (HasItem ? ItemBorderBrush : EmptyBorderBrush);
+    public IBrush SlotBorderBrush => IsSelected
+        ? SelectedBorderBrush
+        : HasSafeForgeUpgrades
+            ? ForgeSafeBorderBrush
+            : IsForgeUpgradable
+                ? ForgeZeroBorderBrush
+                : (HasItem ? ItemBorderBrush : EmptyBorderBrush);
     public Thickness SlotBorderThickness => IsSelected ? SelectedThickness : NormalThickness;
     public IBrush SlotBackground => IsSelected ? SelectedBackground : NormalBackground;
+
+    public bool IsForgeUpgradable => Item?.IsForgeUpgradable ?? false;
+    public bool HasSafeForgeUpgrades => Item?.HasSafeForgeUpgrades ?? false;
+    public string ForgeBadgeText => Item?.ForgeBadgeText ?? string.Empty;
+    public IBrush ForgeBadgeBackground => Item?.ForgeBadgeBackground ?? NormalBackground;
+    public IBrush ForgeBadgeBorder => Item?.ForgeBadgeBorder ?? ItemBorderBrush;
+    public IBrush ForgeBadgeForeground => Item?.ForgeBadgeForeground ?? DurabilityGreen;
+    public string? SlotTooltip => Item?.ForgeTooltipSummary;
 
     public bool HasItem => Item != null;
     public Bitmap? IconBitmap => Item?.IconBitmap;

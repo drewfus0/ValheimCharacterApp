@@ -603,3 +603,8 @@ To satisfy the strict constraints:
     - Added `WorldLinkStorageService` storing manual `WorldId -> WorldName` overrides in `%LOCALAPPDATA%\ValheimCharacterApp\world_links.json` (shared across sessions & characters without touching `.fch` / `.fwl` saves).
     - Refactored `FchParser.ResolveWorldLinks(profile)` with explicit priority: **📌 Manual** > **💾 Local `.fwl`** > **🔮 Auto-Match** > **○ Unlinked**, displaying link-source badges on every realm card.
     - Added **`🔗 World Links`** view mode in the **`🌍 Maps`** tab showing the two raw `.fch` lists side by side (`m_worldData` Map Records vs. `m_knownWorlds` Playtime Stats), with custom name editing, 1-click linking, and reset-to-auto controls.
+- [x] **Milestone 33: Forge of Potential Upgrade Highlights & `+N` Badges in Inventory (`Models/InventoryItem.cs`, `Models/InventorySlotViewModel.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+    - Precomputed `ForgeUpgradePredictor.Predict(item, Profile)` for every item in the character's inventory on load.
+    - Highlighted Forge-upgradable slots on the **8×5 Visual Inventory Grid** with a subtle emerald border (`+N` safe upgrades) or muted crimson border (`0` safe upgrades / breaks next attempt), plus a compact bottom-left `+N` / `0` pill positioned cleanly above the durability bar.
+    - Added hover tooltips showing item name, Forge of Potential upgrade headline, and required Idol bag count, plus a `+N Forge Safe Upgrades` legend entry below the grid.
+    - Added compact `✨ +N` / `✨ 0 (breaks)` Forge upgrade badges to the **Inventory List / Table View** alongside each item's quality stars.

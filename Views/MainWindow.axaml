@@ -657,7 +657,8 @@
                                                             Background="{Binding SlotBackground}"
                                                             BorderThickness="{Binding SlotBorderThickness}"
                                                             CornerRadius="4"
-                                                            BorderBrush="{Binding SlotBorderBrush}">
+                                                            BorderBrush="{Binding SlotBorderBrush}"
+                                                            ToolTip.Tip="{Binding SlotTooltip}">
                                                         <Grid>
                                                             <!-- Hotbar Slot Badge [1-8] in top-left -->
                                                             <TextBlock Text="{Binding HotbarLabel}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldBrush}" Margin="4,2,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -669,6 +670,19 @@
                                                             <!-- Equipped Badge in Top-Right -->
                                                             <Border Background="#451A25" CornerRadius="2" Padding="2,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,3,0" IsVisible="{Binding IsEquipped}">
                                                                 <TextBlock Text="E" FontSize="8" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
+                                                            </Border>
+
+                                                            <!-- Forge of Potential Upgrade Count Badge in Bottom-Left -->
+                                                            <Border Background="{Binding ForgeBadgeBackground}"
+                                                                    BorderBrush="{Binding ForgeBadgeBorder}"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="3"
+                                                                    Padding="3,0"
+                                                                    HorizontalAlignment="Left"
+                                                                    VerticalAlignment="Bottom"
+                                                                    Margin="2,0,0,5"
+                                                                    IsVisible="{Binding IsForgeUpgradable}">
+                                                                <TextBlock Text="{Binding ForgeBadgeText}" FontSize="9" FontWeight="Bold" Foreground="{Binding ForgeBadgeForeground}" />
                                                             </Border>
 
                                                             <!-- Stack Count in Bottom-Right -->
@@ -696,6 +710,12 @@
                                         <StackPanel Orientation="Horizontal" Spacing="4">
                                             <Border Width="10" Height="10" Background="#4ade80" CornerRadius="2" />
                                             <TextBlock Text="Durability Bar" FontSize="11" Foreground="#94A3B8" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <Border Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="3" Padding="3,0">
+                                                <TextBlock Text="+N" FontSize="9" FontWeight="Bold" Foreground="#4ADE80" />
+                                            </Border>
+                                            <TextBlock Text="Forge Safe Upgrades" FontSize="11" Foreground="#94A3B8" />
                                         </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
@@ -728,6 +748,9 @@
                                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                                         <SelectableTextBlock Text="{Binding DisplayName}" FontWeight="Bold" Foreground="#F8FAFC" FontSize="13" />
                                                         <SelectableTextBlock Text="{Binding Quality, StringFormat='★{0}'}" Foreground="{StaticResource VikingGoldBrush}" FontSize="11" VerticalAlignment="Center" />
+                                                        <Border Background="{Binding ForgeBadgeBackground}" BorderBrush="{Binding ForgeBadgeBorder}" BorderThickness="1" CornerRadius="3" Padding="4,1" VerticalAlignment="Center" IsVisible="{Binding IsForgeUpgradable}">
+                                                            <TextBlock Text="{Binding ForgeListBadgeText}" FontSize="9" FontWeight="Bold" Foreground="{Binding ForgeBadgeForeground}" />
+                                                        </Border>
                                                         <Border Background="#3B2633" CornerRadius="3" Padding="4,1" IsVisible="{Binding IsEquipped}">
                                                             <TextBlock Text="EQUIPPED" FontSize="9" FontWeight="Bold" Foreground="{StaticResource VikingGoldLightBrush}" />
                                                         </Border>
