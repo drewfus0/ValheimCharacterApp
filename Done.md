@@ -608,3 +608,7 @@ To satisfy the strict constraints:
     - Highlighted Forge-upgradable slots on the **8×5 Visual Inventory Grid** with a subtle emerald border (`+N` safe upgrades) or muted crimson border (`0` safe upgrades / breaks next attempt), plus a compact bottom-left `+N` / `0` pill positioned cleanly above the durability bar.
     - Added hover tooltips showing item name, Forge of Potential upgrade headline, and required Idol bag count, plus a `+N Forge Safe Upgrades` legend entry below the grid.
     - Added compact `✨ +N` / `✨ 0 (breaks)` Forge upgrade badges to the **Inventory List / Table View** alongside each item's quality stars.
+- [x] **Milestone 34: Dynamic Inventory Grid & Wider / Deeper Pockets Support (`Models/CharacterProfile.cs`, `Services/FchParser.cs`, `ViewModels/MainViewModel.cs`, `Views/MainWindow.axaml`)**:
+    - Parsed Valheim 1.0+ pocket upgrade keys from `m_uniques` (`invslot1` = **Wider Pockets**, `invslot2` = **Deeper Pockets**, `invrows N` = authoritative row count, base `8×4` = 32 slots, expanded to `8×5` = 40 or `8×6` = 48 slots, plus automatic bounds expansion for modded/console-resized inventories so no items are clipped off-grid).
+    - Replaced hardcoded `8×5` inventory matrix with a dynamically sized `UniformGrid` bound to `InventoryColumns` and `InventoryRows`.
+    - Added live slot usage counter (`Used / Total slots`) and **Wider Pockets (+8)** / **Deeper Pockets (+8)** unlock status pills above the inventory grid.

@@ -69,6 +69,11 @@ public sealed class CharacterProfile
 
     // Sub-data collections
     public List<InventoryItem> Inventory { get; set; } = new();
+    public int InventoryWidth { get; set; } = 8;
+    public int InventoryHeight { get; set; } = 4;
+    public bool HasWiderPockets { get; set; }
+    public bool HasDeeperPockets { get; set; }
+    public int TotalInventorySlots => InventoryWidth * InventoryHeight;
     public List<SkillItem> Skills { get; set; } = new();
     public List<StatItem> Stats { get; set; } = new();
     public List<StatItem> AllDifficultyStats { get; set; } = new();

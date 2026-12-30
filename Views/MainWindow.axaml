@@ -636,17 +636,43 @@
                                 </StackPanel>
                             </Grid>
 
-                            <!-- VIEW 1: Visual In-Game 8x5 Grid (Matching Game Inventory) -->
+                            <!-- VIEW 1: Visual In-Game Dynamic Grid (8x4 base, 8x5 Wider Pockets, 8x6 Deeper Pockets) -->
                             <ScrollViewer Grid.Row="1" IsVisible="{Binding IsGridView}">
                                 <StackPanel Spacing="10" HorizontalAlignment="Center">
-                                    <SelectableTextBlock Text="IN-GAME 8×5 INVENTORY MATRIX (ROW 0 = HOTBAR SLOTS 1–8)" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" />
-                                    
+                                    <SelectableTextBlock Text="{Binding InventoryMatrixHeader}" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center" />
+
+                                    <!-- Pocket Upgrade Status & Slot Usage -->
+                                    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                        <Border Background="#182230" BorderBrush="#2E3B4E" BorderThickness="1" CornerRadius="4" Padding="8,3">
+                                            <TextBlock Text="{Binding InventorySlotUsageText}" FontSize="11" FontWeight="SemiBold" Foreground="#CBD5E1" />
+                                        </Border>
+                                        <Border Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="8,3"
+                                                IsVisible="{Binding HasWiderPockets}"
+                                                ToolTip.Tip="Wider Pockets unlocked — A convenient belt pouch to store your items (+1 row / +8 slots).">
+                                            <TextBlock Text="✓ Wider Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" />
+                                        </Border>
+                                        <Border Background="#151C28" BorderBrush="#2A3444" BorderThickness="1" CornerRadius="4" Padding="8,3"
+                                                IsVisible="{Binding !HasWiderPockets}"
+                                                ToolTip.Tip="Wider Pockets not yet unlocked (+1 row / +8 slots).">
+                                            <TextBlock Text="○ Wider Pockets" FontSize="11" Foreground="#64748B" />
+                                        </Border>
+                                        <Border Background="#143825" BorderBrush="#22C55E" BorderThickness="1" CornerRadius="4" Padding="8,3"
+                                                IsVisible="{Binding HasDeeperPockets}"
+                                                ToolTip.Tip="Deeper Pockets unlocked — A practical belt bag to store your items (+1 row / +8 slots).">
+                                            <TextBlock Text="✓ Deeper Pockets (+8)" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80" />
+                                        </Border>
+                                        <Border Background="#151C28" BorderBrush="#2A3444" BorderThickness="1" CornerRadius="4" Padding="8,3"
+                                                IsVisible="{Binding !HasDeeperPockets}"
+                                                ToolTip.Tip="Deeper Pockets not yet unlocked (+1 row / +8 slots).">
+                                            <TextBlock Text="○ Deeper Pockets" FontSize="11" Foreground="#64748B" />
+                                        </Border>
+                                    </StackPanel>
+
                                     <Border Background="#10151E" BorderBrush="{StaticResource BorderMutedBrush}" BorderThickness="2" CornerRadius="8" Padding="12">
                                         <ItemsControl ItemsSource="{Binding InventoryGridSlots}">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>
-                                                    <!-- 8 Columns Grid -->
-                                                    <UniformGrid Columns="8" Rows="5" />
+                                                    <UniformGrid Columns="{Binding InventoryColumns}" Rows="{Binding InventoryRows}" />
                                                 </ItemsPanelTemplate>
                                             </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>

@@ -637,6 +637,42 @@ public static partial class FchParser
             for (int u = 0; u < numUniques; u++) profile.Compendium.Uniques.Add(pkg.ReadString());
         }
 
+        // Determine inventory dimensions from Valheim pocket upgrades (m_uniques: "invrows N", "invslot1", "invslot2")
+        // Base Valheim inventory is 8x4 (Humanoid.DefaultInventoryWidth = 8, DefaultInventoryHeight = 4).
+        // "invslot1" = Wider Pockets (+1 row), "invslot2" = Deeper Pockets (+1 row).
+        int? parsedInvRows = null;
+        foreach (var unique in profile.Compendium.Uniques)
+        {
+            if (unique.Equals("invslot1", StringComparison.OrdinalIgnoreCase))
+            {
+                profile.HasWiderPockets = true;
+            }
+            else if (unique.Equals("invslot2", StringComparison.OrdinalIgnoreCase))
+            {
+                profile.HasDeeperPockets = true;
+            }
+            else if (unique.StartsWith("invrows ", StringComparison.OrdinalIgnoreCase) &&
+                     int.TryParse(unique.AsSpan(8).Trim(), out int rowsVal) &&
+                     rowsVal > 0)
+            {
+                parsedInvRows = parsedInvRows.HasValue ? Math.Max(parsedInvRows.Value, rowsVal) : rowsVal;
+            }
+        }
+
+        int expectedRows = 4 + (profile.HasWiderPockets ? 1 : 0) + (profile.HasDeeperPockets ? 1 : 0);
+        int invRows = parsedInvRows.HasValue ? Math.Max(parsedInvRows.Value, expectedRows) : expectedRows;
+        int invCols = 8;
+
+        // Also ensure no inventory item (e.g. from modded or console-resized inventories) is clipped off-grid
+        foreach (var item in profile.Inventory)
+        {
+            if (item.GridX + 1 > invCols) invCols = item.GridX + 1;
+            if (item.GridY + 1 > invRows) invRows = item.GridY + 1;
+        }
+
+        profile.InventoryWidth = invCols;
+        profile.InventoryHeight = invRows;
+
         // Trophies
         if (pVer >= 9)
         {

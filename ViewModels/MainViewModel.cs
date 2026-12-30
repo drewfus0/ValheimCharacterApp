@@ -84,6 +84,24 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _isGridView = true;
 
+    [ObservableProperty]
+    private int _inventoryColumns = 8;
+
+    [ObservableProperty]
+    private int _inventoryRows = 4;
+
+    [ObservableProperty]
+    private string _inventoryMatrixHeader = "IN-GAME 8×4 INVENTORY MATRIX (32 SLOTS — ROW 0 = HOTBAR 1–8)";
+
+    [ObservableProperty]
+    private string _inventorySlotUsageText = "0 / 32 slots";
+
+    [ObservableProperty]
+    private bool _hasWiderPockets;
+
+    [ObservableProperty]
+    private bool _hasDeeperPockets;
+
     public ObservableCollection<InventorySlotViewModel> InventoryGridSlots { get; } = new();
     public ObservableCollection<InventoryItem> FilteredInventory { get; } = new();
     public ObservableCollection<InventoryItem> HotbarItems { get; } = new();
@@ -717,17 +735,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             .ToArray();
         InitializeFoodCatalog();
 
-        // Pre-populate 40 grid slots (8 columns x 5 rows)
-        for (int i = 0; i < 40; i++)
-        {
-            InventoryGridSlots.Add(new InventorySlotViewModel
-            {
-                SlotIndex = i,
-                GridX = i % 8,
-                GridY = i / 8,
-                OnSelected = SelectSlot
-            });
-        }
+        // Pre-populate base 32 grid slots (8 columns x 4 rows); dynamically resized per character on load
+        RebuildInventoryGridSlots(8, 4);
 
         FilterBuildPieces();
         RecalculateBuildResources();
@@ -1000,11 +1009,27 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             SelectedItem = null;
         }
 
-        // Update 8x5 Inventory Grid Slots
+        // Update dynamic Inventory Grid Slots (base 8x4, expanded by Wider/Deeper Pockets to 8x5 / 8x6+)
+        int cols = Math.Max(8, Profile.InventoryWidth);
+        int rows = Math.Max(4, Profile.InventoryHeight);
+        RebuildInventoryGridSlots(cols, rows);
+
+        int totalSlots = cols * rows;
+        InventoryMatrixHeader = $"IN-GAME {cols}×{rows} INVENTORY MATRIX ({totalSlots} SLOTS — ROW 0 = HOTBAR 1–8)";
+        InventorySlotUsageText = $"{Profile.Inventory.Count} / {totalSlots} slots";
+        HasWiderPockets = Profile.HasWiderPockets;
+        HasDeeperPockets = Profile.HasDeeperPockets;
+
+        var itemsByCoord = new Dictionary<(int X, int Y), InventoryItem>(Profile.Inventory.Count);
+        foreach (var inv in Profile.Inventory)
+        {
+            itemsByCoord[(inv.GridX, inv.GridY)] = inv;
+        }
+
         for (int i = 0; i < InventoryGridSlots.Count; i++)
         {
             var slot = InventoryGridSlots[i];
-            var match = Profile.Inventory.FirstOrDefault(inv => inv.GridX == slot.GridX && inv.GridY == slot.GridY);
+            itemsByCoord.TryGetValue((slot.GridX, slot.GridY), out var match);
             slot.Item = match;
             slot.IsSelected = match != null && match == SelectedItem;
         }
@@ -1120,6 +1145,31 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         WorldLinkStorageService.Instance.SetLink(uid, worldName);
         ReapplyWorldLinksAndRefresh(uid);
         WorldLinkStatusNotice = $"✓ Linked UID {uid} → \"{worldName}\" (saved to world_links.json)";
+    }
+
+    private void RebuildInventoryGridSlots(int cols, int rows)
+    {
+        InventoryColumns = cols;
+        InventoryRows = rows;
+        int totalSlots = cols * rows;
+
+        if (InventoryGridSlots.Count == totalSlots &&
+            (totalSlots == 0 || (InventoryGridSlots[^1].GridX == cols - 1 && InventoryGridSlots[^1].GridY == rows - 1)))
+        {
+            return;
+        }
+
+        InventoryGridSlots.Clear();
+        for (int i = 0; i < totalSlots; i++)
+        {
+            InventoryGridSlots.Add(new InventorySlotViewModel
+            {
+                SlotIndex = i,
+                GridX = i % cols,
+                GridY = i / cols,
+                OnSelected = SelectSlot
+            });
+        }
     }
 
     [RelayCommand]
